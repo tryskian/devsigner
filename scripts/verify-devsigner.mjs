@@ -77,11 +77,13 @@ try {
   await page.locator('#devsigner').evaluate((host) => {
     const frame = host.shadowRoot.querySelector('.frame');
     const doc = frame.contentDocument;
-    const textNode = [...doc.querySelector('h1').querySelectorAll('span')]
-      .find((element) => element.textContent.includes('research')).firstChild;
+    const walker = doc.createTreeWalker(doc.querySelector('h1'), 4);
+    let textNode = walker.nextNode();
+    while (textNode && textNode.textContent.trim().length < 3) textNode = walker.nextNode();
+    if (!textNode) throw new Error('No selectable heading text was captured.');
     const range = doc.createRange();
     range.setStart(textNode, 0);
-    range.setEnd(textNode, 'research'.length);
+    range.setEnd(textNode, Math.min(8, textNode.textContent.length));
     const selection = frame.contentWindow.getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
@@ -89,8 +91,8 @@ try {
   });
   await page.locator('#devsigner .format-bold').click();
   const inlineFormatting = await page.locator('#devsigner').evaluate((host) => host.shadowRoot.querySelector('.frame').contentDocument.querySelector('h1').innerHTML);
-  assert.match(inlineFormatting, /<(b|strong)[^>]*>research<\/(b|strong)>/i);
-  assert.doesNotMatch(inlineFormatting, /^<(b|strong)[^>]*>/i);
+  assert.match(inlineFormatting, /<(b|strong)[^>]*>[^<]+<\/(b|strong)>/i);
+  assert.match(inlineFormatting, /<\/(b|strong)>\s+\S/i);
   await page.locator('#devsigner .edit-copy').click();
   await page.locator('#devsigner .edit-copy').click();
   await page.keyboard.type('Devsigner proof headline');

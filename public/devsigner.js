@@ -18,7 +18,7 @@
 
   const frozenStyle = source.ownerDocument.createElement('style');
   frozenStyle.textContent = `
-    *,*::before,*::after{animation-play-state:paused!important;transition:none!important;scroll-behavior:auto!important}
+    *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
     [data-devsigner-layer]{cursor:default!important}
     [data-devsigner-hover]{outline:1px dashed #3264ff!important;outline-offset:2px!important}
     [data-devsigner-selected]{outline:2px solid #3264ff!important;outline-offset:2px!important}
@@ -47,7 +47,7 @@
       .topbar-group{display:flex;min-width:0;border-right:1px solid #050505}.topbar-group:last-child{border-right:0}.layer-count{display:grid;min-width:62px;place-items:center;padding:0 10px;color:#666;font:500 10px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap}
       .inspector{position:fixed;z-index:18;right:14px;top:70px;width:min(336px,calc(100vw - 28px));max-height:calc(100svh - 84px);overflow:auto;padding:13px 14px 14px;border:1px solid #050505;background:#fefefef5;box-shadow:0 8px 22px #05050516;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
       .inspector[hidden]{display:none}.inspector-header{display:flex;align-items:start;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid #bbb}.layer-name{min-width:0;margin:0;font-size:12px;line-height:1.35;word-break:break-word}.source-name{display:block;margin-top:4px;color:#777;font-size:9px;font-weight:500}.geometry{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin:11px 0;background:#bbb;border:1px solid #bbb}.metric{padding:7px 6px;background:#fefefe}.metric span{display:block;color:#777;font-size:8px;text-transform:uppercase}.metric output{display:block;margin-top:3px;font-size:10px}.text-controls{margin:0 0 11px;padding:10px 0;border-top:1px solid #bbb;border-bottom:1px solid #bbb}.text-controls[hidden]{display:none}.text-controls-title{display:block;margin-bottom:8px;color:#666;font-size:9px;text-transform:uppercase;letter-spacing:.08em}.text-measures{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.text-field{display:grid;gap:4px;color:#777;font-size:8px;text-transform:uppercase}.text-field input,.text-field select{width:100%;min-width:0;height:30px;padding:0 6px;border:1px solid #aaa;border-radius:0;background:#fefefe;color:#050505}.text-selects{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}.text-format-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:7px;border:1px solid #050505}.text-format-actions button{min-height:32px;padding:0 5px}.inspector-actions{display:flex;border:1px solid #050505}.inspector-actions button{flex:1;padding:0 7px}.inspector-note{margin:10px 0 0;color:#666;font-size:9px;line-height:1.45}
-      .selection{position:fixed;z-index:12;display:none;border:2px solid #3264ff;pointer-events:none}.selection.visible{display:block}.selection-label{position:absolute;left:-2px;top:-22px;max-width:260px;padding:4px 6px;background:#3264ff;color:#fff;font:600 9px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;cursor:move}.handle{position:absolute;width:12px;height:12px;border:2px solid #3264ff;background:#fefefe;pointer-events:auto}.handle-e{right:-7px;top:50%;transform:translateY(-50%);cursor:ew-resize}.handle-s{bottom:-7px;left:50%;transform:translateX(-50%);cursor:ns-resize}.handle-se{right:-7px;bottom:-7px;cursor:nwse-resize}
+      .selection{position:fixed;z-index:19;display:none;border:2px solid #3264ff;pointer-events:none}.selection.visible{display:block}.selection-label{position:absolute;left:-2px;top:-22px;max-width:260px;padding:4px 6px;background:#3264ff;color:#fff;font:600 9px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;cursor:move}.handle{position:absolute;width:12px;height:12px;border:2px solid #3264ff;background:#fefefe;pointer-events:auto}.handle-e{right:-7px;top:50%;transform:translateY(-50%);cursor:ew-resize}.handle-s{bottom:-7px;left:50%;transform:translateX(-50%);cursor:ns-resize}.handle-se{right:-7px;bottom:-7px;cursor:nwse-resize}
       .guide{position:fixed;z-index:11;background:#e5008a;pointer-events:none}.guide[hidden]{display:none}.guide-v{top:0;bottom:0;width:1px}.guide-h{left:0;right:0;height:1px}
       .notice{position:fixed;z-index:30;left:50%;bottom:14px;transform:translateX(-50%);width:min(520px,calc(100vw - 28px));padding:10px 13px;border:1px solid #050505;background:#fefefe;box-shadow:0 7px 22px #05050518;font:500 11px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.notice[hidden]{display:none}
       .editing-original .selection{opacity:.45}.editing-original .inspector{opacity:.7}
@@ -56,8 +56,8 @@
     <div class="stage">
       <iframe class="frame" title="Frozen page experiment" sandbox="allow-same-origin"></iframe>
       <div class="guide guide-v" hidden></div><div class="guide guide-h" hidden></div>
-      <div class="selection" aria-hidden="true"><span class="selection-label"></span><span class="handle handle-e" data-direction="e"></span><span class="handle handle-s" data-direction="s"></span><span class="handle handle-se" data-direction="se"></span></div>
     </div>
+    <div class="selection" aria-hidden="true"><span class="selection-label"></span><span class="handle handle-e" data-direction="e"></span><span class="handle handle-s" data-direction="s"></span><span class="handle handle-se" data-direction="se"></span></div>
     <header class="topbar" aria-label="Devsigner frozen canvas controls">
       <div class="brand">Devsigner Beta 0<small>Frozen canvas proof</small></div>
       <div class="topbar-group"><button class="view-original" type="button" aria-pressed="false">Original</button><button class="view-experiment" type="button" aria-pressed="true">Experiment</button></div>
@@ -396,8 +396,12 @@
       height: rect.height,
       before: snapshotState(selected),
       element: selected,
+      captureTarget: event.currentTarget,
     };
-    event.currentTarget.setPointerCapture(event.pointerId);
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    addEventListener('pointermove', resizePointer, true);
+    addEventListener('pointerup', finishResize, true);
+    addEventListener('pointercancel', finishResize, true);
     event.preventDefault();
     event.stopPropagation();
   }
@@ -420,7 +424,10 @@
 
   function finishResize(event) {
     if (!resize || resize.pointerId !== event.pointerId) return;
-    event.currentTarget.releasePointerCapture(event.pointerId);
+    resize.captureTarget.releasePointerCapture?.(event.pointerId);
+    removeEventListener('pointermove', resizePointer, true);
+    removeEventListener('pointerup', finishResize, true);
+    removeEventListener('pointercancel', finishResize, true);
     commitOperation(resize.element, resize.before, 'resize-layer');
     resize = null;
     updateSelection();
