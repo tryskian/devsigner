@@ -40,10 +40,10 @@ function dashboard() {
   </style>
 </head>
 <body>
-  <header><span>Devsigner Beta 0</span><span>Frozen canvas proof</span></header>
+  <header><span>Devsigner Beta 1</span><span>Frozen canvas proof</span></header>
   <main>
     <h1>Try the shape before code.</h1>
-    <p class="lede">Freeze a rendered page into a layered overlay. Move, resize and format the captured elements, compare the immutable original, then reset or exit without changing the live page.</p>
+    <p class="lede">Freeze a rendered page into a layered overlay. Move, resize and format the captured elements, then compare with the untouched original. Devsigner saves your draft in this browser and exports the exact changes as JSON.</p>
     <section class="origin" aria-labelledby="origin-title"><strong id="origin-title">Origin</strong><p>Devsigner emerged from the DevNotes Beta 3 frozen-canvas experiment on 8 October 2026. DevNotes remains the markup notebook; Devsigner becomes the separate direct-manipulation instrument.</p></section>
     <div class="actions"><a href="${bookmarklet}">Load Devsigner</a><button id="copy" type="button">Copy loader</button><a href="http://127.0.0.1:4331/">Open local portfolio</a></div>
     <p class="status" id="status" role="status"></p>
@@ -66,7 +66,7 @@ const server = createServer(async (request, response) => {
       return;
     }
     if (request.method === 'GET' && url.pathname === '/health') {
-      json(response, 200, { ok: true, service: 'devsigner', version: '0.0.0-beta.0' });
+      json(response, 200, { ok: true, service: 'devsigner', version: '0.0.0-beta.1' });
       return;
     }
     if (request.method === 'GET' && url.pathname === '/') {

@@ -46,3 +46,15 @@ eventual accepted-target artifact.
 
 The two tools may later exchange explicit handoff records. Neither tool should
 read or mutate the other's private state directly.
+
+## Beta 1 continuation
+
+On 13 December 2026, the later frozen-canvas improvements in DevNotes' retained
+Beta 3 proof were brought into Devsigner as Beta 1. The source was
+`tryskian/devnotes`' `public/beta3.js` at commit `f270756` (unchanged in the
+clean notebook worktree at `49d5136`). The port retained the working layer and
+history model, draggable and hideable controls, inline CSS inspector, type
+steps, and frozen-page cursor repair. It replaced Beta 3 identifiers and
+removed DevNotes Beta 2 visibility coupling. Devsigner's own server, loader,
+runtime and verification remain the active product path; DevNotes retains its
+incubation record.

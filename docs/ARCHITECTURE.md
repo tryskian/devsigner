@@ -1,7 +1,7 @@
 # Architecture
 
-Date: 8 October 2026
-Status: extracted Beta 0 proof
+Date: 13 December 2026
+Status: Devsigner Beta 1 frozen-canvas proof
 
 ## Kernel
 
@@ -30,7 +30,10 @@ The loopback server exposes:
 
 The runtime clones the current document into a script-free same-origin iframe,
 pauses CSS animation and transitions, indexes meaningful visible elements and
-places all controls outside the frozen frame in a Shadow DOM overlay.
+places all controls outside the frozen frame in a Shadow DOM overlay. The
+toolbar and inspector move independently and can be hidden without changing
+the frame. The inspector reads computed CSS and records inline CSS changes as
+reversible operations.
 
 ## Current state
 
@@ -46,6 +49,11 @@ Experiment
 
 Every operation records complete before and after layer state. Original replays
 zero operations. Experiment replays operations through the history cursor.
+Devsigner serializes the history, cursor, and affected-layer baselines to a
+versioned JSON record in the page origin's browser storage, keyed by URL and
+capture viewport. It compares the captured layer paths and originals before
+replaying. A stale tab cannot overwrite a draft changed in another tab.
+**Export JSON** downloads that record; the loopback server does not store it.
 
 ## Layer selection
 
@@ -59,7 +67,8 @@ Ancestors and descendants are excluded from each other's alignment candidates.
 
 The injected runtime adds and removes only the top-level Devsigner host in the
 live document. All editing occurs in the frozen iframe clone. Exit removes the
-host and leaves the source page unchanged.
+host and leaves the source page unchanged. DevNotes Beta 3 remains the
+incubation proof; future frozen-canvas changes belong here.
 
 ## Future package surface
 
