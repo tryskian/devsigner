@@ -39,12 +39,14 @@ The incubation proof is preserved in `tryskian/devnotes`:
 | [`304876a`](https://github.com/tryskian/devnotes/commit/304876a) | Whole text blocks, typography controls and alignment guides |
 | [`f8c21fa`](https://github.com/tryskian/devnotes/commit/f8c21fa) | Inline word and phrase formatting |
 
-See [`docs/PROVENANCE.md`](docs/PROVENANCE.md) for the extraction record and
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the current product boundary.
+See [`docs/PROVENANCE.md`](docs/PROVENANCE.md) for the extraction and Beta 1
+lineage, and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the current
+product boundary.
 
-## Beta 0 proof
+## Beta 1
 
-The extracted proof currently supports:
+Beta 1 makes Devsigner the active home for the frozen-canvas improvements that
+continued in DevNotes' retained Beta 3 proof. It supports:
 
 - one frozen viewport;
 - script-free layered page cloning;
@@ -53,17 +55,23 @@ The extracted proof currently supports:
 - movement through the object or its layer label;
 - alignment guides and snapping;
 - width and height resizing;
+- a draggable toolbar and inspector that can each be hidden and restored;
 - font size, line height and letter spacing;
+- small and large font-size steps;
 - alignment and case transforms;
 - whole-block and inline-range text formatting;
 - whole-block copy editing;
+- reading computed CSS and applying or removing inline declarations;
+- a native pointer inside frozen pages that hide the browser cursor;
 - Undo and Redo;
 - per-layer revert;
 - immutable Original and editable Experiment views;
+- browser-local experiment autosave and JSON export;
 - complete Reset and Exit;
 - source-page preservation verification.
 
-This proof is local and intentionally does not persist ideas across reloads.
+Beta 0 remains the initial extracted proof, recorded in [`docs/BETA-0.md`](docs/BETA-0.md).
+See [`docs/BETA-1.md`](docs/BETA-1.md) for the Beta 1 boundary.
 
 ## Run
 
@@ -73,7 +81,10 @@ npm ci
 ```
 
 Open `http://127.0.0.1:4349/`, then use **Load Devsigner** on a local page or
-copy its bookmarklet into Chromium.
+copy its bookmarklet into Google Chrome. To resume a draft, reopen the same
+page in the same browser profile and viewport, then click **Load Devsigner**.
+**Export JSON** downloads the operations for handoff. **Exit** keeps the saved
+draft; **Reset** clears it.
 
 The server binds only to loopback.
 
@@ -90,7 +101,9 @@ npm run verify
 The verifier freezes the real landing page, moves and resizes its headline,
 checks an alignment snap, changes block typography, formats one inline word,
 edits the complete copy, compares Original and Experiment, resets, exits and
-confirms the live `<main>` stayed byte-identical.
+confirms the live `<main>` stayed byte-identical. The verifier also checks
+CSS edits, JSON export, and restoring a draft and its redo history after
+closing the experiment tab.
 
 ## Package boundary
 

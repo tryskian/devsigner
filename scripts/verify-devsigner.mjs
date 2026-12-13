@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { access } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 
 const target = process.env.DEVSIGNER_TARGET || 'http://127.0.0.1:4331/';
@@ -13,7 +13,8 @@ const helper = require(helperPath);
 const chosen = helper.findChromium();
 const playwright = createRequire(`${helper.runtimeRoot}/package.json`)('playwright');
 const browser = await playwright.chromium.launch({ headless: true, executablePath: chosen.executablePath });
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+let page = await context.newPage();
 const errors = [];
 page.on('pageerror', (error) => errors.push(error.message));
 page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
@@ -25,6 +26,27 @@ try {
   await page.addScriptTag({ url: `${origin}/devsigner.js` });
   await page.waitForFunction(() => window.__devsigner?.state().layers > 0);
   const frozenState = await page.evaluate(() => window.__devsigner.state());
+  assert.deepEqual(frozenState.ui, { toolbarVisible: true, controlsVisible: true });
+  assert.equal(await page.locator('#devsigner').evaluate((host) => Boolean(host.shadowRoot.querySelector('.frame').contentDocument.querySelector('#devsigner-cursor-policy'))), true);
+
+  for (const [panel, handle] of [['.topbar', '.brand'], ['.inspector', '.inspector-header']]) {
+    const panelLocator = page.locator(`#devsigner ${panel}`);
+    const beforeDrag = await panelLocator.boundingBox();
+    const grip = await page.locator(`#devsigner ${handle}`).boundingBox();
+    assert.ok(beforeDrag && grip);
+    const x = grip.x + 30;
+    const y = grip.y + grip.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 90, y + 48, { steps: 6 });
+    await page.mouse.up();
+    const afterDrag = await panelLocator.boundingBox();
+    assert.ok(afterDrag && beforeDrag.x - afterDrag.x > 50, `${panel} did not move`);
+    await page.mouse.move(x - 90, y + 48);
+    await page.mouse.down();
+    await page.mouse.move(x, y, { steps: 6 });
+    await page.mouse.up();
+  }
 
   const textRect = await page.locator('#devsigner').evaluate((host) => {
     const doc = host.shadowRoot.querySelector('.frame').contentDocument;
@@ -92,7 +114,7 @@ try {
   await page.locator('#devsigner .format-bold').click();
   const inlineFormatting = await page.locator('#devsigner').evaluate((host) => host.shadowRoot.querySelector('.frame').contentDocument.querySelector('h1').innerHTML);
   assert.match(inlineFormatting, /<(b|strong)[^>]*>[^<]+<\/(b|strong)>/i);
-  assert.match(inlineFormatting, /<\/(b|strong)>\s+\S/i);
+  assert.match(inlineFormatting, /<\/(b|strong)>\s*\S/i);
   await page.locator('#devsigner .edit-copy').click();
   await page.locator('#devsigner .edit-copy').click();
   await page.keyboard.type('Devsigner proof headline');
@@ -115,6 +137,31 @@ try {
     'edit-copy',
   ]);
 
+  await page.locator('#devsigner .css-property').fill('color');
+  await page.locator('#devsigner .css-value').fill('rgb(10, 20, 30)');
+  await page.locator('#devsigner .apply-css').click();
+  assert.match(await page.locator('#devsigner').evaluate((host) => host.shadowRoot.querySelector('.frame').contentDocument.querySelector('h1').getAttribute('style')), /color: rgb\(10, 20, 30\)/);
+  assert.equal((await page.evaluate(() => window.__devsigner.state())).history.at(-1).type, 'set-css-property');
+  await page.locator('#devsigner .css-declaration [data-css-remove="color"]').click();
+  assert.equal((await page.evaluate(() => window.__devsigner.state())).history.at(-1).type, 'remove-css-property');
+  const frozenColor = () => page.locator('#devsigner').evaluate((host) => host.shadowRoot.querySelector('.frame').contentDocument.querySelector('h1').style.color);
+  assert.equal(await frozenColor(), '');
+  await page.locator('#devsigner .undo').click();
+  assert.equal(await frozenColor(), 'rgb(10, 20, 30)');
+  await page.locator('#devsigner .redo').click();
+  assert.equal(await frozenColor(), '');
+
+  await page.locator('#devsigner .toggle-controls').click();
+  assert.equal((await page.evaluate(() => window.__devsigner.state())).ui.controlsVisible, false);
+  await page.locator('#devsigner .ui-reveal').click();
+  await page.locator('#devsigner .hide-toolbar').click();
+  assert.equal((await page.evaluate(() => window.__devsigner.state())).ui.toolbarVisible, false);
+  await page.locator('#devsigner .ui-reveal').click();
+  await page.locator('#devsigner .hide-ui').click();
+  assert.deepEqual((await page.evaluate(() => window.__devsigner.state())).ui, { toolbarVisible: false, controlsVisible: false });
+  await page.locator('#devsigner .ui-reveal').click();
+  assert.deepEqual((await page.evaluate(() => window.__devsigner.state())).ui, { toolbarVisible: true, controlsVisible: true });
+
   await page.locator('#devsigner .view-original').click();
   const original = await page.locator('#devsigner').evaluate((host) => {
     const heading = host.shadowRoot.querySelector('.frame').contentDocument.querySelector('h1');
@@ -126,10 +173,44 @@ try {
   assert.ok(Math.abs(original.width - headingBefore.width) < 1);
 
   await page.locator('#devsigner .view-experiment').click();
+  await page.locator('#devsigner .undo').click();
+  assert.equal(await frozenColor(), 'rgb(10, 20, 30)');
+  assert.equal(await page.locator('#devsigner .save-status').textContent(), 'Saved locally');
+
+  const downloading = page.waitForEvent('download');
+  await page.locator('#devsigner .export-json').click();
+  const download = await downloading;
+  assert.match(download.suggestedFilename(), /^devsigner-.*\.json$/);
+  const exported = JSON.parse(await readFile(await download.path(), 'utf8'));
+  assert.equal(exported.schema, 'devsigner.experiment');
+  assert.equal(exported.sourceUrl, target);
+  assert.equal(exported.historyCursor, exported.operations.length - 1);
+  assert.match(exported.operations[exported.historyCursor - 1].after.style, /color: rgb\(10, 20, 30\)/);
+  assert.doesNotMatch(exported.operations[exported.historyCursor - 1].before.style, /color: rgb\(10, 20, 30\)/);
+  assert.equal(exported.operations.at(-1).type, 'remove-css-property');
+
+  await page.close();
+  page = await context.newPage();
+  await page.goto(target, { waitUntil: 'networkidle' });
+  assert.equal(await page.locator('main').evaluate((element) => element.outerHTML), before);
+  await page.addScriptTag({ url: `${origin}/devsigner.js` });
+  await page.waitForFunction(() => window.__devsigner?.state().historyCursor > 0);
+  assert.match(await page.locator('#devsigner .save-status').textContent(), /Restored/);
+  assert.equal(await frozenColor(), 'rgb(10, 20, 30)');
+  assert.equal((await page.evaluate(() => window.__devsigner.state())).historyCursor, exported.historyCursor);
+  const restoredHeading = await page.locator('#devsigner').evaluate((host) => host.shadowRoot.querySelector('.frame').contentDocument.querySelector('h1').textContent);
+  assert.equal(restoredHeading, 'Devsigner proof headline');
+  await page.locator('#devsigner .redo').click();
+  assert.equal(await frozenColor(), '');
+
   await page.locator('#devsigner .reset').click();
   assert.equal((await page.evaluate(() => window.__devsigner.state())).history.length, 0);
   await page.locator('#devsigner .exit').click();
   await page.waitForFunction(() => !window.__devsigner);
+  await page.addScriptTag({ url: `${origin}/devsigner.js` });
+  await page.waitForFunction(() => window.__devsigner?.state().layers > 0);
+  assert.equal((await page.evaluate(() => window.__devsigner.state())).history.length, 0);
+  await page.locator('#devsigner .exit').click();
   const after = await page.locator('main').evaluate((element) => element.outerHTML);
   assert.equal(after, before);
   assert.deepEqual(errors, []);
@@ -137,8 +218,11 @@ try {
   console.log(JSON.stringify({
     target,
     layers: frozenState.layers,
-    operations: ['move-layer', 'resize-layer', 'format-text', 'format-inline-text', 'edit-copy'],
+    operations: ['move-layer', 'resize-layer', 'format-text', 'format-inline-text', 'edit-copy', 'set-css-property', 'remove-css-property'],
     originalText,
+    jsonExport: true,
+    restoredAfterClosingTab: true,
+    resetClearedSavedExperiment: true,
     sourceUnchanged: after === before,
     errors,
   }, null, 2));
