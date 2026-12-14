@@ -69,7 +69,11 @@
       .frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fefefe}
       .topbar{position:fixed;z-index:23;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;width:max-content;max-width:calc(100vw - 24px);overflow-x:auto;border:1px solid #050505;background:#fefefe;box-shadow:0 5px 18px #05050518}
       .topbar[hidden]{display:none}
-      .save-status{display:grid;flex:0 0 auto;place-items:center;padding:0 8px;color:#555;font:500 10px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap}.save-status:empty{display:none}
+      .experiment-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+      .save-status{margin:0;color:#555;font:500 10px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+      .save-status:empty{display:none}
+      .export-json{margin-left:auto;min-height:28px;padding:0 8px;border:1px solid #888;font-size:9px;white-space:nowrap}
+      .export-json:last-child{border-right:1px solid #888}
       .extra-controls{display:flex;flex:0 0 auto;align-items:stretch;border-left:1px solid #050505}
       .extra-controls[hidden]{display:none}
       .save-warning{position:fixed;z-index:31;bottom:12px;left:12px;max-width:min(360px,calc(100vw - 24px));margin:0;padding:7px 9px;border:1px solid #050505;background:#fefefe;color:#9b211a;font:600 10px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;pointer-events:none}.save-warning:empty{display:none}
@@ -84,7 +88,7 @@
       .ui-reveal{position:fixed;z-index:31;top:12px;left:12px;min-height:34px;border:1px solid #050505;background:#fefefe;box-shadow:0 5px 18px #05050518}.ui-reveal[hidden]{display:none}
       .editing-original .selection{opacity:.45}.editing-original .inspector{opacity:.7}
       .selection[hidden]{display:none}
-      @media(max-width:760px){.topbar{left:10px;right:10px;transform:none;overflow-x:auto}.brand{display:none}.inspector{top:auto;bottom:62px;left:10px;right:10px;width:auto}.notice{bottom:10px}}
+      @media(max-width:760px){.brand{display:none}.inspector{top:auto;bottom:62px;left:10px;right:10px;width:auto}.notice{bottom:10px}}
     </style>
     <div class="stage">
       <iframe class="frame" title="Frozen page experiment" sandbox="allow-same-origin"></iframe>
@@ -96,16 +100,19 @@
       <div class="topbar-group"><button class="view-original" type="button" aria-pressed="false">Original</button><button class="view-experiment" type="button" aria-pressed="true">Experiment</button></div>
       <div class="topbar-group"><button class="toggle-controls" type="button" aria-controls="devsigner-inspector" aria-expanded="true">Hide controls</button><button class="hide-toolbar" type="button">Hide toolbar</button><button class="hide-ui" type="button">Hide both</button></div>
       <div class="topbar-group topbar-group--end"><button class="reset" type="button" disabled>Reset</button><button class="exit" type="button">Exit</button></div>
-      <div class="extra-controls" id="devsigner-extra-controls" role="group" aria-label="History and export" hidden>
-        <div class="topbar-group"><button class="undo" type="button" disabled>Undo</button><button class="redo" type="button" disabled>Redo</button><button class="export-json" type="button" disabled>Export JSON</button></div>
+      <div class="extra-controls" id="devsigner-extra-controls" role="group" aria-label="History and layer count" hidden>
+        <div class="topbar-group"><button class="undo" type="button" disabled>Undo</button><button class="redo" type="button" disabled>Redo</button></div>
         <span class="layer-count">Freezing…</span>
-        <span class="save-status" role="status"></span>
       </div>
     </header>
     <button class="ui-reveal" type="button" hidden>Show UI</button>
     <p class="save-warning" role="alert"></p>
     <aside id="devsigner-inspector" class="inspector" data-empty="true" aria-label="Selected layer controls">
       <div class="inspector-header"><h2 class="layer-name">Select a layer</h2><button class="hide-controls" type="button">Hide</button></div>
+      <div class="experiment-actions">
+        <p class="save-status" role="status"></p>
+        <button class="export-json" type="button" disabled>Export JSON</button>
+      </div>
       <p class="inspector-empty">Click a rendered element to inspect geometry, typography and inline CSS.</p>
       <div class="inspector-body" hidden>
         <div class="geometry"><div class="metric"><span>X</span><output data-metric="x">0</output></div><div class="metric"><span>Y</span><output data-metric="y">0</output></div><div class="metric"><span>W</span><output data-metric="width">0</output></div><div class="metric"><span>H</span><output data-metric="height">0</output></div></div>
@@ -199,8 +206,10 @@
   let activeTextEdit = null;
   let savedTextRange = null;
   let toolbarVisible = true;
+  let toolbarAnchor = null;
   let controlsVisible = true;
   const textDrafts = new Map();
+  const panelInset = 8;
 
   const textBlockSelector = 'h1,h2,h3,h4,h5,h6,p,a,button,label,summary,figcaption,dt,dd,blockquote,pre,code,li';
 
@@ -280,18 +289,21 @@
     layerCount.textContent = `${layers.size} layers`;
   }
 
+  function pendingCopyOperation() {
+    if (!activeTextEdit) return null;
+    const { element, before } = activeTextEdit;
+    const after = snapshotState(element);
+    return sameState(before, after) ? null : { layerId: element.dataset.devsignerLayer, type: 'edit-copy', before, after };
+  }
+
+  function updateExportAvailability() {
+    exportButton.disabled = !history.length && unmatchedRecord === null && !pendingCopyOperation();
+  }
+
   function experimentRecord() {
-    let operations = history;
-    let cursor = historyCursor;
-    if (activeTextEdit) {
-      const { element, before } = activeTextEdit;
-      const after = snapshotState(element);
-      if (!sameState(before, after)) {
-        operations = [...history.slice(0, historyCursor),
-          { layerId: element.dataset.devsignerLayer, type: 'edit-copy', before, after }];
-        cursor = operations.length;
-      }
-    }
+    const pending = pendingCopyOperation();
+    const operations = pending ? [...history.slice(0, historyCursor), pending] : history;
+    const cursor = pending ? operations.length : historyCursor;
     const changedLayers = [...new Set(operations.map(({ layerId }) => layerId))]
       .map((id) => {
         const { identity, path, original } = layers.get(id);
@@ -311,7 +323,7 @@
   }
 
   function setSaveStatus(message, warning = false) {
-    saveStatus.textContent = message;
+    saveStatus.textContent = warning ? '' : message;
     saveWarning.textContent = warning ? message : '';
   }
 
@@ -380,7 +392,7 @@
       historyCursor = record.historyCursor;
       updatedAt = record.updatedAt;
       applyHistory(historyCursor);
-      setSaveStatus('Restored · Saved locally');
+      setSaveStatus('Saved locally');
     } catch {
       canAutosave = false;
       unmatchedRecord = lastStored;
@@ -457,52 +469,74 @@
       clearGuides();
     }
     updateUiVisibility();
+    if (toolbarVisible) clampFloatingPanel(topbar, toolbarAnchor);
   }
 
-  function clampFloatingPanel(panel) {
+  function panelTravel(rect) {
+    return {
+      x: Math.max(0, innerWidth - rect.width - panelInset * 2),
+      y: Math.max(0, innerHeight - rect.height - panelInset * 2),
+    };
+  }
+
+  function keepInRange(value, min, max) {
+    return Math.min(Math.max(value, min), max);
+  }
+
+  function rememberToolbarPosition() {
+    const rect = topbar.getBoundingClientRect();
+    const travel = panelTravel(rect);
+    toolbarAnchor = {
+      x: travel.x ? keepInRange((rect.left - panelInset) / travel.x, 0, 1) : toolbarAnchor?.x ?? 0.5,
+      y: travel.y ? keepInRange((rect.top - panelInset) / travel.y, 0, 1) : toolbarAnchor?.y ?? 0,
+    };
+  }
+
+  function clampFloatingPanel(panel, anchor = null) {
     if (panel.hidden || !panel.style.left || !panel.style.top) return;
     const rect = panel.getBoundingClientRect();
-    const left = Math.min(Math.max(8, rect.left), Math.max(8, innerWidth - rect.width - 8));
-    const top = Math.min(Math.max(8, rect.top), Math.max(8, innerHeight - rect.height - 8));
+    const travel = panelTravel(rect);
+    const left = anchor ? panelInset + travel.x * anchor.x : keepInRange(rect.left, panelInset, panelInset + travel.x);
+    const top = anchor ? panelInset + travel.y * anchor.y : keepInRange(rect.top, panelInset, panelInset + travel.y);
     panel.style.left = `${left}px`;
     panel.style.top = `${top}px`;
   }
 
-  function makeFloatingPanelDraggable(panel, handle) {
+  function makeFloatingPanelDraggable(panel, handle, onDrop) {
     let panelDrag = null;
 
     function movePanel(event) {
       if (!panelDrag || event.pointerId !== panelDrag.pointerId) return;
-      const width = panel.offsetWidth;
-      const height = panel.offsetHeight;
-      const left = Math.min(
-        Math.max(8, event.clientX - panelDrag.offsetX),
-        Math.max(8, innerWidth - width - 8),
-      );
-      const top = Math.min(
-        Math.max(8, event.clientY - panelDrag.offsetY),
-        Math.max(8, innerHeight - height - 8),
-      );
+      if (!panelDrag.moved) {
+        if (event.clientX === panelDrag.startX && event.clientY === panelDrag.startY) return;
+        panelDrag.moved = true;
+      }
+      const travel = panelTravel(panel.getBoundingClientRect());
+      const left = keepInRange(event.clientX - panelDrag.offsetX, panelInset, panelInset + travel.x);
+      const top = keepInRange(event.clientY - panelDrag.offsetY, panelInset, panelInset + travel.y);
+      panel.style.right = 'auto';
+      panel.style.bottom = 'auto';
+      panel.style.transform = 'none';
       panel.style.left = `${left}px`;
       panel.style.top = `${top}px`;
     }
 
     function finishPanelDrag(event) {
       if (!panelDrag || event.pointerId !== panelDrag.pointerId) return;
+      const moved = panelDrag.moved;
       panelDrag = null;
       if (handle.hasPointerCapture?.(event.pointerId)) handle.releasePointerCapture(event.pointerId);
+      if (moved) onDrop?.();
     }
 
     handle.addEventListener('pointerdown', (event) => {
       if (event.button !== 0 || event.target.closest?.('button,input,select,textarea,option')) return;
       const rect = panel.getBoundingClientRect();
-      panel.style.left = `${rect.left}px`;
-      panel.style.top = `${rect.top}px`;
-      panel.style.right = 'auto';
-      panel.style.bottom = 'auto';
-      panel.style.transform = 'none';
       panelDrag = {
         pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        moved: false,
         offsetX: event.clientX - rect.left,
         offsetY: event.clientY - rect.top,
       };
@@ -625,7 +659,7 @@
     undoButton.disabled = !editable || historyCursor === 0;
     redoButton.disabled = !editable || historyCursor >= history.length;
     resetButton.disabled = !editable || (history.length === 0 && unmatchedRecord === null);
-    exportButton.disabled = history.length === 0 && !activeTextEdit && unmatchedRecord === null;
+    updateExportAvailability();
     editCopyButton.disabled = !editable || !selected || !textLayer(selected);
     editCopyButton.textContent = activeTextEdit?.element === selected ? 'Done text' : 'Edit text';
     parentButton.disabled = !selected || !meaningfulElement(selected.parentElement);
@@ -993,7 +1027,10 @@
     restoreExperiment();
 
     frameDocument.addEventListener('input', (event) => {
-      if (activeTextEdit?.element.contains(event.target)) saveExperiment();
+      if (activeTextEdit?.element.contains(event.target)) {
+        saveExperiment();
+        updateExportAvailability();
+      }
     });
 
     frameDocument.addEventListener('pointerover', (event) => {
@@ -1119,7 +1156,7 @@
   hideUiButton.addEventListener('click', () => setUiVisibility({ toolbar: false, controls: false }));
   hideControlsButton.addEventListener('click', () => setUiVisibility({ controls: false }));
   uiRevealButton.addEventListener('click', () => setUiVisibility({ toolbar: true, controls: true }));
-  makeFloatingPanelDraggable(topbar, root.querySelector('.brand'));
+  makeFloatingPanelDraggable(topbar, root.querySelector('.brand'), rememberToolbarPosition);
   makeFloatingPanelDraggable(inspector, root.querySelector('.inspector-header'));
 
   originalButton.addEventListener('click', () => setViewMode('original'));
@@ -1133,7 +1170,7 @@
   revertLayerButton.addEventListener('click', revertSelectedLayer);
   root.querySelector('.exit').addEventListener('click', exitDevsigner);
   addEventListener('resize', () => {
-    clampFloatingPanel(topbar);
+    clampFloatingPanel(topbar, toolbarAnchor);
     clampFloatingPanel(inspector);
     updateSelection();
   });
@@ -1153,7 +1190,7 @@
   frame.srcdoc = frozenMarkup;
 
   window.__devsigner = {
-    show: () => { host.style.display = ''; },
+    show: () => { host.style.display = ''; clampFloatingPanel(topbar, toolbarAnchor); },
     hide: () => { host.style.display = 'none'; },
     remove: exitDevsigner,
     reset: resetExperiment,

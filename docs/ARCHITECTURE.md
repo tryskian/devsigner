@@ -53,8 +53,8 @@ Devsigner serializes the history, cursor, and affected-layer baselines to a
 versioned JSON record in the page origin's browser storage, keyed by URL and
 capture viewport. It compares the captured layer paths and originals before
 replaying. A stale tab cannot overwrite a draft changed in another tab.
-The `window.__devsigner.exportJSON()` runtime method downloads that record;
-the loopback server does not store it.
+**Export JSON** in the inspector and the `window.__devsigner.exportJSON()`
+runtime method download that record; the loopback server does not store it.
 
 ## Layer selection
 

@@ -4,7 +4,7 @@ set -eu
 script_dir="${0:a:h}"
 devsigner_repo="${DEVSIGNER_REPO:-${script_dir:h}}"
 devsigner_port="${DEVSIGNER_PORT:-4349}"
-state_dir="${DEVSIGNER_STATE_DIR:-/Users/tryskian/Library/Application Support/Codex/devsigner}"
+state_dir="${DEVSIGNER_STATE_DIR:-${HOME}/Library/Application Support/Codex/devsigner}"
 launch_label="${DEVSIGNER_LAUNCH_LABEL:-com.tryskian.devsigner.${devsigner_port}}"
 health_url="http://127.0.0.1:${devsigner_port}/health"
 loader_url="http://127.0.0.1:${devsigner_port}/"
