@@ -77,28 +77,33 @@ See [`docs/BETA-1.md`](docs/BETA-1.md) for the Beta 1 boundary.
 
 ```sh
 npm ci
-./scripts/devsigner-server.sh
+npm run dev
 ```
+
+The server binds only to loopback. On macOS, use
+`./scripts/devsigner-server.sh` instead to start or reuse a background server.
 
 Open `http://127.0.0.1:4349/`, then use **Load Devsigner** on a local page or
 copy its bookmarklet into Google Chrome. To resume a draft, reopen the same
 page in the same browser profile and viewport, then click **Load Devsigner**.
-The `window.__devsigner.exportJSON()` runtime method downloads the operations
-for handoff. **Exit** keeps the saved draft; **Reset** clears it.
-
-The server binds only to loopback.
+Use **Export JSON** in the inspector to download the operations for handoff,
+or call `window.__devsigner.exportJSON()`. **Exit** keeps the saved draft;
+**Reset** clears it.
 
 ## Verify
-
-With the local portfolio available at `http://127.0.0.1:4331/`:
 
 ```sh
 npm run check
 npm test
-npm run verify
 ```
 
-The verifier freezes the real landing page, moves and resizes its headline,
+For the browser interaction check, start Devsigner and the portfolio test
+page, then run `npm run verify`. The verifier defaults to
+`http://127.0.0.1:4331/`; set `DEVSIGNER_TARGET` to point it at a compatible
+test page. It can use a local Codex Chromium helper, installed Google Chrome,
+or the browser binary at `DEVSIGNER_BROWSER_EXECUTABLE`.
+
+The verifier freezes the test page, moves and resizes its headline,
 checks an alignment snap, changes block typography, formats one inline word,
 edits the complete copy, compares Original and Experiment, resets, exits and
 confirms the live `<main>` stayed byte-identical. The verifier also checks

@@ -11,13 +11,15 @@ frozen-canvas development arc.
 ## Added since Beta 0
 
 - The toolbar and inspector can be moved independently, hidden, and restored.
+  A dragged toolbar keeps its relative position as the window resizes.
   **Hide controls** and **Hide both** also hide selection outlines and
   handles without deselecting the layer. **Hide toolbar** leaves them visible.
 - **Hide controls** and **Show controls** switch labels without changing
   their background. **Original** and **Experiment** retain their active fill.
-- Undo, Redo, Export JSON, the layer count, and routine save messages are
-  hidden from the toolbar. Undo and Redo shortcuts still work and save
-  warnings remain visible.
+- Undo, Redo, and the layer count are hidden from the toolbar.
+  Undo and Redo shortcuts still work. The inspector shows **Saved locally**
+  once the experiment has saved or restored, and save warnings remain
+  visible even with the inspector closed.
 - The inspector remains available with no selected layer and shows geometry,
   text controls, and inline CSS when a layer is selected.
 - Text size can be adjusted in small or large steps.
@@ -28,9 +30,10 @@ frozen-canvas development arc.
   without clearing the experiment.
 - Completed edits and the Undo/Redo position autosave as JSON in local browser
   storage. Reopen the same URL and viewport in the same Chrome profile and
-  run the loader to resume. The `window.__devsigner.exportJSON()` runtime
-  method downloads the operation history, before/after values, affected-layer
-  references, total layer count, and viewport metadata.
+  run the loader to resume. **Export JSON** in the inspector downloads the
+  operation history, before/after values, affected-layer references, total layer
+  count, and viewport metadata. The `window.__devsigner.exportJSON()` runtime
+  method is also available.
 
 Use **Load Devsigner** from the local dashboard at `http://127.0.0.1:4349/`.
 DevNotes links to that dashboard but does not load or serve an experiment.

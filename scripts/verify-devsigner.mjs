@@ -1,18 +1,31 @@
 import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+import { chromium } from 'playwright-core';
 
 const target = process.env.DEVSIGNER_TARGET || 'http://127.0.0.1:4331/';
 const origin = process.env.DEVSIGNER_ORIGIN || 'http://127.0.0.1:4349';
-const helperPath = process.env.DEVSIGNER_CHROMIUM_HELPER
-  || '/Users/tryskian/.codex/skills/dev-chromium/scripts/chromium.cjs';
+const configuredHelper = process.env.DEVSIGNER_CHROMIUM_HELPER;
+const helperPath = configuredHelper || join(homedir(), '.codex', 'skills', 'dev-chromium', 'scripts', 'chromium.cjs');
 
-await access(helperPath);
-const require = createRequire(helperPath);
-const helper = require(helperPath);
-const chosen = helper.findChromium();
-const playwright = createRequire(`${helper.runtimeRoot}/package.json`)('playwright');
-const browser = await playwright.chromium.launch({ headless: true, executablePath: chosen.executablePath });
+async function launchVerifierBrowser() {
+  const executablePath = process.env.DEVSIGNER_BROWSER_EXECUTABLE;
+  if (executablePath) return chromium.launch({ headless: true, executablePath });
+  try {
+    await access(helperPath);
+  } catch (error) {
+    if (configuredHelper || error.code !== 'ENOENT') throw error;
+    return chromium.launch({ headless: true, channel: 'chrome' });
+  }
+  const helper = createRequire(helperPath)(helperPath);
+  const chosen = helper.findChromium();
+  const playwright = createRequire(`${helper.runtimeRoot}/package.json`)('playwright');
+  return playwright.chromium.launch({ headless: true, executablePath: chosen.executablePath });
+}
+
+const browser = await launchVerifierBrowser();
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 let page = await context.newPage();
 const errors = [];
@@ -32,7 +45,12 @@ try {
     'Original', 'Experiment', 'Hide controls', 'Hide toolbar', 'Hide both', 'Reset', 'Exit',
   ]);
   assert.equal(await page.locator('#devsigner .layer-count').textContent(), `${frozenState.layers} layers`);
-  assert.equal(await page.locator('#devsigner .export-json').isVisible(), false);
+  const exportButton = () => page.locator('#devsigner .inspector .export-json');
+  assert.ok(await exportButton().isVisible());
+  assert.equal(await exportButton().isEnabled(), false);
+  assert.equal(await page.locator('#devsigner .topbar .export-json').count(), 0);
+  const saveStatus = () => page.locator('#devsigner .inspector .save-status');
+  assert.equal(await saveStatus().isVisible(), false);
   async function assertSingleRightStroke() {
     const edges = await page.locator('#devsigner').evaluate((host) => {
       const root = host.shadowRoot;
@@ -58,6 +76,33 @@ try {
     await page.mouse.up();
     const afterDrag = await panelLocator.boundingBox();
     assert.ok(afterDrag && beforeDrag.x - afterDrag.x > 50, `${panel} did not move`);
+    if (panel === '.topbar') {
+      const desktop = page.viewportSize();
+      const anchor = {
+        x: (afterDrag.x - 8) / (desktop.width - afterDrag.width - 16),
+        y: (afterDrag.y - 8) / (desktop.height - afterDrag.height - 16),
+      };
+      async function assertToolbarTracks(size) {
+        await page.waitForFunction(({ anchor, size }) => {
+          const rect = document.querySelector('#devsigner').shadowRoot.querySelector('.topbar').getBoundingClientRect();
+          const x = 8 + anchor.x * Math.max(0, size.width - rect.width - 16);
+          const y = 8 + anchor.y * Math.max(0, size.height - rect.height - 16);
+          return innerWidth === size.width && innerHeight === size.height
+            && Math.abs(rect.left - x) < 1 && Math.abs(rect.top - y) < 1;
+        }, { anchor, size }, { timeout: 5000 });
+      }
+      for (const size of [{ width: 1340, height: 850 }, { width: 1190, height: 800 }]) {
+        await page.setViewportSize(size);
+        await assertToolbarTracks(size);
+      }
+      await page.locator('#devsigner .hide-toolbar').click();
+      const hiddenResize = { width: 1110, height: 760 };
+      await page.setViewportSize(hiddenResize);
+      await page.locator('#devsigner .ui-reveal').click();
+      await assertToolbarTracks(hiddenResize);
+      await page.setViewportSize(desktop);
+      await assertToolbarTracks(desktop);
+    }
     await page.mouse.move(x - 90, y + 48);
     await page.mouse.down();
     await page.mouse.move(x, y, { steps: 6 });
@@ -167,7 +212,8 @@ try {
   assert.equal(await frozenColor(), 'rgb(10, 20, 30)');
   await page.keyboard.press('Control+Shift+z');
   assert.equal(await frozenColor(), '');
-  assert.equal(await page.locator('#devsigner .save-status').isVisible(), false);
+  assert.equal(await saveStatus().textContent(), 'Saved locally');
+  assert.ok(await saveStatus().isVisible());
 
   const selection = page.locator('#devsigner .selection');
   const selectedLayer = async () => page.evaluate(() => window.__devsigner.state().selectedLayer);
@@ -195,16 +241,19 @@ try {
   assert.equal(await toggleControls.getAttribute('aria-expanded'), 'false');
   assert.equal(await toggleFill(), 'rgba(0, 0, 0, 0)');
   assert.equal((await page.evaluate(() => window.__devsigner.state())).ui.controlsVisible, false);
+  assert.equal(await saveStatus().isVisible(), false);
   assert.equal(await selection.isVisible(), false);
   assert.equal((await frozenOutline()).style, liveOutline);
   assert.equal(await selectedLayer(), originalSelection);
   await page.locator('#devsigner .ui-reveal').click();
   assert.ok(await selection.isVisible());
+  assert.ok(await saveStatus().isVisible());
   assert.deepEqual(await frozenOutline(), { style: 'solid', color: selectionColor });
   assert.equal(await selectedLayer(), originalSelection);
   await page.locator('#devsigner .hide-toolbar').click();
   assert.equal((await page.evaluate(() => window.__devsigner.state())).ui.toolbarVisible, false);
   assert.ok(await selection.isVisible());
+  assert.ok(await saveStatus().isVisible());
   await page.locator('#devsigner .ui-reveal').click();
   await page.locator('#devsigner .hide-ui').click();
   assert.deepEqual((await page.evaluate(() => window.__devsigner.state())).ui, { toolbarVisible: false, controlsVisible: false });
@@ -225,10 +274,11 @@ try {
   await page.locator('#devsigner .view-experiment').click();
   await page.keyboard.press('Control+z');
   assert.equal(await frozenColor(), 'rgb(10, 20, 30)');
-  assert.equal(await page.locator('#devsigner .save-status').textContent(), 'Saved locally');
+  assert.equal(await saveStatus().textContent(), 'Saved locally');
 
   const downloading = page.waitForEvent('download', { timeout: 10000 });
-  await page.evaluate(() => window.__devsigner.exportJSON());
+  assert.equal(await page.evaluate(() => typeof window.__devsigner.exportJSON), 'function');
+  await exportButton().click();
   const download = await downloading;
   assert.match(download.suggestedFilename(), /^devsigner-.*\.json$/);
   const exported = JSON.parse(await readFile(await download.path(), 'utf8'));
@@ -252,8 +302,10 @@ try {
   assert.equal(await page.locator('main').evaluate((element) => element.outerHTML), before);
   await page.addScriptTag({ url: `${origin}/devsigner.js` });
   await page.waitForFunction(() => window.__devsigner?.state().historyCursor > 0);
-  assert.match(await page.locator('#devsigner .save-status').textContent(), /Restored/);
-  assert.equal(await page.locator('#devsigner .save-status').isVisible(), false);
+  assert.equal(await saveStatus().textContent(), 'Saved locally');
+  assert.ok(await saveStatus().isVisible());
+  assert.equal((await page.evaluate(() => window.__devsigner.state())).selectedLayer, null);
+  assert.ok(await exportButton().isEnabled());
   assert.equal(await page.locator('#devsigner .save-warning').isVisible(), false);
   assert.equal(await frozenColor(), 'rgb(10, 20, 30)');
   assert.equal((await page.evaluate(() => window.__devsigner.state())).historyCursor, exported.historyCursor);
@@ -264,6 +316,8 @@ try {
 
   await page.locator('#devsigner .reset').click();
   assert.equal((await page.evaluate(() => window.__devsigner.state())).history.length, 0);
+  assert.equal(await saveStatus().isVisible(), false);
+  assert.equal(await exportButton().isEnabled(), false);
   await page.locator('#devsigner .exit').click();
   await page.waitForFunction(() => !window.__devsigner);
   await page.addScriptTag({ url: `${origin}/devsigner.js` });
@@ -276,6 +330,8 @@ try {
   await page.addScriptTag({ url: `${origin}/devsigner.js` });
   await page.waitForFunction(() => window.__devsigner?.state().layers > 0);
   await assertSingleRightStroke();
+  const narrowToolbar = await page.locator('#devsigner .topbar').boundingBox();
+  assert.ok(narrowToolbar && Math.abs(narrowToolbar.x + narrowToolbar.width / 2 - 195) < 1);
   await page.locator('#devsigner .exit').click();
   assert.deepEqual(errors, []);
 
@@ -285,9 +341,12 @@ try {
     operations: ['move-layer', 'resize-layer', 'format-text', 'format-inline-text', 'edit-copy', 'set-css-property', 'remove-css-property'],
     originalText,
     jsonExport: true,
+    exportAvailableFromInspector: true,
+    inspectorShowsSavedStatus: true,
     totalLayerCountInSavedAndExportedJson: true,
     controlsToggleChangesTextWithoutFill: true,
     toolbarAndInspectorUseSingleRightStroke: true,
+    draggedToolbarTracksViewport: true,
     selectionChromeFollowsControls: true,
     restoredAfterClosingTab: true,
     resetClearedSavedExperiment: true,

@@ -18,8 +18,7 @@ The source proof came from:
 The accepted concept is documented in DevNotes at
 `docs/architecture/FROZEN_LAYERED_SNAPSHOT.md`.
 
-The source conversation is preserved privately in Polinko under the record
-`devnotes_frozen_layered_snapshot_direct_manipulation_2026-10-08`.
+The source conversation is preserved in a private research archive.
 
 ## Extraction
 
