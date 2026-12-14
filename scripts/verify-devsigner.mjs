@@ -28,6 +28,22 @@ try {
   const frozenState = await page.evaluate(() => window.__devsigner.state());
   assert.deepEqual(frozenState.ui, { toolbarVisible: true, controlsVisible: true });
   assert.equal(await page.locator('#devsigner').evaluate((host) => Boolean(host.shadowRoot.querySelector('.frame').contentDocument.querySelector('#devsigner-cursor-policy'))), true);
+  assert.deepEqual(await page.locator('#devsigner .topbar').getByRole('button').allTextContents(), [
+    'Original', 'Experiment', 'Hide controls', 'Hide toolbar', 'Hide both', 'Reset', 'Exit',
+  ]);
+  assert.equal(await page.locator('#devsigner .layer-count').textContent(), `${frozenState.layers} layers`);
+  assert.equal(await page.locator('#devsigner .export-json').isVisible(), false);
+  async function assertSingleRightStroke() {
+    const edges = await page.locator('#devsigner').evaluate((host) => {
+      const root = host.shadowRoot;
+      const rightBorder = (selector) => getComputedStyle(root.querySelector(selector)).borderRightWidth;
+      return ['.topbar', '.inspector', '.topbar-group--end', '.exit', '.reset'].map(rightBorder);
+    });
+    assert.deepEqual(edges, ['1px', '1px', '0px', '0px', '1px']);
+  }
+  await assertSingleRightStroke();
+  const toolbar = await page.locator('#devsigner .topbar').boundingBox();
+  assert.ok(toolbar && Math.abs(toolbar.x + toolbar.width / 2 - page.viewportSize().width / 2) < 1);
 
   for (const [panel, handle] of [['.topbar', '.brand'], ['.inspector', '.inspector-header']]) {
     const panelLocator = page.locator(`#devsigner ${panel}`);
@@ -67,9 +83,10 @@ try {
   await page.mouse.move(labelBox.x + labelBox.width / 2 - headingBefore.x + 3, labelBox.y + labelBox.height / 2, { steps: 8 });
   const guide = await page.locator('#devsigner').evaluate((host) => {
     const element = host.shadowRoot.querySelector('.guide-v');
-    return { hidden: element.hidden, left: Number.parseFloat(element.style.left) };
+    return { hidden: element.hidden, left: Number.parseFloat(element.style.left), color: getComputedStyle(element).backgroundColor };
   });
   assert.equal(guide.hidden, false);
+  assert.equal(guide.color, 'rgb(229, 0, 138)');
   assert.ok(Number.isFinite(guide.left));
   await page.mouse.up();
   assert.equal(await page.locator('#devsigner').evaluate((host) => host.shadowRoot.querySelector('.guide-v').hidden), true);
@@ -146,19 +163,52 @@ try {
   assert.equal((await page.evaluate(() => window.__devsigner.state())).history.at(-1).type, 'remove-css-property');
   const frozenColor = () => page.locator('#devsigner').evaluate((host) => host.shadowRoot.querySelector('.frame').contentDocument.querySelector('h1').style.color);
   assert.equal(await frozenColor(), '');
-  await page.locator('#devsigner .undo').click();
+  await page.keyboard.press('Control+z');
   assert.equal(await frozenColor(), 'rgb(10, 20, 30)');
-  await page.locator('#devsigner .redo').click();
+  await page.keyboard.press('Control+Shift+z');
   assert.equal(await frozenColor(), '');
+  assert.equal(await page.locator('#devsigner .save-status').isVisible(), false);
 
-  await page.locator('#devsigner .toggle-controls').click();
+  const selection = page.locator('#devsigner .selection');
+  const selectedLayer = async () => page.evaluate(() => window.__devsigner.state().selectedLayer);
+  const originalSelection = await selectedLayer();
+  const liveOutline = await page.locator('h1').evaluate((element) => getComputedStyle(element).outlineStyle);
+  const frozenOutline = () => page.locator('#devsigner').evaluate((host) => {
+    const frame = host.shadowRoot.querySelector('.frame');
+    const style = frame.contentWindow.getComputedStyle(frame.contentDocument.querySelector('h1'));
+    return { style: style.outlineStyle, color: style.outlineColor };
+  });
+  assert.ok(originalSelection);
+  assert.ok(await selection.isVisible());
+  const selectionColor = 'rgb(50, 100, 255)';
+  assert.deepEqual(await frozenOutline(), { style: 'solid', color: selectionColor });
+  assert.equal(await selection.evaluate((element) => getComputedStyle(element).borderTopColor), selectionColor);
+  const toggleControls = page.locator('#devsigner .toggle-controls');
+  const toggleFill = () => toggleControls.evaluate((button) => getComputedStyle(button).backgroundColor);
+  await toggleControls.hover();
+  assert.equal(await toggleFill(), 'rgba(0, 0, 0, 0)');
+  assert.equal(await toggleControls.textContent(), 'Hide controls');
+  assert.equal(await toggleControls.getAttribute('aria-expanded'), 'true');
+  assert.equal(await page.locator('#devsigner .view-experiment').evaluate((button) => getComputedStyle(button).backgroundColor), 'rgb(5, 5, 5)');
+  await toggleControls.click();
+  assert.equal(await toggleControls.textContent(), 'Show controls');
+  assert.equal(await toggleControls.getAttribute('aria-expanded'), 'false');
+  assert.equal(await toggleFill(), 'rgba(0, 0, 0, 0)');
   assert.equal((await page.evaluate(() => window.__devsigner.state())).ui.controlsVisible, false);
+  assert.equal(await selection.isVisible(), false);
+  assert.equal((await frozenOutline()).style, liveOutline);
+  assert.equal(await selectedLayer(), originalSelection);
   await page.locator('#devsigner .ui-reveal').click();
+  assert.ok(await selection.isVisible());
+  assert.deepEqual(await frozenOutline(), { style: 'solid', color: selectionColor });
+  assert.equal(await selectedLayer(), originalSelection);
   await page.locator('#devsigner .hide-toolbar').click();
   assert.equal((await page.evaluate(() => window.__devsigner.state())).ui.toolbarVisible, false);
+  assert.ok(await selection.isVisible());
   await page.locator('#devsigner .ui-reveal').click();
   await page.locator('#devsigner .hide-ui').click();
   assert.deepEqual((await page.evaluate(() => window.__devsigner.state())).ui, { toolbarVisible: false, controlsVisible: false });
+  assert.equal(await selection.isVisible(), false);
   await page.locator('#devsigner .ui-reveal').click();
   assert.deepEqual((await page.evaluate(() => window.__devsigner.state())).ui, { toolbarVisible: true, controlsVisible: true });
 
@@ -173,17 +223,24 @@ try {
   assert.ok(Math.abs(original.width - headingBefore.width) < 1);
 
   await page.locator('#devsigner .view-experiment').click();
-  await page.locator('#devsigner .undo').click();
+  await page.keyboard.press('Control+z');
   assert.equal(await frozenColor(), 'rgb(10, 20, 30)');
   assert.equal(await page.locator('#devsigner .save-status').textContent(), 'Saved locally');
 
-  const downloading = page.waitForEvent('download');
-  await page.locator('#devsigner .export-json').click();
+  const downloading = page.waitForEvent('download', { timeout: 10000 });
+  await page.evaluate(() => window.__devsigner.exportJSON());
   const download = await downloading;
   assert.match(download.suggestedFilename(), /^devsigner-.*\.json$/);
   const exported = JSON.parse(await readFile(await download.path(), 'utf8'));
   assert.equal(exported.schema, 'devsigner.experiment');
   assert.equal(exported.sourceUrl, target);
+  assert.equal(exported.layerCount, frozenState.layers);
+  assert.ok(exported.layerCount > exported.layers.length);
+  const savedLayerCount = await page.evaluate((sourceUrl) => {
+    const key = Object.keys(localStorage).find((candidate) => candidate.startsWith('devsigner:experiment:v1:') && candidate.endsWith(sourceUrl));
+    return JSON.parse(localStorage.getItem(key)).layerCount;
+  }, target);
+  assert.equal(savedLayerCount, exported.layerCount);
   assert.equal(exported.historyCursor, exported.operations.length - 1);
   assert.match(exported.operations[exported.historyCursor - 1].after.style, /color: rgb\(10, 20, 30\)/);
   assert.doesNotMatch(exported.operations[exported.historyCursor - 1].before.style, /color: rgb\(10, 20, 30\)/);
@@ -196,11 +253,13 @@ try {
   await page.addScriptTag({ url: `${origin}/devsigner.js` });
   await page.waitForFunction(() => window.__devsigner?.state().historyCursor > 0);
   assert.match(await page.locator('#devsigner .save-status').textContent(), /Restored/);
+  assert.equal(await page.locator('#devsigner .save-status').isVisible(), false);
+  assert.equal(await page.locator('#devsigner .save-warning').isVisible(), false);
   assert.equal(await frozenColor(), 'rgb(10, 20, 30)');
   assert.equal((await page.evaluate(() => window.__devsigner.state())).historyCursor, exported.historyCursor);
   const restoredHeading = await page.locator('#devsigner').evaluate((host) => host.shadowRoot.querySelector('.frame').contentDocument.querySelector('h1').textContent);
   assert.equal(restoredHeading, 'Devsigner proof headline');
-  await page.locator('#devsigner .redo').click();
+  await page.keyboard.press('Control+Shift+z');
   assert.equal(await frozenColor(), '');
 
   await page.locator('#devsigner .reset').click();
@@ -213,6 +272,11 @@ try {
   await page.locator('#devsigner .exit').click();
   const after = await page.locator('main').evaluate((element) => element.outerHTML);
   assert.equal(after, before);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addScriptTag({ url: `${origin}/devsigner.js` });
+  await page.waitForFunction(() => window.__devsigner?.state().layers > 0);
+  await assertSingleRightStroke();
+  await page.locator('#devsigner .exit').click();
   assert.deepEqual(errors, []);
 
   console.log(JSON.stringify({
@@ -221,6 +285,10 @@ try {
     operations: ['move-layer', 'resize-layer', 'format-text', 'format-inline-text', 'edit-copy', 'set-css-property', 'remove-css-property'],
     originalText,
     jsonExport: true,
+    totalLayerCountInSavedAndExportedJson: true,
+    controlsToggleChangesTextWithoutFill: true,
+    toolbarAndInspectorUseSingleRightStroke: true,
+    selectionChromeFollowsControls: true,
     restoredAfterClosingTab: true,
     resetClearedSavedExperiment: true,
     sourceUnchanged: after === before,

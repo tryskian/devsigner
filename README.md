@@ -83,8 +83,8 @@ npm ci
 Open `http://127.0.0.1:4349/`, then use **Load Devsigner** on a local page or
 copy its bookmarklet into Google Chrome. To resume a draft, reopen the same
 page in the same browser profile and viewport, then click **Load Devsigner**.
-**Export JSON** downloads the operations for handoff. **Exit** keeps the saved
-draft; **Reset** clears it.
+The `window.__devsigner.exportJSON()` runtime method downloads the operations
+for handoff. **Exit** keeps the saved draft; **Reset** clears it.
 
 The server binds only to loopback.
 
