@@ -11,6 +11,13 @@ frozen-canvas development arc.
 ## Added since Beta 0
 
 - The toolbar and inspector can be moved independently, hidden, and restored.
+  **Hide controls** and **Hide both** also hide selection outlines and
+  handles without deselecting the layer. **Hide toolbar** leaves them visible.
+- **Hide controls** and **Show controls** switch labels without changing
+  their background. **Original** and **Experiment** retain their active fill.
+- Undo, Redo, Export JSON, the layer count, and routine save messages are
+  hidden from the toolbar. Undo and Redo shortcuts still work and save
+  warnings remain visible.
 - The inspector remains available with no selected layer and shows geometry,
   text controls, and inline CSS when a layer is selected.
 - Text size can be adjusted in small or large steps.
@@ -21,8 +28,9 @@ frozen-canvas development arc.
   without clearing the experiment.
 - Completed edits and the Undo/Redo position autosave as JSON in local browser
   storage. Reopen the same URL and viewport in the same Chrome profile and
-  run the loader to resume. **Export JSON** downloads the operation history,
-  before/after values, affected-layer references, and viewport metadata.
+  run the loader to resume. The `window.__devsigner.exportJSON()` runtime
+  method downloads the operation history, before/after values, affected-layer
+  references, total layer count, and viewport metadata.
 
 Use **Load Devsigner** from the local dashboard at `http://127.0.0.1:4349/`.
 DevNotes links to that dashboard but does not load or serve an experiment.
@@ -34,8 +42,8 @@ the DevNotes archive for historical verification.
 There is one draft per URL and capture viewport in the browser profile. It is
 not a repository file or a cloud save. If Chrome blocks storage or the page has
 changed, Devsigner reports that instead of silently replacing the saved draft.
-**Exit** preserves it; **Reset** clears it. Use **Export JSON** for a separate
-file before clearing browser data or sharing an experiment.
+**Exit** preserves it; **Reset** clears it. Use the runtime export for a
+separate file before clearing browser data or sharing an experiment.
 
 Named variants, accepted targets, responsive frames, source-code mutation, and
 Binareyes handoff are out of scope. Devsigner does not read or alter the

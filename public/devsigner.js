@@ -38,13 +38,15 @@
   base.href = location.href;
   source.querySelector('head')?.prepend(base);
 
+  const selectionInk = '#3264ff';
+  const guideInk = '#e5008a';
   const frozenStyle = source.ownerDocument.createElement('style');
   frozenStyle.textContent = `
     *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
     [data-devsigner-layer]{cursor:default!important}
-    [data-devsigner-hover]{outline:1px dashed #3264ff!important;outline-offset:2px!important}
-    [data-devsigner-selected]{outline:2px solid #3264ff!important;outline-offset:2px!important}
-    [contenteditable="true"]{cursor:text!important;outline:2px solid #050505!important;outline-offset:3px!important}
+    html:not([data-devsigner-controls-hidden]) [data-devsigner-hover]{outline:1px dashed ${selectionInk}!important;outline-offset:2px!important}
+    html:not([data-devsigner-controls-hidden]) [data-devsigner-selected]{outline:2px solid ${selectionInk}!important;outline-offset:2px!important}
+    html:not([data-devsigner-controls-hidden]) [data-devsigner-selected][contenteditable="true"]{outline:2px solid #050505!important;outline-offset:3px!important}
   `;
   source.querySelector('head')?.append(frozenStyle);
   restoreCanvasCursor(source);
@@ -62,22 +64,27 @@
       button,input,select{font:600 11px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
       button{min-height:38px;padding:0 11px;border:0;border-right:1px solid #050505;border-radius:0;background:#fefefe;color:#050505;text-transform:uppercase;letter-spacing:.055em;cursor:pointer}
       button:last-child{border-right:0}button:hover,button[aria-pressed="true"]{background:#050505;color:#fefefe}button:disabled{opacity:.32;cursor:not-allowed;background:#fefefe;color:#050505}
-      button:focus-visible,input:focus-visible{outline:2px solid #3264ff;outline-offset:3px}
+      button:focus-visible,input:focus-visible{outline:2px solid ${selectionInk};outline-offset:3px}
       .stage{position:fixed;inset:0;overflow:hidden;background:#d9d9d6}
       .frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fefefe}
       .topbar{position:fixed;z-index:23;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;width:max-content;max-width:calc(100vw - 24px);overflow-x:auto;border:1px solid #050505;background:#fefefe;box-shadow:0 5px 18px #05050518}
       .topbar[hidden]{display:none}
       .save-status{display:grid;flex:0 0 auto;place-items:center;padding:0 8px;color:#555;font:500 10px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap}.save-status:empty{display:none}
+      .extra-controls{display:flex;flex:0 0 auto;align-items:stretch;border-left:1px solid #050505}
+      .extra-controls[hidden]{display:none}
+      .save-warning{position:fixed;z-index:31;bottom:12px;left:12px;max-width:min(360px,calc(100vw - 24px));margin:0;padding:7px 9px;border:1px solid #050505;background:#fefefe;color:#9b211a;font:600 10px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;pointer-events:none}.save-warning:empty{display:none}
       .brand{display:grid;align-content:center;min-width:max-content;padding:0 13px;border-right:1px solid #050505;font:700 11px/1.15 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.07em;text-transform:uppercase;cursor:move;user-select:none}.brand small{display:block;margin-top:3px;color:#777;font-size:8px;font-weight:500}
-      .topbar-group{display:flex;flex:0 0 auto;min-width:0;border-right:1px solid #050505}.topbar-group:last-child{border-right:0}.layer-count{display:grid;flex:0 0 auto;min-width:62px;place-items:center;padding:0 10px;color:#666;font:500 10px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap}
+      .topbar-group{display:flex;flex:0 0 auto;min-width:0;border-right:1px solid #050505}.topbar-group--end{border-right:0}.layer-count{display:grid;flex:0 0 auto;min-width:62px;place-items:center;padding:0 10px;color:#666;font:500 10px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap}
+      .topbar .toggle-controls{background:transparent;color:#050505}
       .inspector{position:fixed;z-index:22;right:14px;top:70px;width:min(356px,calc(100vw - 28px));max-height:calc(100svh - 84px);overflow:auto;padding:13px 14px 14px;border:1px solid #050505;background:#fefefef5;box-shadow:0 8px 22px #05050516;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
       .inspector[hidden],.inspector-body[hidden],.inspector-empty[hidden]{display:none}.inspector-header{display:flex;align-items:start;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid #bbb;cursor:move;user-select:none}.inspector-header button{min-height:28px;padding:0 7px;border:1px solid #888;font-size:8px;cursor:pointer}.layer-name{min-width:0;margin:0;font-size:12px;line-height:1.35;word-break:break-word}.source-name{display:block;margin-top:4px;color:#777;font-size:9px;font-weight:500}.inspector-empty{margin:12px 0 0;color:#666;font-size:10px;line-height:1.5}.geometry{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin:11px 0;background:#bbb;border:1px solid #bbb}.metric{padding:7px 6px;background:#fefefe}.metric span{display:block;color:#777;font-size:8px;text-transform:uppercase}.metric output{display:block;margin-top:3px;font-size:10px}.text-controls,.css-controls{margin:0 0 11px;padding:10px 0;border-top:1px solid #bbb;border-bottom:1px solid #bbb}.text-controls[hidden],.css-controls[hidden]{display:none}.text-controls-title,.css-controls-title{display:block;margin-bottom:8px;color:#666;font-size:9px;text-transform:uppercase;letter-spacing:.08em}.text-measures{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.text-field{display:grid;gap:4px;color:#777;font-size:8px;text-transform:uppercase}.text-field input,.text-field select,.css-property,.css-value{width:100%;min-width:0;height:30px;padding:0 6px;border:1px solid #aaa;border-radius:0;background:#fefefe;color:#050505}.text-size-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:7px;border:1px solid #050505}.text-size-actions button{min-height:30px;padding:0 5px}.text-selects{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}.text-format-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:7px;border:1px solid #050505}.text-format-actions button{min-height:32px;padding:0 5px}.css-form{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) auto;gap:5px}.css-form button{min-height:30px;padding:0 8px;border:1px solid #050505}.css-read{display:block;width:100%;margin-top:6px;min-height:30px;border:1px solid #050505}.css-error{min-height:1.4em;margin:6px 0 0;color:#b00020;font-size:9px;line-height:1.4}.css-error:empty{display:none}.css-declarations{display:grid;gap:1px;margin-top:8px;background:#bbb;border:1px solid #bbb}.css-declaration{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:6px;background:#fefefe}.css-declaration code{min-width:0;overflow-wrap:anywhere;font:500 9px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.css-declaration button{min-height:25px;padding:0 6px;border:1px solid #888;font-size:8px}.css-declarations:empty{display:none}.inspector-actions{display:flex;border:1px solid #050505}.inspector-actions button{flex:1;padding:0 7px}.inspector-note{margin:10px 0 0;color:#666;font-size:9px;line-height:1.45}
-      .selection{position:fixed;z-index:19;display:none;border:2px solid #3264ff;pointer-events:none}.selection.visible{display:block}.selection-label{position:absolute;left:-2px;top:-22px;max-width:260px;padding:4px 6px;background:#3264ff;color:#fff;font:600 9px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;cursor:move}.handle{position:absolute;width:12px;height:12px;border:2px solid #3264ff;background:#fefefe;pointer-events:auto}.handle-e{right:-7px;top:50%;transform:translateY(-50%);cursor:ew-resize}.handle-s{bottom:-7px;left:50%;transform:translateX(-50%);cursor:ns-resize}.handle-se{right:-7px;bottom:-7px;cursor:nwse-resize}
-      .guide{position:fixed;z-index:11;background:#e5008a;pointer-events:none}.guide[hidden]{display:none}.guide-v{top:0;bottom:0;width:1px}.guide-h{left:0;right:0;height:1px}
+      .selection{position:fixed;z-index:19;display:none;border:2px solid ${selectionInk};pointer-events:none}.selection.visible{display:block}.selection-label{position:absolute;left:-2px;top:-22px;max-width:260px;padding:4px 6px;background:${selectionInk};color:#fff;font:600 9px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;cursor:move}.handle{position:absolute;width:12px;height:12px;border:2px solid ${selectionInk};background:#fefefe;pointer-events:auto}.handle-e{right:-7px;top:50%;transform:translateY(-50%);cursor:ew-resize}.handle-s{bottom:-7px;left:50%;transform:translateX(-50%);cursor:ns-resize}.handle-se{right:-7px;bottom:-7px;cursor:nwse-resize}
+      .guide{position:fixed;z-index:11;background:${guideInk};pointer-events:none}.guide[hidden]{display:none}.guide-v{top:0;bottom:0;width:1px}.guide-h{left:0;right:0;height:1px}
       .notice{position:fixed;z-index:30;left:50%;bottom:14px;transform:translateX(-50%);width:min(520px,calc(100vw - 28px));padding:10px 13px;border:1px solid #050505;background:#fefefe;box-shadow:0 7px 22px #05050518;font:500 11px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.notice[hidden]{display:none}
       .ui-reveal{position:fixed;z-index:31;top:12px;left:12px;min-height:34px;border:1px solid #050505;background:#fefefe;box-shadow:0 5px 18px #05050518}.ui-reveal[hidden]{display:none}
       .editing-original .selection{opacity:.45}.editing-original .inspector{opacity:.7}
-      @media(max-width:760px){.topbar{left:10px;right:10px;transform:none;overflow-x:auto}.brand{display:none}.layer-count{display:none}.inspector{top:auto;bottom:62px;left:10px;right:10px;width:auto}.notice{bottom:10px}}
+      .selection[hidden]{display:none}
+      @media(max-width:760px){.topbar{left:10px;right:10px;transform:none;overflow-x:auto}.brand{display:none}.inspector{top:auto;bottom:62px;left:10px;right:10px;width:auto}.notice{bottom:10px}}
     </style>
     <div class="stage">
       <iframe class="frame" title="Frozen page experiment" sandbox="allow-same-origin"></iframe>
@@ -87,14 +94,17 @@
     <header class="topbar" aria-label="Devsigner frozen canvas controls">
       <div class="brand">Devsigner Beta 1<small>Frozen canvas proof</small></div>
       <div class="topbar-group"><button class="view-original" type="button" aria-pressed="false">Original</button><button class="view-experiment" type="button" aria-pressed="true">Experiment</button></div>
-      <div class="topbar-group"><button class="undo" type="button" disabled>Undo</button><button class="redo" type="button" disabled>Redo</button><button class="reset" type="button" disabled>Reset</button><button class="export-json" type="button" disabled>Export JSON</button></div>
-      <span class="layer-count">Freezing…</span>
-      <span class="save-status" role="status"></span>
-      <div class="topbar-group"><button class="toggle-controls" type="button">Hide controls</button><button class="hide-toolbar" type="button">Hide toolbar</button><button class="hide-ui" type="button">Hide both</button></div>
-      <div class="topbar-group"><button class="exit" type="button">Exit</button></div>
+      <div class="topbar-group"><button class="toggle-controls" type="button" aria-controls="devsigner-inspector" aria-expanded="true">Hide controls</button><button class="hide-toolbar" type="button">Hide toolbar</button><button class="hide-ui" type="button">Hide both</button></div>
+      <div class="topbar-group topbar-group--end"><button class="reset" type="button" disabled>Reset</button><button class="exit" type="button">Exit</button></div>
+      <div class="extra-controls" id="devsigner-extra-controls" role="group" aria-label="History and export" hidden>
+        <div class="topbar-group"><button class="undo" type="button" disabled>Undo</button><button class="redo" type="button" disabled>Redo</button><button class="export-json" type="button" disabled>Export JSON</button></div>
+        <span class="layer-count">Freezing…</span>
+        <span class="save-status" role="status"></span>
+      </div>
     </header>
     <button class="ui-reveal" type="button" hidden>Show UI</button>
-    <aside class="inspector" data-empty="true" aria-label="Selected layer controls">
+    <p class="save-warning" role="alert"></p>
+    <aside id="devsigner-inspector" class="inspector" data-empty="true" aria-label="Selected layer controls">
       <div class="inspector-header"><h2 class="layer-name">Select a layer</h2><button class="hide-controls" type="button">Hide</button></div>
       <p class="inspector-empty">Click a rendered element to inspect geometry, typography and inline CSS.</p>
       <div class="inspector-body" hidden>
@@ -115,7 +125,7 @@
           <datalist id="devsigner-css-properties"><option value="color"></option><option value="background-color"></option><option value="font-family"></option><option value="font-size"></option><option value="font-weight"></option><option value="line-height"></option><option value="letter-spacing"></option><option value="text-align"></option><option value="width"></option><option value="height"></option><option value="max-width"></option><option value="margin"></option><option value="padding"></option><option value="gap"></option><option value="display"></option><option value="position"></option><option value="inset"></option><option value="translate"></option><option value="rotate"></option><option value="scale"></option><option value="opacity"></option><option value="border"></option><option value="border-radius"></option><option value="box-shadow"></option><option value="overflow"></option><option value="z-index"></option></datalist>
         </section>
         <div class="inspector-actions"><button class="edit-copy" type="button">Edit copy</button><button class="select-parent" type="button">Parent</button><button class="revert-layer" type="button">Revert layer</button></div>
-        <p class="inspector-note">Drag the object or its blue label to move it. Use the handles to resize. Double-click simple text to edit it.</p>
+        <p class="inspector-note">Drag the object or its label to move it. Use the handles to resize. Double-click simple text to edit it.</p>
       </div>
     </aside>
     <p class="notice" role="status">Freezing the current viewport…</p>
@@ -129,6 +139,7 @@
   const topbar = root.querySelector('.topbar');
   const exportButton = root.querySelector('.export-json');
   const saveStatus = root.querySelector('.save-status');
+  const saveWarning = root.querySelector('.save-warning');
   const inspector = root.querySelector('.inspector');
   const inspectorBody = root.querySelector('.inspector-body');
   const inspectorEmpty = root.querySelector('.inspector-empty');
@@ -292,10 +303,16 @@
       sourceUrl: pageUrl,
       viewport,
       updatedAt,
+      layerCount: layers.size,
       layers: changedLayers,
       historyCursor: cursor,
       operations,
     };
+  }
+
+  function setSaveStatus(message, warning = false) {
+    saveStatus.textContent = message;
+    saveWarning.textContent = warning ? message : '';
   }
 
   function saveExperiment() {
@@ -303,7 +320,7 @@
     try {
       if (localStorage.getItem(storageKey) !== lastStored) {
         canAutosave = false;
-        saveStatus.textContent = 'Saved in another tab · Export JSON';
+        setSaveStatus('Saved in another tab · This tab did not overwrite it', true);
         return;
       }
       updatedAt = new Date().toISOString();
@@ -312,14 +329,14 @@
         const serialized = JSON.stringify(record);
         localStorage.setItem(storageKey, serialized);
         lastStored = serialized;
-        saveStatus.textContent = 'Saved locally';
+        setSaveStatus('Saved locally');
       } else {
         if (lastStored !== null) localStorage.removeItem(storageKey);
         lastStored = null;
-        saveStatus.textContent = '';
+        setSaveStatus('');
       }
     } catch {
-      saveStatus.textContent = 'Not saved · Export JSON';
+      setSaveStatus('Not saved · Keep this tab open', true);
     }
   }
 
@@ -328,7 +345,7 @@
       lastStored = localStorage.getItem(storageKey);
     } catch {
       canAutosave = false;
-      saveStatus.textContent = 'Storage unavailable';
+      setSaveStatus('Storage unavailable', true);
       return;
     }
     if (lastStored === null) return;
@@ -363,11 +380,11 @@
       historyCursor = record.historyCursor;
       updatedAt = record.updatedAt;
       applyHistory(historyCursor);
-      saveStatus.textContent = 'Restored · Saved locally';
+      setSaveStatus('Restored · Saved locally');
     } catch {
       canAutosave = false;
       unmatchedRecord = lastStored;
-      saveStatus.textContent = 'Saved experiment doesn’t match · Not overwritten';
+      setSaveStatus('Saved experiment doesn’t match · Not overwritten', true);
       updateControls();
     }
   }
@@ -419,8 +436,10 @@
   function updateUiVisibility() {
     topbar.hidden = !toolbarVisible;
     inspector.hidden = !controlsVisible;
+    selectionBox.hidden = !controlsVisible;
+    frameDocument?.documentElement.toggleAttribute('data-devsigner-controls-hidden', !controlsVisible);
     toggleControlsButton.textContent = controlsVisible ? 'Hide controls' : 'Show controls';
-    toggleControlsButton.setAttribute('aria-pressed', String(controlsVisible));
+    toggleControlsButton.setAttribute('aria-expanded', String(controlsVisible));
     const anyHidden = !toolbarVisible || !controlsVisible;
     uiRevealButton.hidden = !anyHidden;
     uiRevealButton.textContent = !toolbarVisible && !controlsVisible
@@ -433,6 +452,10 @@
   function setUiVisibility({toolbar = toolbarVisible, controls = controlsVisible} = {}) {
     toolbarVisible = toolbar;
     controlsVisible = controls;
+    if (!controlsVisible) {
+      clearHover();
+      clearGuides();
+    }
     updateUiVisibility();
   }
 
@@ -730,8 +753,8 @@
     const snapX = closestSnap(proposedX, drag.candidates.x);
     const snapY = closestSnap(proposedY, drag.candidates.y);
     drag.element.style.translate = `${drag.translate.x + dx + (snapX?.offset || 0)}px ${drag.translate.y + dy + (snapY?.offset || 0)}px`;
-    verticalGuide.hidden = !snapX;
-    horizontalGuide.hidden = !snapY;
+    verticalGuide.hidden = !controlsVisible || !snapX;
+    horizontalGuide.hidden = !controlsVisible || !snapY;
     if (snapX) verticalGuide.style.left = `${snapX.candidate}px`;
     if (snapY) horizontalGuide.style.top = `${snapY.candidate}px`;
     updateSelection();
@@ -930,7 +953,7 @@
       if (!window.confirm('Discard the saved experiment that no longer matches this page? Export it first if you want to keep its JSON.')) return;
       try {
         if (localStorage.getItem(storageKey) !== unmatchedRecord) {
-          saveStatus.textContent = 'Saved in another tab · Not overwritten';
+          setSaveStatus('Saved in another tab · Not overwritten', true);
           return;
         }
         localStorage.removeItem(storageKey);
@@ -938,7 +961,7 @@
         unmatchedRecord = null;
         canAutosave = true;
       } catch {
-        saveStatus.textContent = 'Could not clear saved experiment';
+        setSaveStatus('Could not clear saved experiment', true);
         return;
       }
     }
@@ -974,7 +997,7 @@
     });
 
     frameDocument.addEventListener('pointerover', (event) => {
-      if (viewMode !== 'experiment' || drag || resize) return;
+      if (!controlsVisible || viewMode !== 'experiment' || drag || resize) return;
       const element = event.target.closest?.('[data-devsigner-layer]');
       if (!element || element === selected) return;
       clearHover();
@@ -1134,6 +1157,7 @@
     hide: () => { host.style.display = 'none'; },
     remove: exitDevsigner,
     reset: resetExperiment,
+    exportJSON: exportExperiment,
     state: () => ({
       layers: layers.size,
       history: history.map(({ layerId, type }) => ({ layerId, type })),
