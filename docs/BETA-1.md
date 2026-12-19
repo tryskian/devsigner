@@ -1,7 +1,9 @@
 # Beta 1
 
 Date: 13 December 2026
-Status: active standalone frozen-canvas proof
+Last updated: 19 December 2026
+Status: preserved standalone checkpoint, superseded by [Beta 2](BETA-2.md)
+Source checkpoint: `8848542`
 
 Beta 1 continues the extracted Beta 0 proof using the later DevNotes Beta 3
 runtime as its implementation source. The product owner is Devsigner. DevNotes
@@ -42,8 +44,8 @@ the DevNotes archive for historical verification.
 
 ## Boundary
 
-There is one draft per URL and capture viewport in the browser profile. It is
-not a repository file or a cloud save. If Chrome blocks storage or the page has
+The version 1 JSON draft is keyed by URL and capture viewport in the browser
+profile. It is not a repository file or a cloud save. If Chrome blocks storage or the page has
 changed, Devsigner reports that instead of silently replacing the saved draft.
 **Exit** preserves it; **Reset** clears it. Use the runtime export for a
 separate file before clearing browser data or sharing an experiment.
@@ -51,3 +53,6 @@ separate file before clearing browser data or sharing an experiment.
 Named variants, accepted targets, responsive frames, source-code mutation, and
 Binareyes handoff are out of scope. Devsigner does not read or alter the
 DevNotes notebook.
+
+The 19 December image-layer trial and version 2 experiment schema belong to
+[Beta 2](BETA-2.md), not this checkpoint.

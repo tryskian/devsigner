@@ -3,9 +3,9 @@
 **Try the shape before code.**
 
 Devsigner freezes a rendered page into a reversible layered overlay. It lets a
-person move, resize and format captured elements, compare an immutable Original
-with an Experiment, then reset or exit without changing the live page or its
-repository.
+person move, resize and format captured elements, replace images and explore
+their crops in context, then compare an immutable Original with an Experiment.
+Reset or exit without changing the live page or its application source.
 
 `Devsigner` is a provisional working name.
 
@@ -39,14 +39,23 @@ The incubation proof is preserved in `tryskian/devnotes`:
 | [`304876a`](https://github.com/tryskian/devnotes/commit/304876a) | Whole text blocks, typography controls and alignment guides |
 | [`f8c21fa`](https://github.com/tryskian/devnotes/commit/f8c21fa) | Inline word and phrase formatting |
 
-See [`docs/PROVENANCE.md`](docs/PROVENANCE.md) for the extraction and Beta 1
+See [`docs/PROVENANCE.md`](docs/PROVENANCE.md) for the extraction and release
 lineage, and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the current
 product boundary.
 
-## Beta 1
+## Research notes
 
-Beta 1 makes Devsigner the active home for the frozen-canvas improvements that
-continued in DevNotes' retained Beta 3 proof. It supports:
+- [Founding workflow](docs/research/DEVSIGNER_FOUNDING_WORKFLOW.md): the
+  correction that led to the frozen layered overlay and the split from DevNotes.
+- [End-to-end workflow](docs/research/DEVSIGNER_END_TO_END_WORKFLOW.md): how a
+  Beta 2 experiment goes from a rendered page to comparison, local save or export.
+- [System design](docs/research/DEVSIGNER_SYSTEM_DESIGN.md): the capture, layer
+  identity, replay and persistence model, with its tested and open boundaries.
+
+## Beta 2
+
+Beta 2 extends Beta 1's frozen-canvas workflow with image replacement, crop
+controls and persistent replacement assets. The current local milestone supports:
 
 - one frozen viewport;
 - script-free layered page cloning;
@@ -61,7 +70,10 @@ continued in DevNotes' retained Beta 3 proof. It supports:
 - alignment and case transforms;
 - whole-block and inline-range text formatting;
 - whole-block copy editing;
-- reading computed CSS and applying or removing inline declarations;
+- local image replacement, fit, position, crop zoom and proportion-constrained
+  resizing on rendered image layers;
+- computed CSS property and value suggestions, and applying or removing inline
+  declarations;
 - a native pointer inside frozen pages that hide the browser cursor;
 - Undo and Redo;
 - per-layer revert;
@@ -70,8 +82,10 @@ continued in DevNotes' retained Beta 3 proof. It supports:
 - complete Reset and Exit;
 - source-page preservation verification.
 
-Beta 0 remains the initial extracted proof, recorded in [`docs/BETA-0.md`](docs/BETA-0.md).
-See [`docs/BETA-1.md`](docs/BETA-1.md) for the Beta 1 boundary.
+[Beta 0](docs/BETA-0.md) preserves the initial extracted proof.
+[Beta 1](docs/BETA-1.md) preserves the standalone visual editing and persistence
+checkpoint. See [Beta 2](docs/BETA-2.md) for the active image-layer milestone and
+its boundaries.
 
 ## Run
 
@@ -86,9 +100,22 @@ The server binds only to loopback. On macOS, use
 Open `http://127.0.0.1:4349/`, then use **Load Devsigner** on a local page or
 copy its bookmarklet into Google Chrome. To resume a draft, reopen the same
 page in the same browser profile and viewport, then click **Load Devsigner**.
-Use **Export JSON** in the inspector to download the operations for handoff,
-or call `window.__devsigner.exportJSON()`. **Exit** keeps the saved draft;
-**Reset** clears it.
+Select an image to reveal the **Image** controls; **Replace image** accepts a
+local raster file and retains the current frame. Replacement files are saved
+locally alongside the experiment's operation history.
+
+Use **Export JSON** in the inspector to download the operations and any
+referenced replacement image data for handoff, or call
+`window.__devsigner.exportJSON()`. **Exit** keeps the saved draft; **Reset**
+clears it.
+
+For a trusted local website, use **Choose folder** once to select its project
+root. Devsigner creates `.devsigner/exports/` and remembers the destination for
+the same site origin. Subsequent **Export JSON** actions save uniquely dated
+files there; **Download** remains available separately. Chrome may ask for
+folder permission again. Unlinking a folder leaves its export files intact;
+the files may contain replacement image data, so review them before committing
+or sharing them.
 
 ## Verify
 
@@ -110,6 +137,19 @@ confirms the live `<main>` stayed byte-identical. The verifier also checks
 CSS edits, JSON export, and restoring a draft and its redo history after
 closing the experiment tab.
 
+With the Devsigner service running, `npm run verify:images` uses an isolated
+local fixture to check linked and responsive image replacement, preserved frame
+geometry, fit, position, zoom, proportion lock, history, asset persistence and
+export, mismatched drafts, and the unchanged live page.
+
+`npm run verify:css` checks computed values, property-specific suggestions,
+keyboard and pointer selection, explicit Apply, Original/Experiment, free-form
+CSS, custom properties and unchanged live source.
+
+`npm run verify:export` checks dated downloads, remembered project directories,
+multiple non-overwriting exports, image data and permission failure using isolated
+browser filesystem handles.
+
 ## Package boundary
 
 The provisional package identity is:
@@ -118,7 +158,8 @@ The provisional package identity is:
 @toolinko/devsigner
 ```
 
-The package is private and unpublished during incubation. In the eventual
+The source repository is public. The npm package is marked private and remains
+unpublished during incubation. In the eventual
 Toolinko SDK, Devsigner can remain independently versioned while exposing a
 small import and handoff surface.
 

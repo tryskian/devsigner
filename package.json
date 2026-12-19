@@ -1,14 +1,17 @@
 {
   "name": "@toolinko/devsigner",
-  "version": "0.0.0-beta.1",
+  "version": "0.0.0-beta.2",
   "private": true,
   "description": "Freeze a rendered page into a reversible layered design surface.",
   "type": "module",
   "scripts": {
     "dev": "node server.mjs",
-    "check": "node --check server.mjs && node --check public/devsigner.js && node --check scripts/verify-devsigner.mjs",
+    "check": "node --check server.mjs && node --check public/devsigner.js && node --check scripts/verify-devsigner.mjs && node --check scripts/verify-image-edits.mjs && node --check scripts/verify-css-suggestions.mjs && node --check scripts/verify-project-export.mjs",
     "test": "node --test tests/*.test.mjs",
-    "verify": "node scripts/verify-devsigner.mjs"
+    "verify": "node scripts/verify-devsigner.mjs",
+    "verify:images": "node scripts/verify-image-edits.mjs",
+    "verify:css": "node scripts/verify-css-suggestions.mjs",
+    "verify:export": "node scripts/verify-project-export.mjs"
   },
   "engines": {
     "node": ">=22.13.0"
