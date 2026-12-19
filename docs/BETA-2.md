@@ -1,0 +1,116 @@
+# Beta 2
+
+Date: 19 December 2026
+Status: active local frozen-canvas milestone
+Package version: `0.0.0-beta.2`
+
+The desktop inspector starts at the upper-left and the toolbar at the
+lower-right, both with equal 30 px edge spacing. Narrow windows use equal
+12 px spacing. Both panels remain independently movable; a dragged toolbar
+still tracks changes in viewport size.
+
+Beta 2 carries forward [Beta 1](BETA-1.md)'s reversible editing model and
+extends it to image material and presentation. The image-layer trial was
+implemented and accepted locally on 19 December, then promoted to its own
+version. The live page and its source remain unchanged.
+
+## Added since Beta 1
+
+Selecting a rendered `img` reveals **Image** controls in the existing inspector:
+
+- **Replace image** chooses a local PNG, JPEG, WebP, AVIF, GIF or BMP file,
+  retaining the current rendered frame.
+- **Fit** and **Position** adjust how the image appears within its frame.
+- **Zoom** adjusts the source crop independently of the frame in browsers
+  supporting `object-view-box`.
+- **Lock proportions**, or Shift held at the start of an image resize,
+  constrains the frame's aspect ratio.
+
+Linked images and responsive `picture` sources remain independently editable.
+Original, Undo, Redo, Revert Layer and Reset recover the relevant source and
+presentation states. Mixed image/text containers retain whole-block styling,
+but not whole-copy editing, so independently indexed image nodes survive.
+
+Image appearance can already be adjusted through the existing **Inline CSS**
+inspector using `filter` values such as `grayscale(1) contrast(1.1)`. These are
+reversible style operations, not destructive changes to image files. Dedicated
+filter sliders are not part of Beta 2.
+
+### Computed CSS suggestions
+
+The Inline CSS property field suggests rendered properties alongside their
+computed values. Choosing a property fills its current computed value, and
+changing the selected layer or comparing Original/Experiment refreshes it.
+Clearing the value reveals browser-validated property-specific keywords, common
+editable examples and supported CSS-wide keywords. Arrow keys, Enter and pointer
+selection work in both fields. Free-form CSS remains available; a suggestion or
+computed read never creates an operation until **Apply** commits it.
+
+The inline declaration list displays the most recently changed properties first.
+This is display order only: the actual CSS declaration order and chronological
+operation/export history remain unchanged.
+
+This is a browser-driven property list with curated value suggestions, not an
+exhaustive enumeration of the CSS grammar.
+
+## Storage and compatibility
+
+The version 2 experiment JSON references replacement image IDs and metadata.
+Files live in the page origin's IndexedDB, not on the server or in the source
+repository. **Export JSON** embeds the available replacement bytes, including
+assets in the redo tail, for a portable handoff. Version 1 drafts remain
+readable when their affected layers match. The existing draft-key namespace is
+unchanged. Unreferenced replacement assets loaded by the runtime are released
+after successful history changes.
+
+**Exit** retains the local draft; **Reset** discards it. An unmatched draft or
+missing replacement file is preserved with a warning rather than silently
+overwritten. An export is evidence of a trial, not approval to implement it.
+
+### Dated project exports
+
+On a trusted loopback website in a supported browser, **Choose folder** opens
+the native directory picker. Select the website project's root; Devsigner
+creates `.devsigner/exports/` and remembers only the output-folder handle in a
+separate origin-local IndexedDB store. The choice applies across URLs and
+viewports on that same origin. A different origin (including a different port)
+requires its own selection. Chrome controls and may renew the write permission.
+
+**Export JSON** writes a new dated file to the linked directory rather than
+overwriting a previous export. The filename uses local export date and time,
+page title and a unique suffix. **Download** still creates the same dated
+artifact without folder storage. **Change folder** selects another destination;
+**Unlink** forgets the destination without deleting files. No folder is assigned
+automatically and the loopback service never receives the path or writes files.
+This is explicit artifact storage, not autosave to the project or modification
+of site code. Exports may contain embedded image data; review them before
+committing or sharing them. Other origins or browsers use ordinary downloads.
+
+## Verification
+
+The isolated image verifier and original Beta 1 interaction verifier passed
+on 19 December. The image controls were reviewed in actual Chrome on the local
+portfolio reference page, and Krystian confirmed the trial worked. See the
+[system design](research/DEVSIGNER_SYSTEM_DESIGN.md) for the evidence boundary.
+
+With the local service running:
+
+```sh
+npm run check
+npm test
+npm run verify
+npm run verify:images
+npm run verify:css
+npm run verify:export
+```
+
+The project-export verifier exercises real browser filesystem handles in an
+isolated origin-private test store. The 19 December native Chrome check also
+created two distinct dated files in a temporary macOS folder, including a
+repeat export after reloading the page with the original folder choice retained.
+Both files were checked against the expected JSON and the test directory was
+removed. No actual website repository was used for that proof.
+
+CSS background-image replacement, SVG uploads, direct interior crop panning,
+named variants, responsive capture sets, import, source-code mutation and formal
+accepted-target handoff are not part of this milestone.

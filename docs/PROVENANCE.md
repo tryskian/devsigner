@@ -57,3 +57,20 @@ steps, and frozen-page cursor repair. It replaced Beta 3 identifiers and
 removed DevNotes Beta 2 visibility coupling. Devsigner's own server, loader,
 runtime and verification remain the active product path; DevNotes retains its
 incubation record.
+
+## Beta 2 image-layer milestone
+
+On 19 December 2026, image replacement and crop controls were implemented in
+Devsigner's own runtime following Krystian's proposal to edit and replace images
+on the frozen page. The trial extends the existing layer/history model rather
+than introducing another editing surface. Image selection, reversible
+replacement and presentation, local image assets, and JSON handoff are verified
+by `scripts/verify-image-edits.mjs`; the existing browser verifier also passed.
+
+The local reference-page trial was reviewed successfully, and Krystian selected
+Beta 2 as the next milestone. The source conversation is preserved privately as
+Toolinko transcript record 13; the
+public-facing implementation boundary is recorded in [Beta 2](BETA-2.md) and
+the [system design](research/DEVSIGNER_SYSTEM_DESIGN.md). The preceding
+[Beta 1](BETA-1.md) checkpoint remains recorded separately. Beta 2 is a source
+milestone for the locally run tool; the npm package remains unpublished.

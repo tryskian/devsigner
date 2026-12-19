@@ -26,10 +26,10 @@ test('serves the Devsigner dashboard, loader, health identity and CORS preflight
   await waitForServer();
 
   const health = await (await fetch(`${origin}/health`)).json();
-  assert.deepEqual(health, { ok: true, service: 'devsigner', version: '0.0.0-beta.1' });
+  assert.deepEqual(health, { ok: true, service: 'devsigner', version: '0.0.0-beta.2' });
 
   const dashboard = await (await fetch(`${origin}/`)).text();
-  assert.match(dashboard, /Devsigner Beta 1/);
+  assert.match(dashboard, /Devsigner Beta 2/);
   assert.match(dashboard, /Devsigner emerged from the DevNotes Beta 3/);
   assert.match(dashboard, /Load Devsigner/);
 
@@ -38,7 +38,7 @@ test('serves the Devsigner dashboard, loader, health identity and CORS preflight
   assert.match(runtimeResponse.headers.get('content-type') || '', /text\/javascript/);
   const runtime = await runtimeResponse.text();
   assert.match(runtime, /window\.__devsigner/);
-  assert.match(runtime, /DEVSIGNER BETA 1/i);
+  assert.match(runtime, /DEVSIGNER BETA 2/i);
   assert.match(runtime, /Hide controls/);
   assert.match(runtime, /Inline CSS/);
   assert.match(runtime, /Export JSON/);

@@ -60,8 +60,23 @@ try {
     assert.deepEqual(edges, ['1px', '1px', '0px', '0px', '1px']);
   }
   await assertSingleRightStroke();
-  const toolbar = await page.locator('#devsigner .topbar').boundingBox();
-  assert.ok(toolbar && Math.abs(toolbar.x + toolbar.width / 2 - page.viewportSize().width / 2) < 1);
+  async function assertDefaultPositions(inset) {
+    const toolbar = await page.locator('#devsigner .topbar').boundingBox();
+    const inspector = await page.locator('#devsigner .inspector').boundingBox();
+    const viewport = page.viewportSize();
+    assert.ok(toolbar && inspector);
+    assert.ok(Math.abs(viewport.width - toolbar.x - toolbar.width - inset) < 1);
+    assert.ok(Math.abs(viewport.height - toolbar.y - toolbar.height - inset) < 1);
+    assert.ok(Math.abs(inspector.x - inset) < 1);
+    assert.ok(Math.abs(inspector.y - inset) < 1);
+    assert.ok(inspector.y + inspector.height <= toolbar.y - 8);
+  }
+  await assertDefaultPositions(30);
+  const startingViewport = page.viewportSize();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await assertDefaultPositions(30);
+  await page.setViewportSize(startingViewport);
+  await assertDefaultPositions(30);
 
   for (const [panel, handle] of [['.topbar', '.brand'], ['.inspector', '.inspector-header']]) {
     const panelLocator = page.locator(`#devsigner ${panel}`);
@@ -70,12 +85,14 @@ try {
     assert.ok(beforeDrag && grip);
     const x = grip.x + 30;
     const y = grip.y + grip.height / 2;
+    const dx = panel === '.topbar' ? -90 : 90;
+    const dy = panel === '.topbar' ? -48 : 48;
     await page.mouse.move(x, y);
     await page.mouse.down();
-    await page.mouse.move(x - 90, y + 48, { steps: 6 });
+    await page.mouse.move(x + dx, y + dy, { steps: 6 });
     await page.mouse.up();
     const afterDrag = await panelLocator.boundingBox();
-    assert.ok(afterDrag && beforeDrag.x - afterDrag.x > 50, `${panel} did not move`);
+    assert.ok(afterDrag && Math.abs(beforeDrag.x - afterDrag.x) > 50, `${panel} did not move`);
     if (panel === '.topbar') {
       const desktop = page.viewportSize();
       const anchor = {
@@ -103,11 +120,27 @@ try {
       await page.setViewportSize(desktop);
       await assertToolbarTracks(desktop);
     }
-    await page.mouse.move(x - 90, y + 48);
-    await page.mouse.down();
-    await page.mouse.move(x, y, { steps: 6 });
-    await page.mouse.up();
+    // Start a new experiment after each drag to check the default placement
+    // independently of the panel's last dragged position.
+    await page.locator('#devsigner .exit').click();
+    await page.waitForFunction(() => !window.__devsigner);
+    await page.addScriptTag({ url: `${origin}/devsigner.js` });
+    await page.waitForFunction(() => window.__devsigner?.state().layers > 0);
+    await assertDefaultPositions(30);
   }
+
+  // Move the default upper-left inspector out of the portfolio heading's
+  // drag path before exercising the existing layer geometry operations.
+  const inspectorGrip = await page.locator('#devsigner .inspector-header').boundingBox();
+  const inspectorPanel = await page.locator('#devsigner .inspector').boundingBox();
+  assert.ok(inspectorGrip && inspectorPanel);
+  const inspectorTarget = page.viewportSize().width - inspectorPanel.width - 14;
+  const gripX = inspectorGrip.x + 30;
+  const gripY = inspectorGrip.y + inspectorGrip.height / 2;
+  await page.mouse.move(gripX, gripY);
+  await page.mouse.down();
+  await page.mouse.move(gripX + inspectorTarget - inspectorPanel.x, gripY, { steps: 6 });
+  await page.mouse.up();
 
   const textRect = await page.locator('#devsigner').evaluate((host) => {
     const doc = host.shadowRoot.querySelector('.frame').contentDocument;
@@ -330,8 +363,7 @@ try {
   await page.addScriptTag({ url: `${origin}/devsigner.js` });
   await page.waitForFunction(() => window.__devsigner?.state().layers > 0);
   await assertSingleRightStroke();
-  const narrowToolbar = await page.locator('#devsigner .topbar').boundingBox();
-  assert.ok(narrowToolbar && Math.abs(narrowToolbar.x + narrowToolbar.width / 2 - 195) < 1);
+  await assertDefaultPositions(12);
   await page.locator('#devsigner .exit').click();
   assert.deepEqual(errors, []);
 
@@ -346,6 +378,7 @@ try {
     totalLayerCountInSavedAndExportedJson: true,
     controlsToggleChangesTextWithoutFill: true,
     toolbarAndInspectorUseSingleRightStroke: true,
+    defaultPanelPositionsEquidistant: true,
     draggedToolbarTracksViewport: true,
     selectionChromeFollowsControls: true,
     restoredAfterClosingTab: true,

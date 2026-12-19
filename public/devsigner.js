@@ -60,35 +60,38 @@
 
   root.innerHTML = `
     <style>
-      :host{all:initial;color-scheme:light}*{box-sizing:border-box}
+      :host{all:initial;color-scheme:light;--panel-edge:30px;--toolbar-edge-x:var(--panel-edge);--toolbar-edge-y:var(--panel-edge);--inspector-edge-x:var(--panel-edge);--inspector-edge-y:var(--panel-edge);--toolbar-clearance:56px}*{box-sizing:border-box}
       button,input,select{font:600 11px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
       button{min-height:38px;padding:0 11px;border:0;border-right:1px solid #050505;border-radius:0;background:#fefefe;color:#050505;text-transform:uppercase;letter-spacing:.055em;cursor:pointer}
       button:last-child{border-right:0}button:hover,button[aria-pressed="true"]{background:#050505;color:#fefefe}button:disabled{opacity:.32;cursor:not-allowed;background:#fefefe;color:#050505}
       button:focus-visible,input:focus-visible{outline:2px solid ${selectionInk};outline-offset:3px}
       .stage{position:fixed;inset:0;overflow:hidden;background:#d9d9d6}
       .frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fefefe}
-      .topbar{position:fixed;z-index:23;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;width:max-content;max-width:calc(100vw - 24px);overflow-x:auto;border:1px solid #050505;background:#fefefe;box-shadow:0 5px 18px #05050518}
+      .topbar{position:fixed;z-index:23;right:var(--toolbar-edge-x);bottom:var(--toolbar-edge-y);display:flex;align-items:stretch;width:max-content;max-width:calc(100vw - var(--toolbar-edge-x) - var(--toolbar-edge-x));overflow-x:auto;border:1px solid #050505;background:#fefefe;box-shadow:0 5px 18px #05050518}
       .topbar[hidden]{display:none}
       .experiment-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
       .save-status{margin:0;color:#555;font:500 10px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
       .save-status:empty{display:none}
       .export-json{margin-left:auto;min-height:28px;padding:0 8px;border:1px solid #888;font-size:9px;white-space:nowrap}
       .export-json:last-child{border-right:1px solid #888}
+      .export-actions{display:flex;gap:5px;margin-left:auto;flex:0 0 auto}.export-actions button,.project-export-settings button{min-height:28px;padding:0 7px;border:1px solid #888;font-size:9px;white-space:nowrap}.export-actions button:last-child,.project-export-settings button:last-child{border-right:1px solid #888}.export-actions [hidden],.project-export-settings[hidden],.project-export-settings [hidden]{display:none}.project-export-settings{display:flex;align-items:center;gap:6px;justify-content:space-between;margin-top:6px}.project-export-settings p{min-width:0;margin:0;overflow-wrap:anywhere;color:#666;font:500 9px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
       .extra-controls{display:flex;flex:0 0 auto;align-items:stretch;border-left:1px solid #050505}
       .extra-controls[hidden]{display:none}
-      .save-warning{position:fixed;z-index:31;bottom:12px;left:12px;max-width:min(360px,calc(100vw - 24px));margin:0;padding:7px 9px;border:1px solid #050505;background:#fefefe;color:#9b211a;font:600 10px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;pointer-events:none}.save-warning:empty{display:none}
+      .save-warning{position:fixed;z-index:31;bottom:calc(var(--toolbar-edge-y) + var(--toolbar-clearance));left:var(--inspector-edge-x);max-width:min(360px,calc(100vw - var(--inspector-edge-x) - var(--inspector-edge-x)));margin:0;padding:7px 9px;border:1px solid #050505;background:#fefefe;color:#9b211a;font:600 10px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;pointer-events:none}.save-warning:empty{display:none}
       .brand{display:grid;align-content:center;min-width:max-content;padding:0 13px;border-right:1px solid #050505;font:700 11px/1.15 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.07em;text-transform:uppercase;cursor:move;user-select:none}.brand small{display:block;margin-top:3px;color:#777;font-size:8px;font-weight:500}
       .topbar-group{display:flex;flex:0 0 auto;min-width:0;border-right:1px solid #050505}.topbar-group--end{border-right:0}.layer-count{display:grid;flex:0 0 auto;min-width:62px;place-items:center;padding:0 10px;color:#666;font:500 10px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap}
       .topbar .toggle-controls{background:transparent;color:#050505}
-      .inspector{position:fixed;z-index:22;right:14px;top:70px;width:min(356px,calc(100vw - 28px));max-height:calc(100svh - 84px);overflow:auto;padding:13px 14px 14px;border:1px solid #050505;background:#fefefef5;box-shadow:0 8px 22px #05050516;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+      .inspector{position:fixed;z-index:22;left:var(--inspector-edge-x);top:var(--inspector-edge-y);width:min(356px,calc(100vw - var(--inspector-edge-x) - var(--inspector-edge-x)));max-height:calc(100svh - var(--inspector-edge-y) - var(--toolbar-edge-y) - var(--toolbar-clearance));overflow:auto;padding:13px 14px 14px;border:1px solid #050505;background:#fefefef5;box-shadow:0 8px 22px #05050516;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
       .inspector[hidden],.inspector-body[hidden],.inspector-empty[hidden]{display:none}.inspector-header{display:flex;align-items:start;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid #bbb;cursor:move;user-select:none}.inspector-header button{min-height:28px;padding:0 7px;border:1px solid #888;font-size:8px;cursor:pointer}.layer-name{min-width:0;margin:0;font-size:12px;line-height:1.35;word-break:break-word}.source-name{display:block;margin-top:4px;color:#777;font-size:9px;font-weight:500}.inspector-empty{margin:12px 0 0;color:#666;font-size:10px;line-height:1.5}.geometry{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin:11px 0;background:#bbb;border:1px solid #bbb}.metric{padding:7px 6px;background:#fefefe}.metric span{display:block;color:#777;font-size:8px;text-transform:uppercase}.metric output{display:block;margin-top:3px;font-size:10px}.text-controls,.css-controls{margin:0 0 11px;padding:10px 0;border-top:1px solid #bbb;border-bottom:1px solid #bbb}.text-controls[hidden],.css-controls[hidden]{display:none}.text-controls-title,.css-controls-title{display:block;margin-bottom:8px;color:#666;font-size:9px;text-transform:uppercase;letter-spacing:.08em}.text-measures{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.text-field{display:grid;gap:4px;color:#777;font-size:8px;text-transform:uppercase}.text-field input,.text-field select,.css-property,.css-value{width:100%;min-width:0;height:30px;padding:0 6px;border:1px solid #aaa;border-radius:0;background:#fefefe;color:#050505}.text-size-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:7px;border:1px solid #050505}.text-size-actions button{min-height:30px;padding:0 5px}.text-selects{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}.text-format-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:7px;border:1px solid #050505}.text-format-actions button{min-height:32px;padding:0 5px}.css-form{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) auto;gap:5px}.css-form button{min-height:30px;padding:0 8px;border:1px solid #050505}.css-read{display:block;width:100%;margin-top:6px;min-height:30px;border:1px solid #050505}.css-error{min-height:1.4em;margin:6px 0 0;color:#b00020;font-size:9px;line-height:1.4}.css-error:empty{display:none}.css-declarations{display:grid;gap:1px;margin-top:8px;background:#bbb;border:1px solid #bbb}.css-declaration{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:6px;background:#fefefe}.css-declaration code{min-width:0;overflow-wrap:anywhere;font:500 9px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.css-declaration button{min-height:25px;padding:0 6px;border:1px solid #888;font-size:8px}.css-declarations:empty{display:none}.inspector-actions{display:flex;border:1px solid #050505}.inspector-actions button{flex:1;padding:0 7px}.inspector-note{margin:10px 0 0;color:#666;font-size:9px;line-height:1.45}
+      .image-controls{margin:0 0 11px;padding:10px 0;border-top:1px solid #bbb;border-bottom:1px solid #bbb}.image-controls[hidden],.image-zoom-field[hidden]{display:none}.image-source{margin:0 0 8px;color:#666;font-size:9px;line-height:1.35;overflow-wrap:anywhere}.replace-image{width:100%;min-height:30px;border:1px solid #050505}.replace-image:last-child{border-right:1px solid #050505}.image-fields{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.image-lock-field{display:flex;align-items:center;gap:5px;color:#666;font-size:8px;text-transform:uppercase;cursor:pointer}.image-lock-field input{margin:0;accent-color:#050505}.image-error{margin:6px 0 0;color:#9b211a;font-size:9px;line-height:1.4}.image-error:empty{display:none}
+      .css-suggestions{grid-column:1/-1;max-height:190px;overflow:auto;overscroll-behavior:contain;border:1px solid #050505;background:#fefefe;box-shadow:0 3px 8px #05050512;font:500 10px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.css-suggestions[hidden]{display:none}.css-suggestion{display:flex;align-items:baseline;gap:8px;justify-content:space-between;padding:5px 7px;cursor:pointer;min-width:0}.css-suggestion:hover,.css-suggestion[aria-selected="true"]{background:#eaeaea}.css-suggestion-name{min-width:0;overflow-wrap:anywhere}.css-suggestion-computed{color:#777;min-width:0;max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
       .selection{position:fixed;z-index:19;display:none;border:2px solid ${selectionInk};pointer-events:none}.selection.visible{display:block}.selection-label{position:absolute;left:-2px;top:-22px;max-width:260px;padding:4px 6px;background:${selectionInk};color:#fff;font:600 9px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;cursor:move}.handle{position:absolute;width:12px;height:12px;border:2px solid ${selectionInk};background:#fefefe;pointer-events:auto}.handle-e{right:-7px;top:50%;transform:translateY(-50%);cursor:ew-resize}.handle-s{bottom:-7px;left:50%;transform:translateX(-50%);cursor:ns-resize}.handle-se{right:-7px;bottom:-7px;cursor:nwse-resize}
       .guide{position:fixed;z-index:11;background:${guideInk};pointer-events:none}.guide[hidden]{display:none}.guide-v{top:0;bottom:0;width:1px}.guide-h{left:0;right:0;height:1px}
-      .notice{position:fixed;z-index:30;left:50%;bottom:14px;transform:translateX(-50%);width:min(520px,calc(100vw - 28px));padding:10px 13px;border:1px solid #050505;background:#fefefe;box-shadow:0 7px 22px #05050518;font:500 11px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.notice[hidden]{display:none}
-      .ui-reveal{position:fixed;z-index:31;top:12px;left:12px;min-height:34px;border:1px solid #050505;background:#fefefe;box-shadow:0 5px 18px #05050518}.ui-reveal[hidden]{display:none}
+      .notice{position:fixed;z-index:30;left:50%;bottom:calc(var(--toolbar-edge-y) + var(--toolbar-clearance));transform:translateX(-50%);width:min(520px,calc(100vw - 28px));padding:10px 13px;border:1px solid #050505;background:#fefefe;box-shadow:0 7px 22px #05050518;font:500 11px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.notice[hidden]{display:none}
+      .ui-reveal{position:fixed;z-index:31;top:var(--inspector-edge-y);left:var(--inspector-edge-x);min-height:34px;border:1px solid #050505;background:#fefefe;box-shadow:0 5px 18px #05050518}.ui-reveal.reveal-toolbar{top:auto;left:auto;right:var(--toolbar-edge-x);bottom:var(--toolbar-edge-y)}.ui-reveal[hidden]{display:none}
       .editing-original .selection{opacity:.45}.editing-original .inspector{opacity:.7}
       .selection[hidden]{display:none}
-      @media(max-width:760px){.brand{display:none}.inspector{top:auto;bottom:62px;left:10px;right:10px;width:auto}.notice{bottom:10px}}
+      @media(max-width:760px){:host{--panel-edge:12px}.brand{display:none}}
     </style>
     <div class="stage">
       <iframe class="frame" title="Frozen page experiment" sandbox="allow-same-origin"></iframe>
@@ -96,7 +99,7 @@
     </div>
     <div class="selection" aria-hidden="true"><span class="selection-label"></span><span class="handle handle-e" data-direction="e"></span><span class="handle handle-s" data-direction="s"></span><span class="handle handle-se" data-direction="se"></span></div>
     <header class="topbar" aria-label="Devsigner frozen canvas controls">
-      <div class="brand">Devsigner Beta 1<small>Frozen canvas proof</small></div>
+      <div class="brand">Devsigner Beta 2<small>Frozen canvas proof</small></div>
       <div class="topbar-group"><button class="view-original" type="button" aria-pressed="false">Original</button><button class="view-experiment" type="button" aria-pressed="true">Experiment</button></div>
       <div class="topbar-group"><button class="toggle-controls" type="button" aria-controls="devsigner-inspector" aria-expanded="true">Hide controls</button><button class="hide-toolbar" type="button">Hide toolbar</button><button class="hide-ui" type="button">Hide both</button></div>
       <div class="topbar-group topbar-group--end"><button class="reset" type="button" disabled>Reset</button><button class="exit" type="button">Exit</button></div>
@@ -111,8 +114,9 @@
       <div class="inspector-header"><h2 class="layer-name">Select a layer</h2><button class="hide-controls" type="button">Hide</button></div>
       <div class="experiment-actions">
         <p class="save-status" role="status"></p>
-        <button class="export-json" type="button" disabled>Export JSON</button>
+        <div class="export-actions"><button class="download-json" type="button" hidden disabled>Download</button><button class="export-json" type="button" disabled>Export JSON</button></div>
       </div>
+      <div class="project-export-settings" hidden><p class="project-export-status" role="status"></p><button class="choose-project-folder" type="button">Choose folder</button><button class="forget-project-folder" type="button" hidden>Unlink</button></div>
       <p class="inspector-empty">Click a rendered element to inspect geometry, typography and inline CSS.</p>
       <div class="inspector-body" hidden>
         <div class="geometry"><div class="metric"><span>X</span><output data-metric="x">0</output></div><div class="metric"><span>Y</span><output data-metric="y">0</output></div><div class="metric"><span>W</span><output data-metric="width">0</output></div><div class="metric"><span>H</span><output data-metric="height">0</output></div></div>
@@ -123,13 +127,21 @@
           <div class="text-selects"><label class="text-field">Case<select class="text-transform"><option value="none">None</option><option value="uppercase">Uppercase</option><option value="lowercase">Lowercase</option><option value="capitalize">Capitalize</option></select></label><label class="text-field">Align<select class="text-align"><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option><option value="justify">Justify</option></select></label></div>
           <div class="text-format-actions"><button class="format-bold" type="button" aria-pressed="false">Bold</button><button class="format-italic" type="button" aria-pressed="false">Italic</button><button class="format-underline" type="button" aria-pressed="false">Underline</button><button class="format-strike" type="button" aria-pressed="false">Strike</button></div>
         </section>
+        <section class="image-controls" hidden aria-label="Image controls">
+          <strong class="text-controls-title">Image</strong>
+          <p class="image-source"></p>
+          <button class="replace-image" type="button">Replace image</button>
+          <input class="image-file" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/bmp" hidden>
+          <div class="image-fields"><label class="text-field">Fit<select class="image-fit"><option value="fill">Fill</option><option value="contain">Contain</option><option value="cover">Cover</option><option value="none">None</option><option value="scale-down">Scale down</option></select></label><label class="text-field">Position<input class="image-position" type="text" placeholder="50% 50%" autocomplete="off"></label></div>
+          <div class="image-fields"><label class="text-field image-zoom-field" hidden>Zoom (%)<input class="image-zoom" type="number" min="100" max="400" step="5"></label><label class="image-lock-field"><input class="image-lock" type="checkbox">Lock proportions</label></div>
+          <p class="image-error" role="alert"></p>
+        </section>
         <section class="css-controls" aria-label="Inline CSS">
           <strong class="css-controls-title">Inline CSS</strong>
-          <form class="css-form"><input class="css-property" list="devsigner-css-properties" autocomplete="off" placeholder="property" aria-label="CSS property"><input class="css-value" autocomplete="off" placeholder="value" aria-label="CSS value"><button class="apply-css" type="submit">Apply</button></form>
+          <form class="css-form"><input class="css-property" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="devsigner-css-suggestions" autocomplete="off" spellcheck="false" placeholder="property" aria-label="CSS property"><input class="css-value" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="devsigner-css-suggestions" autocomplete="off" spellcheck="false" placeholder="value" aria-label="CSS value"><button class="apply-css" type="submit">Apply</button><div id="devsigner-css-suggestions" class="css-suggestions" role="listbox" aria-label="CSS suggestions" hidden></div></form>
           <button class="css-read" type="button">Read computed value</button>
           <p class="css-error" role="alert"></p>
           <div class="css-declarations" aria-label="Inline declarations"></div>
-          <datalist id="devsigner-css-properties"><option value="color"></option><option value="background-color"></option><option value="font-family"></option><option value="font-size"></option><option value="font-weight"></option><option value="line-height"></option><option value="letter-spacing"></option><option value="text-align"></option><option value="width"></option><option value="height"></option><option value="max-width"></option><option value="margin"></option><option value="padding"></option><option value="gap"></option><option value="display"></option><option value="position"></option><option value="inset"></option><option value="translate"></option><option value="rotate"></option><option value="scale"></option><option value="opacity"></option><option value="border"></option><option value="border-radius"></option><option value="box-shadow"></option><option value="overflow"></option><option value="z-index"></option></datalist>
         </section>
         <div class="inspector-actions"><button class="edit-copy" type="button">Edit copy</button><button class="select-parent" type="button">Parent</button><button class="revert-layer" type="button">Revert layer</button></div>
         <p class="inspector-note">Drag the object or its label to move it. Use the handles to resize. Double-click simple text to edit it.</p>
@@ -145,6 +157,11 @@
   const horizontalGuide = root.querySelector('.guide-h');
   const topbar = root.querySelector('.topbar');
   const exportButton = root.querySelector('.export-json');
+  const downloadButton = root.querySelector('.download-json');
+  const projectExportSettings = root.querySelector('.project-export-settings');
+  const projectExportStatus = root.querySelector('.project-export-status');
+  const chooseProjectFolderButton = root.querySelector('.choose-project-folder');
+  const forgetProjectFolderButton = root.querySelector('.forget-project-folder');
   const saveStatus = root.querySelector('.save-status');
   const saveWarning = root.querySelector('.save-warning');
   const inspector = root.querySelector('.inspector');
@@ -184,9 +201,24 @@
   const cssReadButton = root.querySelector('.css-read');
   const cssError = root.querySelector('.css-error');
   const cssDeclarations = root.querySelector('.css-declarations');
+  const cssSuggestions = root.querySelector('.css-suggestions');
+  const imageControls = root.querySelector('.image-controls');
+  const imageSource = root.querySelector('.image-source');
+  const replaceImageButton = root.querySelector('.replace-image');
+  const imageFile = root.querySelector('.image-file');
+  const imageFit = root.querySelector('.image-fit');
+  const imagePosition = root.querySelector('.image-position');
+  const imageZoom = root.querySelector('.image-zoom');
+  const imageZoomField = root.querySelector('.image-zoom-field');
+  const imageLock = root.querySelector('.image-lock');
+  const imageError = root.querySelector('.image-error');
 
   const originalPageScroll = { x: scrollX, y: scrollY };
   const pageUrl = location.href;
+  // Folder writes are available only on trusted, local development origins.
+  // External pages retain download-only access; no path is passed to the server.
+  const projectExportSupported = window.isSecureContext && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+    && typeof window.showDirectoryPicker === 'function';
   const viewport = { width: innerWidth, height: innerHeight, devicePixelRatio };
   const storageKey = `devsigner:experiment:v1:${viewport.width}x${viewport.height}@${devicePixelRatio}:${pageUrl}`;
   let lastStored = null;
@@ -209,6 +241,22 @@
   let toolbarAnchor = null;
   let controlsVisible = true;
   const textDrafts = new Map();
+  const imageAssets = new Map();
+  const lockedImageLayers = new Set();
+  let imageBusy = false;
+  let imageRequest = null;
+  let restoring = false;
+  let projectFolderReady = !projectExportSupported;
+  let projectFolder = null;
+  let projectFolderBusy = false;
+  let exportBusy = false;
+  let projectFolderMessage = '';
+  let cssContextLayer = null;
+  let cssContextProperty = '';
+  let cssValueDirty = false;
+  let cssSuggestionInput = null;
+  let cssSuggestionItems = [];
+  let cssSuggestionIndex = -1;
   const panelInset = 8;
 
   const textBlockSelector = 'h1,h2,h3,h4,h5,h6,p,a,button,label,summary,figcaption,dt,dd,blockquote,pre,code,li';
@@ -239,21 +287,67 @@
     return element?.dataset.devsignerTextLayer === 'true';
   }
 
+  function editableTextContent(element) {
+    return textLayer(element) && !element.querySelector('img');
+  }
+
+  function imageLayer(element) {
+    return element?.tagName === 'IMG';
+  }
+
+  function pictureSources(element) {
+    return element.parentElement?.tagName === 'PICTURE'
+      ? [...element.parentElement.children].filter((child) => child.tagName === 'SOURCE') : [];
+  }
+
+  function imageState(element) {
+    const assetId = element.dataset.devsignerImageAsset || null;
+    return {
+      assetId,
+      src: assetId ? null : element.getAttribute('src'),
+      srcset: element.getAttribute('srcset'),
+      sizes: element.getAttribute('sizes'),
+      sources: pictureSources(element).map((source) => ({
+        srcset: source.getAttribute('srcset'), sizes: source.getAttribute('sizes'),
+      })),
+    };
+  }
+
+  function setAttributeValue(element, name, value) {
+    if (value === null) element.removeAttribute(name);
+    else if (element.getAttribute(name) !== value) element.setAttribute(name, value);
+  }
+
+  function applyImageState(element, state) {
+    const src = state.assetId ? imageAssets.get(state.assetId)?.url : state.src;
+    if (state.assetId && !src) throw new Error('Replacement image is unavailable');
+    setAttributeValue(element, 'data-devsigner-image-asset', state.assetId);
+    pictureSources(element).forEach((source, index) => {
+      setAttributeValue(source, 'srcset', state.sources[index].srcset);
+      setAttributeValue(source, 'sizes', state.sources[index].sizes);
+    });
+    setAttributeValue(element, 'srcset', state.srcset);
+    setAttributeValue(element, 'sizes', state.sizes);
+    setAttributeValue(element, 'src', src);
+  }
+
   function snapshotState(element) {
     return {
       style: element.getAttribute('style'),
-      html: textLayer(element) ? element.innerHTML : null,
+      html: editableTextContent(element) ? element.innerHTML : null,
+      ...(imageLayer(element) ? { image: imageState(element) } : {}),
     };
   }
 
   function applyState(element, state) {
     if (state.style === null || state.style === undefined) element.removeAttribute('style');
     else element.setAttribute('style', state.style);
-    if (state.html !== null && state.html !== undefined && textLayer(element)) element.innerHTML = state.html;
+    if (state.html !== null && state.html !== undefined && editableTextContent(element)) element.innerHTML = state.html;
+    if (imageLayer(element) && state.image) applyImageState(element, state.image);
   }
 
   function sameState(a, b) {
-    return a.style === b.style && a.html === b.html;
+    return a.style === b.style && a.html === b.html && JSON.stringify(a.image) === JSON.stringify(b.image);
   }
 
   function layerPath(element) {
@@ -270,6 +364,10 @@
       const authoredTextRoot = element.closest(textBlockSelector);
       return !authoredTextRoot || authoredTextRoot === element || !meaningfulElement(authoredTextRoot);
     });
+    // Preserve the capture-local IDs of existing Beta 1 layers. Images inside
+    // an authored text/link root used to be omitted; add them after those IDs.
+    const existing = new Set(candidates);
+    candidates.push(...visible.filter((element) => imageLayer(element) && !existing.has(element)));
     candidates.forEach((element, index) => {
       const id = `layer-${index + 1}`;
       const hasText = Boolean((element.textContent || '').trim());
@@ -296,8 +394,177 @@
     return sameState(before, after) ? null : { layerId: element.dataset.devsignerLayer, type: 'edit-copy', before, after };
   }
 
+  function openAssetStore() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open('devsigner-assets', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('images', { keyPath: 'id' });
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+      request.onblocked = () => reject(new Error('Image storage is blocked'));
+    });
+  }
+
+  async function assetTransaction(mode, action) {
+    const db = await openAssetStore();
+    try {
+      return await new Promise((resolve, reject) => {
+        const transaction = db.transaction('images', mode);
+        const request = action(transaction.objectStore('images'));
+        transaction.oncomplete = () => resolve(request.result);
+        transaction.onabort = () => reject(transaction.error || new Error('Image storage transaction cancelled'));
+      });
+    } finally {
+      db.close();
+    }
+  }
+
+  async function projectFolderTransaction(mode, action) {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('devsigner-project-export', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('settings');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+      request.onblocked = () => reject(new Error('Project-folder storage is blocked'));
+    });
+    try {
+      return await new Promise((resolve, reject) => {
+        const transaction = db.transaction('settings', mode);
+        const request = action(transaction.objectStore('settings'));
+        transaction.oncomplete = () => resolve(request.result);
+        transaction.onabort = () => reject(transaction.error || new Error('Project-folder transaction cancelled'));
+      });
+    } finally {
+      db.close();
+    }
+  }
+
+  function projectFolderPath() {
+    return projectFolder ? `${projectFolder.projectName}/.devsigner/exports` : '';
+  }
+
+  async function restoreProjectFolder() {
+    if (!projectExportSupported) return;
+    try {
+      const saved = await projectFolderTransaction('readonly', (store) => store.get('destination'));
+      if (saved?.handle?.kind === 'directory' && saved.handle.name === 'exports' && typeof saved.projectName === 'string') {
+        projectFolder = saved;
+      }
+    } catch {
+      projectFolderMessage = 'Could not read the remembered folder. Downloads are available.';
+    } finally {
+      projectFolderReady = true;
+      if (host.isConnected) updateExportAvailability();
+    }
+  }
+
+  async function chooseProjectFolder() {
+    if (!projectExportSupported || !projectFolderReady || projectFolderBusy || exportBusy) return;
+    projectFolderBusy = true;
+    projectFolderMessage = '';
+    updateExportAvailability();
+    try {
+      // This picker must run directly inside the user's button interaction.
+      const chosen = await window.showDirectoryPicker({ id: 'devsigner-project', mode: 'readwrite' });
+      if (!host.isConnected) return;
+      const devsignerDir = await chosen.getDirectoryHandle('.devsigner', { create: true });
+      const exportsDir = await devsignerDir.getDirectoryHandle('exports', { create: true });
+      const destination = { projectName: chosen.name, handle: exportsDir };
+      // Retain only the dedicated output subfolder; never remember the root.
+      await projectFolderTransaction('readwrite', (store) => store.put(destination, 'destination'));
+      projectFolder = destination;
+      showNotice(`Project export folder: ${projectFolderPath()}`);
+    } catch (error) {
+      if (error?.name !== 'AbortError') {
+        projectFolderMessage = 'Could not link the folder. The previous destination is unchanged.';
+        showNotice(projectFolderMessage);
+      }
+    } finally {
+      projectFolderBusy = false;
+      if (host.isConnected) updateExportAvailability();
+    }
+  }
+
+  async function forgetProjectFolder() {
+    if (!projectFolder || projectFolderBusy || exportBusy) return;
+    projectFolderBusy = true;
+    updateExportAvailability();
+    try {
+      await projectFolderTransaction('readwrite', (store) => store.delete('destination'));
+      projectFolder = null;
+      projectFolderMessage = '';
+      showNotice('Project folder unlinked. Existing files were not changed.');
+    } catch {
+      projectFolderMessage = 'Could not unlink the remembered folder.';
+      showNotice(projectFolderMessage);
+    } finally {
+      projectFolderBusy = false;
+      if (host.isConnected) updateExportAvailability();
+    }
+  }
+
+  function imageAssetReferences(operations) {
+    return new Set(operations.flatMap((operation) => [operation.before?.image?.assetId, operation.after?.image?.assetId]).filter(Boolean));
+  }
+
+  function registerImageAsset(asset) {
+    const existing = imageAssets.get(asset.id);
+    if (existing) return existing;
+    const entry = { ...asset, url: URL.createObjectURL(asset.blob) };
+    imageAssets.set(asset.id, entry);
+    return entry;
+  }
+
+  async function loadImageAssets(operations) {
+    for (const id of imageAssetReferences(operations)) {
+      if (imageAssets.has(id)) continue;
+      const asset = await assetTransaction('readonly', (store) => store.get(id));
+      if (!asset || !(asset.blob instanceof Blob) || asset.id !== id) throw new Error('Saved replacement image is unavailable');
+      if (!host.isConnected) return;
+      registerImageAsset(asset);
+    }
+  }
+
+  function discardUnusedImages(operations) {
+    const referenced = imageAssetReferences(operations);
+    for (const [id, asset] of imageAssets) {
+      if (referenced.has(id)) continue;
+      URL.revokeObjectURL(asset.url);
+      imageAssets.delete(id);
+      // Only reached after successfully saving/removing this draft. References in
+      // its unapplied redo tail count as live, too.
+      assetTransaction('readwrite', (store) => store.delete(id)).catch(() => {});
+    }
+  }
+
+  function imageAssetMetadata(operations) {
+    return [...imageAssetReferences(operations)].map((id) => {
+      const { name, blob, width, height } = imageAssets.get(id);
+      return { id, name, mimeType: blob.type, byteLength: blob.size, width, height };
+    });
+  }
+
+  function assetAsDataURL(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+  }
+
   function updateExportAvailability() {
-    exportButton.disabled = !history.length && unmatchedRecord === null && !pendingCopyOperation();
+    const hasDraft = history.length > 0 || unmatchedRecord !== null || Boolean(pendingCopyOperation());
+    exportButton.disabled = !hasDraft || restoring || exportBusy || projectFolderBusy || !projectFolderReady;
+    exportButton.title = projectFolder ? `Export dated JSON to ${projectFolderPath()}` : 'Download dated JSON';
+    downloadButton.hidden = !projectFolder;
+    downloadButton.disabled = !hasDraft || restoring || exportBusy || projectFolderBusy;
+    projectExportSettings.hidden = !projectExportSupported;
+    projectExportStatus.textContent = projectFolderMessage || (projectFolderBusy ? 'Selecting export folder…'
+      : projectFolder ? projectFolderPath() : 'Export to Downloads unless a project folder is linked.');
+    chooseProjectFolderButton.textContent = projectFolder ? 'Change folder' : 'Choose folder';
+    chooseProjectFolderButton.disabled = restoring || !projectFolderReady || exportBusy || projectFolderBusy;
+    forgetProjectFolderButton.hidden = !projectFolder;
+    forgetProjectFolderButton.disabled = restoring || exportBusy || projectFolderBusy;
   }
 
   function experimentRecord() {
@@ -311,7 +578,7 @@
       });
     return {
       schema: 'devsigner.experiment',
-      version: 1,
+      version: 2,
       sourceUrl: pageUrl,
       viewport,
       updatedAt,
@@ -319,6 +586,7 @@
       layers: changedLayers,
       historyCursor: cursor,
       operations,
+      assets: imageAssetMetadata(operations),
     };
   }
 
@@ -347,12 +615,15 @@
         lastStored = null;
         setSaveStatus('');
       }
+      // A pending text edit can temporarily serialize a truncated redo tail
+      // before it is committed. Keep assets reachable by the in-memory history.
+      discardUnusedImages([...record.operations, ...history]);
     } catch {
       setSaveStatus('Not saved · Keep this tab open', true);
     }
   }
 
-  function restoreExperiment() {
+  async function restoreExperiment() {
     try {
       lastStored = localStorage.getItem(storageKey);
     } catch {
@@ -363,10 +634,16 @@
     if (lastStored === null) return;
     try {
       const record = JSON.parse(lastStored);
-      const validState = (value) => value
+      const nullableString = (value) => value === null || typeof value === 'string';
+      const validImage = (image, baseline) => image && nullableString(image.assetId)
+        && nullableString(image.src) && nullableString(image.srcset) && nullableString(image.sizes)
+        && Array.isArray(image.sources) && image.sources.length === baseline.sources.length
+        && image.sources.every((source) => source && nullableString(source.srcset) && nullableString(source.sizes));
+      const validState = (value, baseline) => value
         && (value.style === null || typeof value.style === 'string')
-        && (value.html === null || typeof value.html === 'string');
-      if (record?.schema !== 'devsigner.experiment' || record.version !== 1
+        && (value.html === null || typeof value.html === 'string')
+        && (baseline.image ? validImage(value.image, baseline.image) : value.image === undefined);
+      if (record?.schema !== 'devsigner.experiment' || ![1, 2].includes(record.version)
         || record.sourceUrl !== pageUrl
         || record.viewport?.width !== viewport.width || record.viewport.height !== viewport.height
         || record.viewport.devicePixelRatio !== viewport.devicePixelRatio
@@ -376,43 +653,164 @@
         throw new Error('unrecognised experiment');
       }
       const matched = new Set();
+      // Version 1 did not record image attributes; its operations could only
+      // change styles on an image layer. Retain that legacy behaviour on replay.
+      const migrateState = (state, baseline) => record.version === 1 && baseline.image && state?.image === undefined
+        ? { ...state, image: baseline.image } : state;
       for (const saved of record.layers) {
         const layer = layers.get(saved.id);
         if (!layer || layer.identity !== saved.identity || layer.path !== saved.path
-          || !validState(saved.original) || !sameState(layer.original, saved.original)) {
+          || !validState(migrateState(saved.original, layer.original), layer.original)
+          || !sameState(layer.original, migrateState(saved.original, layer.original))) {
           throw new Error('saved layer no longer matches');
         }
         matched.add(saved.id);
       }
       for (const op of record.operations) {
-        if (!op || !matched.has(op.layerId) || typeof op.type !== 'string'
-          || !validState(op.before) || !validState(op.after)) throw new Error('invalid operation');
+        if (!op || !matched.has(op.layerId) || typeof op.type !== 'string') throw new Error('invalid operation');
+        const baseline = layers.get(op.layerId).original;
+        op.before = migrateState(op.before, baseline);
+        op.after = migrateState(op.after, baseline);
+        if (!validState(op.before, baseline) || !validState(op.after, baseline)) throw new Error('invalid operation');
       }
+      await loadImageAssets(record.operations);
+      if (!host.isConnected) return;
       for (const op of record.operations) history.push(op);
       historyCursor = record.historyCursor;
       updatedAt = record.updatedAt;
       applyHistory(historyCursor);
       setSaveStatus('Saved locally');
-    } catch {
+    } catch (error) {
       canAutosave = false;
       unmatchedRecord = lastStored;
-      setSaveStatus('Saved experiment doesn’t match · Not overwritten', true);
+      setSaveStatus(error?.message === 'Saved replacement image is unavailable'
+        ? 'Saved replacement image is missing · Not overwritten'
+        : 'Saved experiment doesn’t match · Not overwritten', true);
       updateControls();
     }
   }
 
-  function exportExperiment() {
-    const record = experimentRecord();
-    if (!record.operations.length && unmatchedRecord === null) return;
+  async function serializeExperimentExport(record, rawSavedRecord, blobs) {
+    let exportingUnmatched = !record.operations.length;
+    let warning = '';
+    if (exportingUnmatched) {
+      // A baseline mismatch need not make the stored image files inaccessible.
+      // Preserve the raw saved record if its shape or assets can't be recovered.
+      try {
+        const saved = JSON.parse(rawSavedRecord);
+        if (saved.version === 2 && Array.isArray(saved.operations) && imageAssetReferences(saved.operations).size) {
+          await loadImageAssets(saved.operations);
+          record = { ...saved, assets: imageAssetMetadata(saved.operations) };
+          blobs = new Map(record.assets.map(({ id }) => [id, imageAssets.get(id).blob]));
+          exportingUnmatched = false;
+        }
+      } catch {
+        warning = 'Unavailable image files are not included.';
+      }
+    }
     record.updatedAt ??= new Date().toISOString();
-    const text = record.operations.length ? JSON.stringify(record, null, 2) + '\n' : unmatchedRecord;
+    // Keep binary data out of localStorage; include it only in the explicit
+    // export so the implementation handoff is not dependent on a blob URL.
+    if (record.assets.length) {
+      try {
+        record.assets = await Promise.all(record.assets.map(async (asset) => ({
+          ...asset, dataUrl: await assetAsDataURL(blobs.get(asset.id)),
+        })));
+      } catch {
+        throw new Error('Could not export the replacement images. The local draft is unchanged.');
+      }
+    }
+    return { text: exportingUnmatched ? rawSavedRecord : JSON.stringify(record, null, 2) + '\n', warning };
+  }
+
+  function datedExportFilename(date) {
+    const pad = (value, width = 2) => String(value).padStart(width, '0');
+    const stamp = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}_${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}-${pad(date.getMilliseconds(), 3)}`;
+    const label = document.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+    const nonce = [...crypto.getRandomValues(new Uint8Array(8))].map((byte) => pad(byte.toString(16))).join('');
+    return `devsigner-${stamp}-${label || 'experiment'}-${nonce}.json`;
+  }
+
+  function downloadExperiment(text, filename) {
     const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
     const link = document.createElement('a');
-    const label = document.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
     link.href = url;
-    link.download = `devsigner-${label || 'experiment'}.json`;
+    link.download = filename;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function ensureProjectFolderPermission(handle) {
+    const options = { mode: 'readwrite' };
+    if (await handle.queryPermission(options) === 'granted') return true;
+    return await handle.requestPermission(options) === 'granted';
+  }
+
+  async function writeDatedExport(directory, text, date) {
+    // Check for an existing name and generate a new random suffix on collision.
+    // Never intentionally open an existing export for writing.
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const filename = datedExportFilename(date);
+      try {
+        await directory.getFileHandle(filename);
+        continue;
+      } catch (error) {
+        if (error?.name === 'TypeMismatchError') continue;
+        if (error?.name !== 'NotFoundError') throw error;
+      }
+      const file = await directory.getFileHandle(filename, { create: true });
+      let writer;
+      try {
+        writer = await file.createWritable();
+        await writer.write(text);
+        await writer.close();
+        return filename;
+      } catch (error) {
+        await writer?.abort().catch(() => {});
+        // Only this newly created, uniquely named output may be removed.
+        try {
+          if (await file.isSameEntry(await directory.getFileHandle(filename))) await directory.removeEntry(filename);
+        } catch {}
+        throw error;
+      }
+    }
+    throw new Error('Could not choose a unique export filename');
+  }
+
+  async function exportExperiment({ download = false } = {}) {
+    if (exportBusy || projectFolderBusy || restoring || !projectFolderReady) return;
+    const record = structuredClone(experimentRecord());
+    const rawSavedRecord = unmatchedRecord;
+    if (!record.operations.length && rawSavedRecord === null) return;
+    const blobs = new Map(record.assets.map(({ id }) => [id, imageAssets.get(id).blob]));
+    const destination = download ? null : projectFolder;
+    const date = new Date();
+    exportBusy = true;
+    projectFolderMessage = '';
+    updateExportAvailability();
+    try {
+      // Re-authorize before encoding potentially large images, while the
+      // original Export button gesture can still satisfy Chrome's prompt.
+      if (destination && !await ensureProjectFolderPermission(destination.handle)) {
+        throw new Error('Project folder permission was not granted. Use Download or choose the folder again.');
+      }
+      const { text, warning } = await serializeExperimentExport(record, rawSavedRecord, blobs);
+      if (destination) {
+        const filename = await writeDatedExport(destination.handle, text, date);
+        showNotice(`Saved JSON to ${destination.projectName}/.devsigner/exports/${filename}${warning ? ` · ${warning}` : ''}`, 5000);
+      } else {
+        downloadExperiment(text, datedExportFilename(date));
+        if (warning) showNotice(warning, 5000);
+      }
+    } catch (error) {
+      const message = error?.message?.startsWith('Project folder permission') || error?.message?.startsWith('Could not export the replacement')
+        ? error.message : destination ? 'Could not save to the project folder. Use Download or choose the folder again.' : 'Could not export JSON. The local draft is unchanged.';
+      if (destination) projectFolderMessage = message;
+      showNotice(message, 5000);
+    } finally {
+      exportBusy = false;
+      if (host.isConnected) updateExportAvailability();
+    }
   }
 
   function resetAllLayers() {
@@ -420,6 +818,8 @@
   }
 
   function applyHistory(count) {
+    cssValueDirty = false;
+    closeCssSuggestions();
     resetAllLayers();
     for (let index = 0; index < count; index += 1) {
       const operation = history[index];
@@ -454,6 +854,7 @@
     toggleControlsButton.setAttribute('aria-expanded', String(controlsVisible));
     const anyHidden = !toolbarVisible || !controlsVisible;
     uiRevealButton.hidden = !anyHidden;
+    uiRevealButton.classList.toggle('reveal-toolbar', !toolbarVisible);
     uiRevealButton.textContent = !toolbarVisible && !controlsVisible
       ? 'Show UI'
       : !toolbarVisible
@@ -467,6 +868,7 @@
     if (!controlsVisible) {
       clearHover();
       clearGuides();
+      closeCssSuggestions();
     }
     updateUiVisibility();
     if (toolbarVisible) clampFloatingPanel(topbar, toolbarAnchor);
@@ -551,8 +953,30 @@
   function updateCssDeclarations() {
     cssDeclarations.replaceChildren();
     if (!selected) return;
-    for (let index = 0; index < selected.style.length; index += 1) {
-      const property = selected.style.item(index);
+    const properties = Array.from({ length: selected.style.length }, (_, index) => selected.style.item(index)).reverse();
+    // Display the most recently changed declarations first, without changing
+    // their CSSOM order (which can affect the cascade) or the replay history.
+    const remaining = new Set(properties);
+    const ordered = [];
+    if (viewMode === 'experiment' && remaining.size) {
+      const before = frameDocument.createElement('div').style;
+      const after = frameDocument.createElement('div').style;
+      const layerId = selected.dataset.devsignerLayer;
+      for (let index = historyCursor - 1; index >= 0 && remaining.size; index -= 1) {
+        const operation = history[index];
+        if (operation.layerId !== layerId || operation.before.style === operation.after.style) continue;
+        before.cssText = operation.before.style || '';
+        after.cssText = operation.after.style || '';
+        for (const property of remaining) {
+          if (before.getPropertyValue(property) === after.getPropertyValue(property)
+            && before.getPropertyPriority(property) === after.getPropertyPriority(property)) continue;
+          ordered.push(property);
+          remaining.delete(property);
+        }
+      }
+    }
+    ordered.push(...remaining);
+    for (const property of ordered) {
       const row = document.createElement('div');
       row.className = 'css-declaration';
       const declaration = document.createElement('code');
@@ -568,8 +992,184 @@
     }
   }
 
+  // CSSOM provides the actual property names and computed values, but not a
+  // public API for enumerating every possible value. These are useful keyword
+  // choices and editable examples; the capture's CSS engine filters them.
+  const cssValueGroups = [
+    ['box-sizing', ['border-box', 'content-box']],
+    ['display', ['block', 'inline', 'inline-block', 'flex', 'inline-flex', 'grid', 'inline-grid', 'contents', 'flow-root', 'list-item', 'none', 'table', 'table-cell']],
+    ['position', ['static', 'relative', 'absolute', 'fixed', 'sticky']],
+    ['visibility', ['visible', 'hidden', 'collapse']],
+    ['overflow overflow-x overflow-y', ['visible', 'hidden', 'clip', 'scroll', 'auto']],
+    ['object-fit', ['contain', 'cover', 'fill', 'none', 'scale-down']],
+    ['object-position background-position', ['center', 'top', 'bottom', 'left', 'right', '50% 50%', '0% 0%', '100% 100%']],
+    ['object-view-box', ['none', 'inset(10%)', 'inset(25%)']],
+    ['filter backdrop-filter', ['none', 'grayscale(100%)', 'brightness(100%)', 'contrast(100%)', 'saturate(100%)', 'blur(0px)', 'hue-rotate(0deg)', 'sepia(0%)', 'invert(0%)', 'opacity(100%)', 'drop-shadow(0 0 0 transparent)']],
+    ['flex-direction', ['row', 'row-reverse', 'column', 'column-reverse']],
+    ['flex-wrap', ['nowrap', 'wrap', 'wrap-reverse']],
+    ['flex flex-grow flex-shrink flex-basis', ['none', 'auto', '0', '1', '0 1 auto', '1 1 0%', '100%']],
+    ['align-items align-self align-content justify-items justify-self justify-content place-items place-content place-self', ['auto', 'normal', 'stretch', 'start', 'end', 'center', 'flex-start', 'flex-end', 'left', 'right', 'baseline', 'first baseline', 'last baseline', 'space-between', 'space-around', 'space-evenly']],
+    ['grid-template-columns grid-template-rows grid-auto-columns grid-auto-rows', ['none', 'auto', '1fr', 'min-content', 'max-content', 'subgrid', 'repeat(2, 1fr)']],
+    ['grid-auto-flow', ['row', 'column', 'dense', 'row dense', 'column dense']],
+    ['font-family', ['system-ui', 'sans-serif', 'serif', 'monospace', 'cursive', 'fantasy']],
+    ['font-style', ['normal', 'italic', 'oblique']],
+    ['font-weight', ['normal', 'bold', 'bolder', 'lighter', '100', '200', '300', '400', '500', '600', '700', '800', '900']],
+    ['font-size', ['small', 'medium', 'large', 'smaller', 'larger', '12px', '16px', '1rem', '1em']],
+    ['line-height letter-spacing word-spacing', ['normal', '0', '1', '1.5', '1px', '1em']],
+    ['text-align text-align-last', ['start', 'end', 'left', 'right', 'center', 'justify', 'auto']],
+    ['text-transform', ['none', 'capitalize', 'uppercase', 'lowercase', 'full-width', 'full-size-kana']],
+    ['text-decoration text-decoration-line', ['none', 'underline', 'overline', 'line-through']],
+    ['text-decoration-style', ['solid', 'double', 'dotted', 'dashed', 'wavy']],
+    ['white-space', ['normal', 'nowrap', 'pre', 'pre-wrap', 'pre-line', 'break-spaces']],
+    ['word-break overflow-wrap', ['normal', 'break-all', 'keep-all', 'break-word', 'anywhere']],
+    ['text-overflow', ['clip', 'ellipsis']],
+    ['background-size', ['auto', 'cover', 'contain', '100% 100%']],
+    ['background-repeat', ['repeat', 'repeat-x', 'repeat-y', 'no-repeat', 'space', 'round']],
+    ['background-attachment', ['scroll', 'fixed', 'local']],
+    ['background-clip background-origin', ['border-box', 'padding-box', 'content-box', 'text']],
+    ['border-style border-top-style border-right-style border-bottom-style border-left-style outline-style', ['none', 'hidden', 'solid', 'dashed', 'dotted', 'double', 'groove', 'ridge', 'inset', 'outset']],
+    ['border-width outline-width', ['thin', 'medium', 'thick', '0', '1px', '2px']],
+    ['border-radius border-top-left-radius border-top-right-radius border-bottom-left-radius border-bottom-right-radius', ['0', '2px', '4px', '8px', '50%']],
+    ['color background-color border-color outline-color fill stroke', ['transparent', 'currentcolor', 'black', 'white', '#000000', '#ffffff']],
+    ['width height min-width max-width min-height max-height inline-size block-size', ['auto', 'none', '0', '100%', '100vw', '100vh', 'min-content', 'max-content', 'fit-content']],
+    ['margin margin-top margin-left margin-right margin-bottom padding padding-top padding-right padding-bottom padding-left gap row-gap column-gap inset top right bottom left', ['auto', 'normal', '0', '4px', '8px', '16px', '1rem', '100%']],
+    ['opacity', ['0', '0.25', '0.5', '0.75', '1']],
+    ['z-index order', ['auto', '-1', '0', '1']],
+    ['cursor', ['auto', 'default', 'pointer', 'text', 'move', 'grab', 'grabbing', 'crosshair', 'not-allowed', 'none']],
+    ['pointer-events', ['auto', 'none']],
+    ['transform translate rotate scale', ['none', '0', '1', '0deg', '0px', 'translate(0px)', 'rotate(0deg)', 'scale(1)']],
+    ['mix-blend-mode background-blend-mode', ['normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten', 'color-dodge', 'color-burn', 'hard-light', 'soft-light', 'difference', 'exclusion', 'hue', 'saturation', 'color', 'luminosity']],
+    ['box-shadow text-shadow', ['none', '0 0 0 transparent', '0 4px 12px rgb(0 0 0 / 15%)']],
+    ['aspect-ratio', ['auto', '1 / 1', '4 / 3', '16 / 9']],
+    ['vertical-align', ['baseline', 'top', 'middle', 'bottom', 'text-top', 'text-bottom', 'sub', 'super']],
+  ];
+  const cssValueCatalog = new Map(cssValueGroups.flatMap(([properties, values]) => properties.split(' ').map((property) => [property, values])));
+  const cssShorthands = ['animation', 'background', 'border', 'border-top', 'border-right', 'border-bottom', 'border-left', 'font', 'grid', 'outline', 'transition'];
+  const cssWideValues = ['inherit', 'initial', 'revert', 'revert-layer', 'revert-rule', 'unset'];
+  const cssFallbackValues = [...new Set(cssValueGroups.flatMap(([, values]) => values))];
+
   function cssPropertyName() {
-    return cssPropertyInput.value.trim().toLowerCase();
+    const property = cssPropertyInput.value.trim();
+    return property.startsWith('--') ? property : property.toLowerCase();
+  }
+
+  function computedCssStyle() {
+    return selected?.isConnected ? frame.contentWindow.getComputedStyle(selected) : null;
+  }
+
+  function syncCssComputedValue(force = false) {
+    const property = cssPropertyName();
+    if (force || cssContextLayer !== selected || cssContextProperty !== property) {
+      cssContextLayer = selected;
+      cssContextProperty = property;
+      cssValueDirty = false;
+    }
+    if (!cssValueDirty) cssValueInput.value = computedCssStyle()?.getPropertyValue(property).trim() || '';
+  }
+
+  function cssMatchingOptions(values, query) {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return values;
+    const prefix = [], other = [];
+    for (const value of values) {
+      const normalized = value.toLowerCase();
+      if (normalized.startsWith(needle)) prefix.push(value);
+      else if (normalized.includes(needle)) other.push(value);
+    }
+    return [...prefix, ...other];
+  }
+
+  function cssSuggestionOptions(input) {
+    const style = computedCssStyle();
+    if (!style) return [];
+    const css = frame.contentWindow.CSS;
+    if (input === cssPropertyInput) {
+      const computedNames = Array.from({ length: style.length }, (_, index) => style.item(index));
+      const names = [...new Set([...computedNames, ...cssValueCatalog.keys(), ...cssShorthands])]
+        .filter((name) => name.startsWith('--') || css.supports(name, 'initial'))
+        .sort((a, b) => Number(a.startsWith('-')) - Number(b.startsWith('-')) || a.localeCompare(b));
+      return cssMatchingOptions(names, input.value).map((value) => ({ value, detail: style.getPropertyValue(value).trim() }));
+    }
+    const property = cssPropertyName();
+    if (!property || !css.supports(property, 'initial')) return [];
+    const examples = property.startsWith('--') ? [] : (cssValueCatalog.get(property) || cssFallbackValues);
+    const values = [...new Set([...examples, ...cssWideValues])].filter((value) => css.supports(property, value));
+    return cssMatchingOptions(values, input.value).map((value) => ({ value, detail: '' }));
+  }
+
+  function closeCssSuggestions() {
+    for (const input of [cssPropertyInput, cssValueInput]) {
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+    }
+    cssSuggestions.hidden = true;
+    cssSuggestions.replaceChildren();
+    cssSuggestionInput = null;
+    cssSuggestionItems = [];
+    cssSuggestionIndex = -1;
+  }
+
+  function showCssSuggestions(input) {
+    closeCssSuggestions();
+    if (input.disabled || !selected || !controlsVisible || restoring) return;
+    const items = cssSuggestionOptions(input);
+    if (!items.length) return;
+    cssSuggestionInput = input;
+    cssSuggestionItems = items;
+    cssSuggestions.setAttribute('aria-label', input === cssPropertyInput ? 'CSS property suggestions' : 'CSS value suggestions');
+    const fragment = document.createDocumentFragment();
+    items.forEach(({ value, detail }, index) => {
+      const option = document.createElement('div');
+      option.id = `devsigner-css-option-${index}`;
+      option.className = 'css-suggestion';
+      option.dataset.cssSuggestion = String(index);
+      option.setAttribute('role', 'option');
+      option.setAttribute('aria-selected', 'false');
+      const name = document.createElement('span');
+      name.className = 'css-suggestion-name';
+      name.textContent = value;
+      option.append(name);
+      if (detail) {
+        const computed = document.createElement('span');
+        computed.className = 'css-suggestion-computed';
+        computed.textContent = detail;
+        computed.title = detail;
+        option.append(computed);
+      }
+      fragment.append(option);
+    });
+    cssSuggestions.append(fragment);
+    cssSuggestions.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+  }
+
+  function highlightCssSuggestion(index) {
+    if (!cssSuggestionItems.length) return;
+    if (cssSuggestionIndex >= 0) cssSuggestions.children[cssSuggestionIndex].setAttribute('aria-selected', 'false');
+    cssSuggestionIndex = (index + cssSuggestionItems.length) % cssSuggestionItems.length;
+    const option = cssSuggestions.children[cssSuggestionIndex];
+    option.setAttribute('aria-selected', 'true');
+    cssSuggestionInput.setAttribute('aria-activedescendant', option.id);
+    option.scrollIntoView({ block: 'nearest' });
+  }
+
+  function chooseCssSuggestion(index) {
+    const item = cssSuggestionItems[index];
+    const input = cssSuggestionInput;
+    if (!item || !input) return;
+    input.value = item.value;
+    closeCssSuggestions();
+    cssError.textContent = '';
+    if (input === cssPropertyInput) {
+      syncCssComputedValue(true);
+      if (!cssValueInput.disabled) {
+        cssValueInput.focus();
+        cssValueInput.select();
+      }
+    } else {
+      cssValueDirty = true;
+      cssValueInput.focus();
+    }
   }
 
   function readComputedCssValue() {
@@ -583,16 +1183,18 @@
       cssError.textContent = 'Enter a CSS property.';
       return;
     }
-    const value = frame.contentWindow.getComputedStyle(selected).getPropertyValue(property).trim();
+    const value = computedCssStyle()?.getPropertyValue(property).trim();
     if (!value) {
       cssError.textContent = `No computed value found for ${property}.`;
       return;
     }
-    cssValueInput.value = value;
+    syncCssComputedValue(true);
+    closeCssSuggestions();
   }
 
   function applyCssDeclaration(event) {
     event?.preventDefault();
+    closeCssSuggestions();
     cssError.textContent = '';
     if (!selected || viewMode !== 'experiment') {
       cssError.textContent = 'Select a layer in Experiment first.';
@@ -615,7 +1217,7 @@
     selected.style.setProperty(property, value);
     commitOperation(selected, before, 'set-css-property');
     cssPropertyInput.value = property;
-    cssValueInput.value = selected.style.getPropertyValue(property);
+    syncCssComputedValue(true);
     updateSelection();
     showNotice(`${property} applied to the selected layer.`);
   }
@@ -626,8 +1228,108 @@
     const before = snapshotState(selected);
     selected.style.removeProperty(property);
     commitOperation(selected, before, 'remove-css-property');
+    if (cssPropertyName() === property) syncCssComputedValue(true);
     updateSelection();
     showNotice(`${property} removed from the selected layer.`);
+  }
+
+  function updateImageControls() {
+    const visible = imageLayer(selected);
+    imageControls.hidden = !visible;
+    const editable = visible && viewMode === 'experiment' && !imageBusy && !restoring;
+    for (const control of [replaceImageButton, imageFit, imagePosition, imageZoom, imageLock]) control.disabled = !editable;
+    replaceImageButton.textContent = imageBusy ? 'Loading image…' : 'Replace image';
+    if (!visible) return;
+    const style = frame.contentWindow.getComputedStyle(selected);
+    imageFit.value = style.objectFit;
+    if (root.activeElement !== imagePosition) imagePosition.value = style.objectPosition;
+    imageZoomField.hidden = !frame.contentWindow.CSS.supports('object-view-box', 'inset(10%)');
+    const viewBox = style.getPropertyValue('object-view-box');
+    const inset = viewBox.match(/^inset\(([\d.]+)%\)$/);
+    if (root.activeElement !== imageZoom) imageZoom.value = viewBox === 'none' ? '100'
+      : inset ? String(Math.round(100 / (1 - Number(inset[1]) / 50))) : '';
+    imageLock.checked = lockedImageLayers.has(selected.dataset.devsignerLayer);
+    const asset = imageAssets.get(selected.dataset.devsignerImageAsset);
+    const source = asset?.name || selected.getAttribute('alt') || 'Original image';
+    const width = asset?.width || selected.naturalWidth;
+    const height = asset?.height || selected.naturalHeight;
+    imageSource.textContent = `${source}${width && height ? ` · ${width} × ${height}` : ''}`;
+  }
+
+  function applyImageStyle(property, value) {
+    imageError.textContent = '';
+    if (!imageLayer(selected) || viewMode !== 'experiment' || imageBusy || restoring) return;
+    if (!value || !frame.contentWindow.CSS.supports(property, value)) {
+      imageError.textContent = `Invalid ${property}. Try 50% 50%.`;
+      return;
+    }
+    const before = snapshotState(selected);
+    selected.style.setProperty(property, value);
+    const type = { 'object-fit': 'image-fit', 'object-position': 'image-position', 'object-view-box': 'image-zoom' }[property];
+    commitOperation(selected, before, type);
+    updateSelection();
+  }
+
+  async function replaceSelectedImage(file, request) {
+    if (!file || !request || !imageLayer(request.element) || imageBusy || restoring) return;
+    const { element, before, cursor } = request;
+    const stillCurrent = () => host.isConnected && selected === element && viewMode === 'experiment'
+      && historyCursor === cursor && sameState(before, snapshotState(element));
+    if (!stillCurrent()) return;
+    imageError.textContent = '';
+    if (!['image/png', 'image/jpeg', 'image/webp', 'image/avif', 'image/gif', 'image/bmp'].includes(file.type)) {
+      imageError.textContent = 'Choose a PNG, JPEG, WebP, AVIF, GIF, or BMP image.';
+      return;
+    }
+    imageBusy = true;
+    updateImageControls();
+    let id = null;
+    let url = null;
+    let stored = false;
+    let stage = 'decode';
+    try {
+      url = URL.createObjectURL(file);
+      const probe = new Image();
+      probe.src = url;
+      await probe.decode();
+      if (!probe.naturalWidth || !probe.naturalHeight) throw new Error('Invalid image');
+      if (!stillCurrent()) return;
+      id = [...crypto.getRandomValues(new Uint8Array(16))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+      const asset = { id, name: file.name, blob: file, width: probe.naturalWidth, height: probe.naturalHeight };
+      stage = 'save';
+      await assetTransaction('readwrite', (store) => store.put(asset));
+      stored = true;
+      if (!stillCurrent()) return;
+      stage = 'apply';
+      registerImageAsset(asset);
+      // Lock the currently rendered box, not the replacement's intrinsic ratio.
+      const style = frame.contentWindow.getComputedStyle(element);
+      const { width, height } = style;
+      element.style.width = width;
+      element.style.height = height;
+      applyImageState(element, {
+        assetId: id, src: null, srcset: null, sizes: null,
+        sources: pictureSources(element).map(() => ({ srcset: null, sizes: null })),
+      });
+      commitOperation(element, before, 'replace-image');
+      updateSelection();
+      showNotice('Image replaced in the experiment.');
+    } catch {
+      if (host.isConnected && stage === 'apply' && element.isConnected) applyState(element, before);
+      if (host.isConnected && selected === element) imageError.textContent = stage === 'decode'
+        ? 'Could not read this image. The original is unchanged.'
+        : 'Could not save the replacement image. The original is unchanged.';
+    } finally {
+      if (url) URL.revokeObjectURL(url);
+      if (stored && !imageAssetReferences(history).has(id)) {
+        const asset = imageAssets.get(id);
+        if (asset) URL.revokeObjectURL(asset.url);
+        imageAssets.delete(id);
+        assetTransaction('readwrite', (store) => store.delete(id)).catch(() => {});
+      }
+      imageBusy = false;
+      if (host.isConnected) updateImageControls();
+    }
   }
 
   function updateTextControls() {
@@ -654,20 +1356,25 @@
 
   function updateControls() {
     const editable = viewMode === 'experiment';
+    originalButton.disabled = restoring;
+    experimentButton.disabled = restoring;
     originalButton.setAttribute('aria-pressed', String(!editable));
     experimentButton.setAttribute('aria-pressed', String(editable));
     undoButton.disabled = !editable || historyCursor === 0;
     redoButton.disabled = !editable || historyCursor >= history.length;
     resetButton.disabled = !editable || (history.length === 0 && unmatchedRecord === null);
     updateExportAvailability();
-    editCopyButton.disabled = !editable || !selected || !textLayer(selected);
+    editCopyButton.disabled = !editable || !selected || !editableTextContent(selected);
     editCopyButton.textContent = activeTextEdit?.element === selected ? 'Done text' : 'Edit text';
     parentButton.disabled = !selected || !meaningfulElement(selected.parentElement);
     revertLayerButton.disabled = !editable || !selected || !history.some((operation, index) => index < historyCursor && operation.layerId === selected.dataset.devsignerLayer);
     for (const control of [fontSizeInput, lineHeightInput, letterSpacingInput, textTransformSelect, textAlignSelect, boldButton, italicButton, underlineButton, strikeButton, ...sizeButtons]) control.disabled = !editable || !selected || !textLayer(selected);
-    for (const control of [cssPropertyInput, cssValueInput, cssReadButton, applyCssButton]) control.disabled = !editable || !selected;
+    for (const control of [cssPropertyInput, cssReadButton]) control.disabled = !selected || restoring;
+    for (const control of [cssValueInput, applyCssButton]) control.disabled = !editable || !selected || restoring;
     host.classList.toggle('editing-original', !editable);
     updateTextControls();
+    updateImageControls();
+    syncCssComputedValue();
     updateCssDeclarations();
     updateUiVisibility();
   }
@@ -684,6 +1391,7 @@
       inspectorEmpty.hidden = false;
       layerName.textContent = 'Select a layer';
       textControls.hidden = true;
+      imageControls.hidden = true;
       updateControls();
       return;
     }
@@ -712,6 +1420,11 @@
 
   function selectLayer(element) {
     if (!meaningfulElement(element)) return;
+    if (selected !== element) {
+      imageError.textContent = '';
+      cssError.textContent = '';
+      closeCssSuggestions();
+    }
     selected?.removeAttribute('data-devsigner-selected');
     selected = element;
     selected.setAttribute('data-devsigner-selected', '');
@@ -815,6 +1528,7 @@
       height: rect.height,
       before: snapshotState(selected),
       element: selected,
+      lockProportions: imageLayer(selected) && (event.shiftKey || lockedImageLayers.has(selected.dataset.devsignerLayer)),
       captureTarget: event.currentTarget,
     };
     event.currentTarget.setPointerCapture?.(event.pointerId);
@@ -829,6 +1543,22 @@
     if (!resize || resize.pointerId !== event.pointerId) return;
     const dx = event.clientX - resize.startX;
     const dy = event.clientY - resize.startY;
+    if (resize.lockProportions) {
+      const horizontal = resize.direction.includes('e');
+      const vertical = resize.direction.includes('s');
+      const scaleX = (resize.width + dx) / resize.width;
+      const scaleY = (resize.height + dy) / resize.height;
+      const desired = horizontal && vertical ? (Math.abs(scaleX - 1) >= Math.abs(scaleY - 1) ? scaleX : scaleY)
+        : horizontal ? scaleX : scaleY;
+      const scale = Math.max(24 / resize.width, 18 / resize.height, desired);
+      resize.element.style.width = `${resize.width * scale}px`;
+      resize.element.style.height = `${resize.height * scale}px`;
+      resize.element.style.maxWidth = 'none';
+      resize.element.style.maxHeight = 'none';
+      resize.element.style.boxSizing = 'border-box';
+      updateSelection();
+      return;
+    }
     if (resize.direction.includes('e')) {
       resize.element.style.width = `${Math.max(24, resize.width + dx)}px`;
       resize.element.style.maxWidth = 'none';
@@ -864,7 +1594,7 @@
   }
 
   function startCopyEdit({ selectAll = true } = {}) {
-    if (!selected || !textLayer(selected) || viewMode !== 'experiment') {
+    if (!selected || !editableTextContent(selected) || viewMode !== 'experiment') {
       showNotice('Select a text layer to edit its copy.');
       return;
     }
@@ -1016,6 +1746,8 @@
     selected?.removeAttribute('data-devsigner-selected');
     clearHover();
     host.remove();
+    for (const asset of imageAssets.values()) URL.revokeObjectURL(asset.url);
+    imageAssets.clear();
     delete window.__devsigner;
   }
 
@@ -1023,8 +1755,12 @@
     frameDocument = frame.contentDocument;
     await frameDocument.fonts?.ready;
     frame.contentWindow.scrollTo(originalPageScroll.x, originalPageScroll.y);
+    restoring = true;
+    updateControls();
     assignLayers();
-    restoreExperiment();
+    await Promise.all([restoreExperiment(), restoreProjectFolder()]);
+    restoring = false;
+    if (!host.isConnected) return;
 
     frameDocument.addEventListener('input', (event) => {
       if (activeTextEdit?.element.contains(event.target)) {
@@ -1146,9 +1882,87 @@
 
   cssForm.addEventListener('submit', applyCssDeclaration);
   cssReadButton.addEventListener('click', readComputedCssValue);
+  cssPropertyInput.addEventListener('focus', () => showCssSuggestions(cssPropertyInput));
+  cssPropertyInput.addEventListener('input', () => {
+    cssError.textContent = '';
+    syncCssComputedValue();
+    showCssSuggestions(cssPropertyInput);
+  });
+  cssValueInput.addEventListener('focus', () => {
+    if (!cssValueInput.value.trim()) showCssSuggestions(cssValueInput);
+    else closeCssSuggestions();
+  });
+  cssValueInput.addEventListener('input', () => {
+    cssValueDirty = true;
+    cssError.textContent = '';
+    showCssSuggestions(cssValueInput);
+  });
+  for (const input of [cssPropertyInput, cssValueInput]) {
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        if (cssSuggestionInput !== input) showCssSuggestions(input);
+        if (!cssSuggestionItems.length) return;
+        event.preventDefault();
+        const index = event.key === 'ArrowDown' ? cssSuggestionIndex + 1
+          : cssSuggestionIndex < 0 ? cssSuggestionItems.length - 1 : cssSuggestionIndex - 1;
+        highlightCssSuggestion(index);
+      } else if (event.key === 'Escape' && cssSuggestionInput === input) {
+        event.preventDefault();
+        closeCssSuggestions();
+      } else if ((event.key === 'Enter' || (event.key === 'Tab' && !event.shiftKey)) && cssSuggestionInput === input && cssSuggestionIndex >= 0) {
+        if (event.key === 'Enter' || input === cssPropertyInput) event.preventDefault();
+        chooseCssSuggestion(cssSuggestionIndex);
+      } else if (event.key === 'Enter' && input === cssPropertyInput) {
+        event.preventDefault();
+        if (frame.contentWindow.CSS.supports(cssPropertyName(), 'initial')) {
+          syncCssComputedValue(true);
+          closeCssSuggestions();
+          if (!cssValueInput.disabled) { cssValueInput.focus(); cssValueInput.select(); }
+        } else if (cssSuggestionInput === input && cssSuggestionItems.length) chooseCssSuggestion(0);
+      }
+    });
+  }
+  cssForm.addEventListener('focusout', (event) => {
+    if (event.relatedTarget !== cssPropertyInput && event.relatedTarget !== cssValueInput) closeCssSuggestions();
+  });
+  cssSuggestions.addEventListener('pointerdown', (event) => {
+    if (event.target.closest?.('[data-css-suggestion]')) event.preventDefault();
+  });
+  cssSuggestions.addEventListener('click', (event) => {
+    const option = event.target.closest?.('[data-css-suggestion]');
+    if (option) chooseCssSuggestion(Number(option.dataset.cssSuggestion));
+  });
   cssDeclarations.addEventListener('click', (event) => {
     const remove = event.target.closest?.('[data-css-remove]');
     if (remove) removeCssDeclaration(remove.dataset.cssRemove);
+  });
+  replaceImageButton.addEventListener('click', () => {
+    if (!imageLayer(selected) || viewMode !== 'experiment' || imageBusy || restoring) return;
+    imageRequest = { element: selected, before: snapshotState(selected), cursor: historyCursor };
+    imageFile.value = '';
+    imageFile.click();
+  });
+  imageFile.addEventListener('change', () => {
+    const file = imageFile.files[0];
+    const request = imageRequest;
+    imageRequest = null;
+    imageFile.value = '';
+    replaceSelectedImage(file, request);
+  });
+  imageFit.addEventListener('change', () => applyImageStyle('object-fit', imageFit.value));
+  imagePosition.addEventListener('change', () => applyImageStyle('object-position', imagePosition.value.trim()));
+  imageZoom.addEventListener('change', () => {
+    const zoom = Number(imageZoom.value);
+    if (!Number.isFinite(zoom) || zoom < 100 || zoom > 400) {
+      imageError.textContent = 'Choose a zoom between 100% and 400%.';
+      return;
+    }
+    applyImageStyle('object-view-box', zoom === 100 ? 'none' : `inset(${50 * (1 - 100 / zoom)}%)`);
+  });
+  imageLock.addEventListener('change', () => {
+    if (!imageLayer(selected) || viewMode !== 'experiment') return;
+    if (imageLock.checked) lockedImageLayers.add(selected.dataset.devsignerLayer);
+    else lockedImageLayers.delete(selected.dataset.devsignerLayer);
   });
 
   toggleControlsButton.addEventListener('click', () => setUiVisibility({ controls: !controlsVisible }));
@@ -1164,7 +1978,10 @@
   undoButton.addEventListener('click', () => { finishTextEdit();if (historyCursor > 0) { historyCursor -= 1; applyHistory(historyCursor); saveExperiment(); } });
   redoButton.addEventListener('click', () => { finishTextEdit();if (historyCursor < history.length) { historyCursor += 1; applyHistory(historyCursor); saveExperiment(); } });
   resetButton.addEventListener('click', resetExperiment);
-  exportButton.addEventListener('click', exportExperiment);
+  exportButton.addEventListener('click', () => exportExperiment());
+  downloadButton.addEventListener('click', () => exportExperiment({ download: true }));
+  chooseProjectFolderButton.addEventListener('click', chooseProjectFolder);
+  forgetProjectFolderButton.addEventListener('click', forgetProjectFolder);
   editCopyButton.addEventListener('click', startCopyEdit);
   parentButton.addEventListener('click', () => { finishTextEdit();if (selected?.parentElement && meaningfulElement(selected.parentElement)) selectLayer(selected.parentElement); });
   revertLayerButton.addEventListener('click', revertSelectedLayer);

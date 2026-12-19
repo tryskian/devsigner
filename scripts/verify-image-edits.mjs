@@ -1,0 +1,280 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { chromium } from 'playwright-core';
+
+const devsigner = process.env.DEVSIGNER_ORIGIN || 'http://127.0.0.1:4349';
+let changedFixture = false;
+const fixture = createServer((request, response) => {
+  if (request.url === '/favicon.ico') { response.writeHead(204).end(); return; }
+  if (request.url.endsWith('.svg')) {
+    response.writeHead(200, { 'Content-Type': 'image/svg+xml' }).end('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="240"><rect width="480" height="240" fill="#baa88a"/></svg>');
+    return;
+  }
+  response.writeHead(200, { 'Content-Type': 'text/html' }).end(`<!doctype html><html><head><title>Image proof</title><style>body{margin:80px 80px 80px 430px;font:16px system-ui}main{width:680px}img{display:block;width:480px;height:240px;object-fit:cover}#plain{width:160px;height:80px}</style></head><body><main><h1>Image proof</h1><a href="/original"><picture><source media="(min-width: 600px)" srcset="/${changedFixture ? 'changed' : 'wide'}.svg"><img id="hero" src="/fallback.svg" srcset="/fallback.svg 1x" alt="Original artwork"></picture><span>Linked artwork</span></a><img id="plain" src="/plain.svg" alt="Plain image"></main></body></html>`);
+});
+await new Promise((resolve) => fixture.listen(0, '127.0.0.1', resolve));
+const target = `http://127.0.0.1:${fixture.address().port}/`;
+const browser = await chromium.launch(process.env.DEVSIGNER_BROWSER_EXECUTABLE
+  ? { headless: true, executablePath: process.env.DEVSIGNER_BROWSER_EXECUTABLE }
+  : { headless: true, channel: 'chrome' });
+const context = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+let page;
+let failures = [];
+
+async function open() {
+  page = await context.newPage();
+  page.on('pageerror', (error) => failures.push(error.message));
+  await page.goto(target, { waitUntil: 'networkidle' });
+  await page.addScriptTag({ url: `${devsigner}/devsigner.js` });
+  await page.waitForFunction(() => window.__devsigner?.state().layers > 0
+    && !document.querySelector('#devsigner').shadowRoot.querySelector('.view-original').disabled);
+}
+
+const controls = (selector) => page.locator(`#devsigner ${selector}`);
+const frame = () => page.frameLocator('#devsigner .frame');
+const state = () => page.evaluate(() => window.__devsigner.state());
+const saved = () => page.evaluate(() => {
+  const key = Object.keys(localStorage).find((key) => key.startsWith('devsigner:experiment:v1:'));
+  return key ? JSON.parse(localStorage.getItem(key)) : null;
+});
+const image = (selector = '#hero') => frame().locator(selector).evaluate((el) => ({
+  src: el.getAttribute('src'), srcset: el.getAttribute('srcset'), currentSrc: el.currentSrc,
+  pictureSource: el.parentElement.querySelector('source')?.getAttribute('srcset') ?? null,
+  width: el.getBoundingClientRect().width, height: el.getBoundingClientRect().height,
+  naturalWidth: el.naturalWidth, naturalHeight: el.naturalHeight,
+  fit: getComputedStyle(el).objectFit, position: getComputedStyle(el).objectPosition,
+  zoom: getComputedStyle(el).getPropertyValue('object-view-box'),
+}));
+
+async function waitImage(width, height) {
+  await page.waitForFunction(({ width, height }) => {
+    const el = document.querySelector('#devsigner').shadowRoot.querySelector('.frame').contentDocument.querySelector('#hero');
+    return el.complete && el.naturalWidth === width && el.naturalHeight === height;
+  }, { width, height });
+}
+
+async function png(width, height, color) {
+  const data = await page.evaluate(({ width, height, color }) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = width; canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = color; ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = '#1b2632'; ctx.fillRect(0, 0, width, height / 4);
+    return canvas.toDataURL('image/png').split(',')[1];
+  }, { width, height, color });
+  return Buffer.from(data, 'base64');
+}
+
+async function replace(name, buffer) {
+  const choosing = page.waitForEvent('filechooser');
+  await controls('.replace-image').click();
+  const chooser = await choosing;
+  await chooser.setFiles({ name, mimeType: 'image/png', buffer });
+  await controls('.replace-image').waitFor();
+  await page.waitForFunction(() => document.querySelector('#devsigner').shadowRoot.querySelector('.replace-image').textContent === 'Replace image');
+}
+
+async function assetCount() {
+  return await page.evaluate(() => new Promise((resolve, reject) => {
+    const open = indexedDB.open('devsigner-assets', 1);
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const tx = db.transaction('images', 'readonly');
+      const count = tx.objectStore('images').count();
+      tx.oncomplete = () => { db.close(); resolve(count.result); };
+      tx.onabort = () => { db.close(); reject(tx.error); };
+    };
+  }));
+}
+
+try {
+  await open();
+  const live = await page.locator('main').evaluate((el) => el.outerHTML);
+  const original = await image();
+  assert.match(original.currentSrc, /wide\.svg$/);
+  await frame().locator('#hero').click();
+  assert.ok(await controls('.image-controls').isVisible());
+  assert.equal(await controls('.text-controls').isVisible(), false);
+  assert.match(await controls('.image-source').textContent(), /Original artwork/);
+  const first = await png(100, 200, '#a83423');
+  const second = await png(300, 100, '#357852');
+  await replace('portrait.png', first);
+  await waitImage(100, 200);
+  assert.equal((await state()).history.at(-1).type, 'replace-image');
+  assert.equal(await controls('.save-status').textContent(), 'Saved locally');
+  let current = await image();
+  assert.deepEqual([current.width, current.height], [original.width, original.height]);
+  assert.equal(current.srcset, null);
+  assert.equal(current.pictureSource, null);
+  assert.match(current.currentSrc, /^blob:/);
+  assert.match(await controls('.image-source').textContent(), /portrait\.png · 100 × 200/);
+  await controls('.image-fit').selectOption('contain');
+  await controls('.image-position').fill('25% 75%');
+  await controls('.image-position').press('Tab');
+  current = await image();
+  assert.equal(current.fit, 'contain');
+  assert.equal(current.position, '25% 75%');
+  await controls('.image-position').fill('bad-position');
+  await controls('.image-position').press('Tab');
+  assert.match(await controls('.image-error').textContent(), /Invalid object-position/);
+  assert.equal((await image()).position, '25% 75%');
+  await replace('broken.png', Buffer.from('Not an image'));
+  assert.match(await controls('.image-error').textContent(), /Could not read/);
+  assert.equal((await state()).history.length, 3);
+
+  const beforeZoom = await frame().locator('#hero').screenshot();
+  assert.ok(await controls('.image-zoom').isVisible());
+  await controls('.image-zoom').fill('200');
+  await controls('.image-zoom').press('Tab');
+  assert.equal((await image()).zoom, 'inset(25%)');
+  assert.deepEqual([(await image()).width, (await image()).height], [original.width, original.height]);
+  assert.notDeepEqual(await frame().locator('#hero').screenshot(), beforeZoom);
+  await controls('.image-lock').check();
+  const handle = await controls('.handle-e').boundingBox();
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(handle.x + handle.width / 2 + 60, handle.y + handle.height / 2, { steps: 5 });
+  await page.mouse.up();
+  const scaled = await image();
+  assert.ok(scaled.width > original.width + 30);
+  assert.ok(Math.abs(scaled.width / scaled.height - original.width / original.height) < 0.01);
+  await page.keyboard.press('Control+z');
+  assert.deepEqual([(await image()).width, (await image()).height], [original.width, original.height]);
+
+  await replace('landscape.png', second);
+  await waitImage(300, 100);
+  await controls('.view-original').click();
+  await waitImage(480, 240);
+  assert.deepEqual(await image(), original);
+  assert.equal(await controls('.replace-image').isEnabled(), false);
+  await controls('.view-experiment').click();
+  await waitImage(300, 100);
+  await page.keyboard.press('Control+z');
+  await waitImage(100, 200);
+  // A pending text change temporarily omits the image redo tail from its save.
+  // Cancelling that text change must not lose the redo image or its blob.
+  await frame().locator('h1').click();
+  await controls('.edit-copy').click();
+  await page.keyboard.type('Temporary text');
+  assert.equal(await assetCount(), 2);
+  await frame().locator('h1').evaluate((el) => {
+    el.innerHTML = 'Image proof';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.keyboard.press('Escape');
+  const record = await saved();
+  assert.equal(record.version, 2);
+  assert.equal(record.historyCursor, 4);
+  assert.equal(record.operations.length, 5);
+  assert.equal(record.assets.length, 2);
+  assert.ok(record.assets.every((asset) => !('dataUrl' in asset)));
+  assert.doesNotMatch(JSON.stringify(record), /blob:/);
+  assert.equal(await assetCount(), 2);
+  const downloading = page.waitForEvent('download');
+  await controls('.export-json').click();
+  const download = await downloading;
+  const exported = JSON.parse(await readFile(await download.path(), 'utf8'));
+  assert.equal(exported.historyCursor, 4);
+  assert.deepEqual(exported.assets.map(({ dataUrl }) => Buffer.from(dataUrl.split(',')[1], 'base64')), [first, second]);
+  assert.equal(await page.locator('main').evaluate((el) => el.outerHTML), live);
+
+  await page.close();
+  changedFixture = true;
+  await open();
+  assert.match(await controls('.save-warning').textContent(), /doesn’t match/);
+  assert.equal((await state()).history.length, 0);
+  const recoverDownload = page.waitForEvent('download');
+  await controls('.export-json').click();
+  const recovered = JSON.parse(await readFile(await (await recoverDownload).path(), 'utf8'));
+  assert.deepEqual(recovered.assets.map(({ dataUrl }) => Buffer.from(dataUrl.split(',')[1], 'base64')), [first, second]);
+  assert.deepEqual(await saved(), record);
+  await page.close();
+  changedFixture = false;
+  await open();
+  await waitImage(100, 200);
+  assert.equal((await state()).historyCursor, 4);
+  assert.equal(await controls('.save-status').textContent(), 'Saved locally');
+  assert.equal((await image()).position, '25% 75%');
+  assert.equal((await image()).zoom, 'inset(25%)');
+  await page.keyboard.press('Control+Shift+z');
+  await waitImage(300, 100);
+  await frame().locator('#hero').click();
+  await controls('.revert-layer').click();
+  await waitImage(480, 240);
+  assert.deepEqual(await image(), original);
+  assert.equal((await state()).history.length, 0);
+  assert.equal(await saved(), null);
+  for (let i = 0; i < 30 && await assetCount(); i++) await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(await assetCount(), 0);
+
+  // A legacy style-only image operation has no recorded source attributes.
+  await frame().locator('#plain').click();
+  await controls('.image-fit').selectOption('contain');
+  await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((key) => key.startsWith('devsigner:experiment:v1:'));
+    const record = JSON.parse(localStorage.getItem(key));
+    record.version = 1; delete record.assets;
+    for (const layer of record.layers) delete layer.original.image;
+    for (const op of record.operations) { delete op.before.image; delete op.after.image; }
+    localStorage.setItem(key, JSON.stringify(record));
+  });
+  await page.close();
+  await open();
+  assert.equal((await image('#plain')).fit, 'contain');
+  assert.equal((await state()).historyCursor, 1);
+  await controls('.reset').click();
+  assert.equal(await saved(), null);
+  assert.equal((await image('#plain')).fit, 'cover');
+  // Filters already work through the shared reversible inline CSS inspector.
+  await frame().locator('#hero').click();
+  await controls('.css-property').fill('filter');
+  await controls('.css-value').fill('grayscale(1) brightness(1.15) contrast(0.9)');
+  await controls('.apply-css').click();
+  const filter = () => frame().locator('#hero').evaluate((element) => getComputedStyle(element).filter);
+  assert.equal(await filter(), 'grayscale(1) brightness(1.15) contrast(0.9)');
+  assert.equal((await state()).history.at(-1).type, 'set-css-property');
+  await controls('.view-original').click();
+  assert.equal(await filter(), 'none');
+  await controls('.view-experiment').click();
+  assert.equal(await filter(), 'grayscale(1) brightness(1.15) contrast(0.9)');
+  await page.keyboard.press('Control+z');
+  assert.equal(await filter(), 'none');
+  await page.keyboard.press('Control+Shift+z');
+  assert.equal(await filter(), 'grayscale(1) brightness(1.15) contrast(0.9)');
+  await controls('.reset').click();
+  assert.equal(await filter(), 'none');
+  // Missing binary files are detected before history is replayed, without
+  // overwriting the only saved copy of the operation record.
+  await frame().locator('#hero').click();
+  await replace('portrait.png', first);
+  await waitImage(100, 200);
+  const missingRecord = await saved();
+  await page.evaluate((id) => new Promise((resolve, reject) => {
+    const open = indexedDB.open('devsigner-assets', 1);
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const tx = db.transaction('images', 'readwrite');
+      tx.objectStore('images').delete(id);
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onabort = () => { db.close(); reject(tx.error); };
+    };
+  }), missingRecord.assets[0].id);
+  await page.close();
+  await open();
+  assert.match(await controls('.save-warning').textContent(), /replacement image is missing/);
+  assert.deepEqual(await saved(), missingRecord);
+  await waitImage(480, 240);
+  page.once('dialog', (dialog) => dialog.accept());
+  await controls('.reset').click();
+  assert.equal(await saved(), null);
+  await controls('.exit').click();
+  assert.equal(await page.locator('main').evaluate((el) => el.outerHTML), live);
+  assert.deepEqual(failures, []);
+  console.log('PASS: linked responsive image replacement, exact crop geometry, fit/position/zoom, proportion lock, invalid image, CSS filters, Original, undo/redo, local restoration, portable/mismatched export, per-layer revert, asset cleanup, legacy draft migration, missing asset protection, Reset and untouched live source.');
+} finally {
+  await browser.close();
+  await new Promise((resolve) => fixture.close(resolve));
+}
