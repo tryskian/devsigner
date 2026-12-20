@@ -9,6 +9,20 @@ lower-right, both with equal 30 px edge spacing. Narrow windows use equal
 12 px spacing. Both panels remain independently movable; a dragged toolbar
 still tracks changes in viewport size.
 
+**Exit** shares the toolbar's monochrome styling, single-stroke outline and
+button height. It turns red only during an active hold. When the toolbar is
+hidden, a compact recovery
+pair in the lower-right keeps Exit available next to **Show toolbar** (or
+**Show UI** when both panels are hidden). Exit retains the saved experiment,
+just like the toolbar action. Hiding only the inspector still shows the single
+**Show controls** button and leaves Exit in the toolbar.
+
+Hold Exit for 2.4 seconds to close the overlay. A small, twelve-segment progress
+indicator appears above the button; releasing or moving away early cancels
+it. Enter or Space can be held
+when the button is focused. Assistive virtual activation can confirm with a
+second activation. Closing continues to retain the existing saved draft.
+
 Beta 2 carries forward [Beta 1](BETA-1.md)'s reversible editing model and
 extends it to image material and presentation. The image-layer trial was
 implemented and accepted locally on 19 December, then promoted to its own
@@ -23,6 +37,13 @@ Selecting a rendered `img` reveals **Image** controls in the existing inspector:
 - **Fit** and **Position** adjust how the image appears within its frame.
 - **Zoom** adjusts the source crop independently of the frame in browsers
   supporting `object-view-box`.
+- **Reposition image**, or a double-click on the image, lets the reviewer drag
+  the image inside its frame. Escape, Done or selecting another layer exits.
+  The drag changes `object-position` and, when zoomed, the source crop insets;
+  it does not translate or resize the frame. A completed drag is one undo step.
+- **Grayscale**, **Brightness** and **Contrast** edit the selected image's CSS
+  filter. The two sliders preview continuously and commit one operation when
+  released; 100% is neutral for either. Existing unrelated filters are retained.
 - **Lock proportions**, or Shift held at the start of an image resize,
   constrains the frame's aspect ratio.
 
@@ -31,10 +52,12 @@ Original, Undo, Redo, Revert Layer and Reset recover the relevant source and
 presentation states. Mixed image/text containers retain whole-block styling,
 but not whole-copy editing, so independently indexed image nodes survive.
 
-Image appearance can already be adjusted through the existing **Inline CSS**
-inspector using `filter` values such as `grayscale(1) contrast(1.1)`. These are
-reversible style operations, not destructive changes to image files. Dedicated
-filter sliders are not part of Beta 2.
+Image appearance can also be adjusted through the existing **Inline CSS**
+inspector using `filter` values such as `grayscale(1) contrast(1.1)`. The image
+controls reflect the computed filter and share the same reversible style
+history; these are not destructive changes to image files. Direct panning works
+where the fit or zoom leaves room to move; unusual custom view-box or position
+syntax may still require editing the CSS directly.
 
 ### Computed CSS suggestions
 
@@ -111,6 +134,22 @@ repeat export after reloading the page with the original folder choice retained.
 Both files were checked against the expected JSON and the test directory was
 removed. No actual website repository was used for that proof.
 
-CSS background-image replacement, SVG uploads, direct interior crop panning,
+On 20 December, the image verifier additionally checked interior panning at
+ordinary and zoomed fits, unchanged frame bounds, one history operation per
+drag or slider gesture, live filter preview, retention of unrelated CSS filters,
+Original/Experiment, Undo/Redo, JSON export and draft restoration. The other
+browser verifiers and server checks also passed. The updated image inspector
+and double-click crop mode were checked on the reference page in Google Chrome.
+
+The hidden-controls refinement was separately verified across desktop and
+narrow viewports: the recovery pair retains the normal edge spacing, can
+restore the panels, and its Exit removes the overlay without discarding the
+saved experiment or changing the live page. The hold refinement also verifies
+monochrome default and hover, red active hold, stable bounds, the anchored
+segmented progress indicator, short-press and pointer-leave cancellation,
+mouse and keyboard holds, and restoration of the saved draft.
+A brief press and a completed hold were checked in actual Chrome.
+
+CSS background-image replacement, SVG uploads,
 named variants, responsive capture sets, import, source-code mutation and formal
 accepted-target handoff are not part of this milestone.

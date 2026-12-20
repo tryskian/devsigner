@@ -55,11 +55,79 @@ try {
     const edges = await page.locator('#devsigner').evaluate((host) => {
       const root = host.shadowRoot;
       const rightBorder = (selector) => getComputedStyle(root.querySelector(selector)).borderRightWidth;
-      return ['.topbar', '.inspector', '.topbar-group--end', '.exit', '.reset'].map(rightBorder);
+      const toolbar = getComputedStyle(root.querySelector('.topbar'));
+      return { edges: ['.topbar', '.inspector', '.topbar-group--end', '.exit', '.reset'].map(rightBorder), padding: toolbar.paddingRight, stroke: toolbar.boxShadow };
     });
-    assert.deepEqual(edges, ['1px', '1px', '0px', '0px', '1px']);
+    assert.deepEqual(edges.edges, ['0px', '1px', '0px', '0px', '1px']);
+    assert.equal(edges.padding, '1px');
+    assert.match(edges.stroke, /rgb\(5, 5, 5\).*1px inset/);
   }
   await assertSingleRightStroke();
+  const toolbarExit = () => page.locator('#devsigner .topbar .exit');
+  const recoveryExit = () => page.locator('#devsigner .ui-exit');
+  const recovery = () => page.locator('#devsigner .ui-recovery');
+  const exitColor = (button) => button.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return [style.backgroundColor, style.color];
+  });
+  const outlinedExit = ['rgb(254, 254, 254)', 'rgb(5, 5, 5)'];
+  const hoverExit = ['rgb(5, 5, 5)', 'rgb(254, 254, 254)'];
+  const filledExit = ['rgb(180, 35, 24)', 'rgb(255, 255, 255)'];
+  const assertExitStyle = async (button, adjacent) => {
+    await page.mouse.move(1, 1);
+    assert.deepEqual(await exitColor(button), outlinedExit);
+    assert.deepEqual(await button.evaluate((el) => {
+      const style = getComputedStyle(el, '::after');
+      return [style.borderTopWidth, style.borderTopColor, style.top, style.right];
+    }), ['1px', 'rgba(0, 0, 0, 0)', '-1px', '-1px']);
+    const normal = await button.boundingBox();
+    assert.equal(normal.height, (await adjacent.boundingBox()).height);
+    await button.hover();
+    assert.deepEqual(await exitColor(button), hoverExit);
+    assert.deepEqual(await button.boundingBox(), normal);
+    await page.mouse.move(1, 1);
+    assert.deepEqual(await exitColor(button), outlinedExit);
+  };
+  await assertExitStyle(toolbarExit(), page.locator('#devsigner .reset'));
+  await toolbarExit().click();
+  assert.ok(await page.locator('#devsigner').isVisible());
+  assert.match(await page.locator('#devsigner .exit-hint-text').textContent(), /Hold Exit for 2.4 seconds/);
+  assert.equal(await page.locator('#devsigner .exit-hold-track').isVisible(), false);
+  await toolbarExit().hover();
+  await page.mouse.down();
+  assert.equal(await page.locator('#devsigner .exit-hold-track').isVisible(), true);
+  assert.deepEqual(await exitColor(toolbarExit()), filledExit);
+  assert.equal(await toolbarExit().evaluate((el) => getComputedStyle(el, '::after').borderTopColor), 'rgb(180, 35, 24)');
+  const progress = page.locator('#devsigner .exit-hold-progress');
+  const hint = page.locator('#devsigner .exit-hint');
+  const hintRect = await hint.boundingBox(), exitRect = await toolbarExit().boundingBox();
+  assert.ok(Math.abs(hintRect.x + hintRect.width - exitRect.x - exitRect.width - 1) < 1);
+  assert.ok(Math.abs(exitRect.y - (hintRect.y + hintRect.height) - 9) < 1);
+  assert.deepEqual(await progress.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return [style.animationDuration, style.animationTimingFunction];
+  }), ['2.4s', 'steps(12)']);
+  await page.waitForFunction(() => {
+    const progress = document.querySelector('#devsigner').shadowRoot.querySelector('.exit-hold-progress');
+    const remaining = Number(getComputedStyle(progress).clipPath.match(/([\d.]+)%/)?.[1]);
+    return remaining > 0 && remaining < 100;
+  }, null, { timeout: 1200 });
+  await page.mouse.move(1, 1);
+  await page.mouse.up();
+  await page.waitForTimeout(2500);
+  assert.ok(await page.locator('#devsigner').isVisible());
+  assert.equal(await page.locator('#devsigner .exit-hold-track').isVisible(), false);
+  assert.equal(await recovery().isVisible(), false);
+  async function assertRecoveryPair(text, inset) {
+    assert.equal(await page.locator('#devsigner .ui-reveal').textContent(), text);
+    assert.ok(await recoveryExit().isVisible());
+    assert.equal(await toolbarExit().isVisible(), false);
+    await assertExitStyle(recoveryExit(), page.locator('#devsigner .ui-reveal'));
+    const box = await recovery().boundingBox();
+    const viewport = page.viewportSize();
+    assert.ok(box && Math.abs(viewport.width - box.x - box.width - inset) < 1);
+    assert.ok(Math.abs(viewport.height - box.y - box.height - inset) < 1);
+  }
   async function assertDefaultPositions(inset) {
     const toolbar = await page.locator('#devsigner .topbar').boundingBox();
     const inspector = await page.locator('#devsigner .inspector').boundingBox();
@@ -122,7 +190,7 @@ try {
     }
     // Start a new experiment after each drag to check the default placement
     // independently of the panel's last dragged position.
-    await page.locator('#devsigner .exit').click();
+    await toolbarExit().click({ delay: 2500 });
     await page.waitForFunction(() => !window.__devsigner);
     await page.addScriptTag({ url: `${origin}/devsigner.js` });
     await page.waitForFunction(() => window.__devsigner?.state().layers > 0);
@@ -278,6 +346,8 @@ try {
   assert.equal(await selection.isVisible(), false);
   assert.equal((await frozenOutline()).style, liveOutline);
   assert.equal(await selectedLayer(), originalSelection);
+  assert.ok(await toolbarExit().isVisible());
+  assert.equal(await recoveryExit().isVisible(), false);
   await page.locator('#devsigner .ui-reveal').click();
   assert.ok(await selection.isVisible());
   assert.ok(await saveStatus().isVisible());
@@ -287,10 +357,12 @@ try {
   assert.equal((await page.evaluate(() => window.__devsigner.state())).ui.toolbarVisible, false);
   assert.ok(await selection.isVisible());
   assert.ok(await saveStatus().isVisible());
+  await assertRecoveryPair('Show toolbar', 30);
   await page.locator('#devsigner .ui-reveal').click();
   await page.locator('#devsigner .hide-ui').click();
   assert.deepEqual((await page.evaluate(() => window.__devsigner.state())).ui, { toolbarVisible: false, controlsVisible: false });
   assert.equal(await selection.isVisible(), false);
+  await assertRecoveryPair('Show UI', 30);
   await page.locator('#devsigner .ui-reveal').click();
   assert.deepEqual((await page.evaluate(() => window.__devsigner.state())).ui, { toolbarVisible: true, controlsVisible: true });
 
@@ -329,6 +401,18 @@ try {
   assert.doesNotMatch(exported.operations[exported.historyCursor - 1].before.style, /color: rgb\(10, 20, 30\)/);
   assert.equal(exported.operations.at(-1).type, 'remove-css-property');
 
+  // Full hidden-mode exit is the same non-destructive action as toolbar Exit.
+  await page.locator('#devsigner .hide-ui').click();
+  await assertRecoveryPair('Show UI', 30);
+  // A quick click cannot close the overlay or lose its saved draft.
+  await recoveryExit().click();
+  assert.ok(await page.locator('#devsigner').isVisible());
+  const recoveryHint = await hint.boundingBox(), recoveryButton = await recoveryExit().boundingBox();
+  assert.ok(Math.abs(recoveryHint.x + recoveryHint.width - recoveryButton.x - recoveryButton.width - 1) < 1);
+  assert.ok(Math.abs(recoveryButton.y - (recoveryHint.y + recoveryHint.height) - 9) < 1);
+  await recoveryExit().click({ delay: 2500 });
+  await page.waitForFunction(() => !window.__devsigner);
+  assert.equal(await page.locator('main').evaluate((element) => element.outerHTML), before);
   await page.close();
   page = await context.newPage();
   await page.goto(target, { waitUntil: 'networkidle' });
@@ -351,12 +435,16 @@ try {
   assert.equal((await page.evaluate(() => window.__devsigner.state())).history.length, 0);
   assert.equal(await saveStatus().isVisible(), false);
   assert.equal(await exportButton().isEnabled(), false);
-  await page.locator('#devsigner .exit').click();
+  await toolbarExit().click({ delay: 2500 });
   await page.waitForFunction(() => !window.__devsigner);
   await page.addScriptTag({ url: `${origin}/devsigner.js` });
   await page.waitForFunction(() => window.__devsigner?.state().layers > 0);
   assert.equal((await page.evaluate(() => window.__devsigner.state())).history.length, 0);
-  await page.locator('#devsigner .exit').click();
+  // Holding the activated button from the keyboard also exits.
+  await toolbarExit().focus();
+  await page.keyboard.down('Space');
+  await page.waitForFunction(() => !window.__devsigner);
+  await page.keyboard.up('Space');
   const after = await page.locator('main').evaluate((element) => element.outerHTML);
   assert.equal(after, before);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -364,7 +452,10 @@ try {
   await page.waitForFunction(() => window.__devsigner?.state().layers > 0);
   await assertSingleRightStroke();
   await assertDefaultPositions(12);
-  await page.locator('#devsigner .exit').click();
+  await page.locator('#devsigner .hide-ui').click();
+  await assertRecoveryPair('Show UI', 12);
+  await recoveryExit().click({ delay: 2500 });
+  await page.waitForFunction(() => !window.__devsigner);
   assert.deepEqual(errors, []);
 
   console.log(JSON.stringify({
@@ -381,6 +472,11 @@ try {
     defaultPanelPositionsEquidistant: true,
     draggedToolbarTracksViewport: true,
     selectionChromeFollowsControls: true,
+    exitRemainsAvailableWhenToolbarHidden: true,
+    hiddenExitRetainsDraft: true,
+    exitRequiresHoldAndCancelsOnPointerLeave: true,
+    keyboardHoldToExit: true,
+    exitProgressAnchoredAndSegmented: true,
     restoredAfterClosingTab: true,
     resetClearedSavedExperiment: true,
     sourceUnchanged: after === before,

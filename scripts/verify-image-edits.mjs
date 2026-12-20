@@ -8,7 +8,7 @@ let changedFixture = false;
 const fixture = createServer((request, response) => {
   if (request.url === '/favicon.ico') { response.writeHead(204).end(); return; }
   if (request.url.endsWith('.svg')) {
-    response.writeHead(200, { 'Content-Type': 'image/svg+xml' }).end('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="240"><rect width="480" height="240" fill="#baa88a"/></svg>');
+    response.writeHead(200, { 'Content-Type': 'image/svg+xml' }).end('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="240"><rect width="480" height="240" fill="#baa88a"/><circle cx="85" cy="72" r="55" fill="#259e9e"/><rect x="270" y="90" width="150" height="110" fill="#bc3c73"/></svg>');
     return;
   }
   response.writeHead(200, { 'Content-Type': 'text/html' }).end(`<!doctype html><html><head><title>Image proof</title><style>body{margin:80px 80px 80px 430px;font:16px system-ui}main{width:680px}img{display:block;width:480px;height:240px;object-fit:cover}#plain{width:160px;height:80px}</style></head><body><main><h1>Image proof</h1><a href="/original"><picture><source media="(min-width: 600px)" srcset="/${changedFixture ? 'changed' : 'wide'}.svg"><img id="hero" src="/fallback.svg" srcset="/fallback.svg 1x" alt="Original artwork"></picture><span>Linked artwork</span></a><img id="plain" src="/plain.svg" alt="Plain image"></main></body></html>`);
@@ -245,6 +245,121 @@ try {
   assert.equal(await filter(), 'grayscale(1) brightness(1.15) contrast(0.9)');
   await controls('.reset').click();
   assert.equal(await filter(), 'none');
+  // The image itself is draggable in explicit crop mode, without translation
+  // or frame resizing. Cover exposes one overflow axis on a portrait image.
+  const hero = () => frame().locator('#hero');
+  const frameRect = () => hero().evaluate((element) => {
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return { x, y, width, height };
+  });
+  const pan = async (dx, dy) => {
+    const box = await hero().boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + dx, box.y + box.height / 2 + dy, { steps: 6 });
+    await page.mouse.up();
+  };
+  await hero().click();
+  await replace('portrait.png', first);
+  await waitImage(100, 200);
+  const beforePan = await frameRect();
+  await hero().dblclick();
+  assert.equal(await controls('.image-crop-mode').getAttribute('aria-pressed'), 'true');
+  assert.equal(await hero().evaluate((el) => getComputedStyle(el).cursor), 'grab');
+  const beforePanHistory = (await state()).history.length;
+  await pan(0, 60);
+  assert.deepEqual(await frameRect(), beforePan);
+  assert.ok(Math.abs(parseFloat((await image()).position.split(' ')[1]) - (50 - 60 / 720 * 100)) < 0.01);
+  assert.equal(await controls('.image-position').inputValue(), (await image()).position);
+  assert.equal((await state()).history.length, beforePanHistory + 1);
+  assert.equal((await state()).history.at(-1).type, 'image-pan');
+  await page.keyboard.press('Escape');
+  assert.equal(await controls('.image-crop-mode').getAttribute('aria-pressed'), 'false');
+  await page.keyboard.press('Control+z');
+  assert.equal((await image()).position, '50% 50%');
+  await page.keyboard.press('Control+Shift+z');
+  const panned = (await image()).position;
+  assert.notEqual(panned, '50% 50%');
+  await controls('.view-original').click();
+  await waitImage(480, 240);
+  assert.equal(await controls('.image-crop-mode').isEnabled(), false);
+  await controls('.view-experiment').click();
+  await waitImage(100, 200);
+  assert.equal((await image()).position, panned);
+  await controls('.reset').click();
+  await waitImage(480, 240);
+
+  // Zoomed crops can pan even when source and frame share the same aspect ratio.
+  await hero().click();
+  await controls('.image-zoom').fill('200');
+  await controls('.image-zoom').press('Tab');
+  const beforeZoomPan = await hero().screenshot();
+  const zoomRect = await frameRect();
+  await controls('.image-crop-mode').click();
+  await pan(48, 24);
+  assert.deepEqual(await frameRect(), zoomRect);
+  assert.equal((await image()).zoom, 'inset(20% 30% 30% 20%)');
+  assert.equal(await controls('.image-zoom').inputValue(), '200');
+  assert.notDeepEqual(await hero().screenshot(), beforeZoomPan);
+  await frame().locator('h1').click();
+  assert.equal(await hero().getAttribute('data-devsigner-crop'), null);
+  await hero().click();
+  await page.keyboard.press('Control+z');
+  assert.equal((await image()).zoom, 'inset(25%)');
+  await page.keyboard.press('Control+Shift+z');
+  assert.equal((await image()).zoom, 'inset(20% 30% 30% 20%)');
+
+  // The filter UI reads existing CSS and preserves unrelated filters and order.
+  await controls('.css-property').fill('filter');
+  await controls('.css-value').fill('blur(2px) contrast(0.9) grayscale(0.5)');
+  await controls('.apply-css').click();
+  assert.equal(await controls('.image-contrast').inputValue(), '90');
+  assert.equal(await controls('.image-grayscale').evaluate((el) => el.indeterminate), true);
+  await controls('.image-grayscale').click();
+  assert.equal(await filter(), 'blur(2px) contrast(0.9) grayscale(1)');
+  await controls('.image-grayscale').click();
+  assert.equal(await filter(), 'blur(2px) contrast(0.9)');
+  const beforeFilterHistory = (await state()).history.length;
+  const brightness = controls('.image-brightness');
+  await brightness.scrollIntoViewIfNeeded();
+  const slider = await brightness.boundingBox();
+  await page.mouse.move(slider.x + slider.width / 2, slider.y + slider.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(slider.x + slider.width * 0.8, slider.y + slider.height / 2, { steps: 8 });
+  assert.match(await filter(), /^blur\(2px\) contrast\(0.9\) brightness\(1\.[0-9]+\)$/);
+  assert.equal((await state()).history.length, beforeFilterHistory);
+  await page.mouse.up();
+  assert.equal((await state()).history.length, beforeFilterHistory + 1);
+  assert.equal((await state()).history.at(-1).type, 'image-filter');
+  const contrast = controls('.image-contrast');
+  await contrast.focus();
+  await contrast.press('End');
+  assert.match(await filter(), /^blur\(2px\) contrast\(2\) brightness\(1\.[0-9]+\)$/);
+  const adjusted = await filter();
+  await page.keyboard.press('Control+z');
+  assert.match(await filter(), /contrast\(0.9\)/);
+  await page.keyboard.press('Control+Shift+z');
+  assert.equal(await filter(), adjusted);
+  await controls('.view-original').click();
+  assert.equal(await filter(), 'none');
+  assert.equal(await controls('.image-brightness').isEnabled(), false);
+  await controls('.view-experiment').click();
+  assert.equal(await filter(), adjusted);
+  const newExport = page.waitForEvent('download');
+  await controls('.export-json').click();
+  const newRecord = JSON.parse(await readFile(await (await newExport).path(), 'utf8'));
+  assert.ok(newRecord.operations.some((op) => op.type === 'image-pan' && op.after.style.includes('object-view-box')));
+  assert.ok(newRecord.operations.some((op) => op.type === 'image-filter' && op.after.style.includes('brightness')));
+  await page.close();
+  await open();
+  await hero().click();
+  assert.equal((await image()).zoom, 'inset(20% 30% 30% 20%)');
+  assert.equal(await filter(), adjusted);
+  assert.equal(await controls('.image-contrast').inputValue(), '200');
+  await controls('.reset').click();
+  assert.equal(await filter(), 'none');
+  assert.deepEqual(await image(), original);
+  assert.equal(await page.locator('main').evaluate((el) => el.outerHTML), live);
   // Missing binary files are detected before history is replayed, without
   // overwriting the only saved copy of the operation record.
   await frame().locator('#hero').click();
@@ -270,10 +385,10 @@ try {
   page.once('dialog', (dialog) => dialog.accept());
   await controls('.reset').click();
   assert.equal(await saved(), null);
-  await controls('.exit').click();
+  await controls('.exit').click({ delay: 2500 });
   assert.equal(await page.locator('main').evaluate((el) => el.outerHTML), live);
   assert.deepEqual(failures, []);
-  console.log('PASS: linked responsive image replacement, exact crop geometry, fit/position/zoom, proportion lock, invalid image, CSS filters, Original, undo/redo, local restoration, portable/mismatched export, per-layer revert, asset cleanup, legacy draft migration, missing asset protection, Reset and untouched live source.');
+  console.log('PASS: linked responsive image replacement, exact crop geometry, fit/position/zoom, direct crop panning, proportion lock, invalid image, live grayscale/brightness/contrast controls and CSS filter composition, Original, undo/redo, local restoration, portable/mismatched export, per-layer revert, asset cleanup, legacy draft migration, missing asset protection, Reset and untouched live source.');
 } finally {
   await browser.close();
   await new Promise((resolve) => fixture.close(resolve));

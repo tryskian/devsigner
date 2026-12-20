@@ -12,6 +12,8 @@
       @layer devsigner-canvas-cursor {
         html,body,body *,body *::before,body *::after{cursor:default!important}
         [contenteditable="true"],[contenteditable="true"] *{cursor:text!important}
+        [data-devsigner-crop]{cursor:grab!important;touch-action:none!important}
+        [data-devsigner-crop="drag"]{cursor:grabbing!important}
         .landing-cursor,[data-live-cursor]{display:none!important}
       }
     `;
@@ -67,7 +69,7 @@
       button:focus-visible,input:focus-visible{outline:2px solid ${selectionInk};outline-offset:3px}
       .stage{position:fixed;inset:0;overflow:hidden;background:#d9d9d6}
       .frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fefefe}
-      .topbar{position:fixed;z-index:23;right:var(--toolbar-edge-x);bottom:var(--toolbar-edge-y);display:flex;align-items:stretch;width:max-content;max-width:calc(100vw - var(--toolbar-edge-x) - var(--toolbar-edge-x));overflow-x:auto;border:1px solid #050505;background:#fefefe;box-shadow:0 5px 18px #05050518}
+      .topbar{position:fixed;z-index:23;right:var(--toolbar-edge-x);bottom:var(--toolbar-edge-y);display:flex;align-items:stretch;width:max-content;max-width:calc(100vw - var(--toolbar-edge-x) - var(--toolbar-edge-x));overflow-x:auto;padding:1px;background:#fefefe;box-shadow:inset 0 0 0 1px #050505,0 5px 18px #05050518}
       .topbar[hidden]{display:none}
       .experiment-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
       .save-status{margin:0;color:#555;font:500 10px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
@@ -84,11 +86,16 @@
       .inspector{position:fixed;z-index:22;left:var(--inspector-edge-x);top:var(--inspector-edge-y);width:min(356px,calc(100vw - var(--inspector-edge-x) - var(--inspector-edge-x)));max-height:calc(100svh - var(--inspector-edge-y) - var(--toolbar-edge-y) - var(--toolbar-clearance));overflow:auto;padding:13px 14px 14px;border:1px solid #050505;background:#fefefef5;box-shadow:0 8px 22px #05050516;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
       .inspector[hidden],.inspector-body[hidden],.inspector-empty[hidden]{display:none}.inspector-header{display:flex;align-items:start;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid #bbb;cursor:move;user-select:none}.inspector-header button{min-height:28px;padding:0 7px;border:1px solid #888;font-size:8px;cursor:pointer}.layer-name{min-width:0;margin:0;font-size:12px;line-height:1.35;word-break:break-word}.source-name{display:block;margin-top:4px;color:#777;font-size:9px;font-weight:500}.inspector-empty{margin:12px 0 0;color:#666;font-size:10px;line-height:1.5}.geometry{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin:11px 0;background:#bbb;border:1px solid #bbb}.metric{padding:7px 6px;background:#fefefe}.metric span{display:block;color:#777;font-size:8px;text-transform:uppercase}.metric output{display:block;margin-top:3px;font-size:10px}.text-controls,.css-controls{margin:0 0 11px;padding:10px 0;border-top:1px solid #bbb;border-bottom:1px solid #bbb}.text-controls[hidden],.css-controls[hidden]{display:none}.text-controls-title,.css-controls-title{display:block;margin-bottom:8px;color:#666;font-size:9px;text-transform:uppercase;letter-spacing:.08em}.text-measures{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.text-field{display:grid;gap:4px;color:#777;font-size:8px;text-transform:uppercase}.text-field input,.text-field select,.css-property,.css-value{width:100%;min-width:0;height:30px;padding:0 6px;border:1px solid #aaa;border-radius:0;background:#fefefe;color:#050505}.text-size-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:7px;border:1px solid #050505}.text-size-actions button{min-height:30px;padding:0 5px}.text-selects{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}.text-format-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:7px;border:1px solid #050505}.text-format-actions button{min-height:32px;padding:0 5px}.css-form{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) auto;gap:5px}.css-form button{min-height:30px;padding:0 8px;border:1px solid #050505}.css-read{display:block;width:100%;margin-top:6px;min-height:30px;border:1px solid #050505}.css-error{min-height:1.4em;margin:6px 0 0;color:#b00020;font-size:9px;line-height:1.4}.css-error:empty{display:none}.css-declarations{display:grid;gap:1px;margin-top:8px;background:#bbb;border:1px solid #bbb}.css-declaration{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:6px;background:#fefefe}.css-declaration code{min-width:0;overflow-wrap:anywhere;font:500 9px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.css-declaration button{min-height:25px;padding:0 6px;border:1px solid #888;font-size:8px}.css-declarations:empty{display:none}.inspector-actions{display:flex;border:1px solid #050505}.inspector-actions button{flex:1;padding:0 7px}.inspector-note{margin:10px 0 0;color:#666;font-size:9px;line-height:1.45}
       .image-controls{margin:0 0 11px;padding:10px 0;border-top:1px solid #bbb;border-bottom:1px solid #bbb}.image-controls[hidden],.image-zoom-field[hidden]{display:none}.image-source{margin:0 0 8px;color:#666;font-size:9px;line-height:1.35;overflow-wrap:anywhere}.replace-image{width:100%;min-height:30px;border:1px solid #050505}.replace-image:last-child{border-right:1px solid #050505}.image-fields{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.image-lock-field{display:flex;align-items:center;gap:5px;color:#666;font-size:8px;text-transform:uppercase;cursor:pointer}.image-lock-field input{margin:0;accent-color:#050505}.image-error{margin:6px 0 0;color:#9b211a;font-size:9px;line-height:1.4}.image-error:empty{display:none}
+      .image-crop-mode{width:100%;margin-top:6px;min-height:30px;border:1px solid #050505}.image-hint{margin:5px 0 0;color:#666;font-size:9px;line-height:1.4}.image-filters{display:grid;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid #bbb}.image-filter-toggle{display:flex;align-items:center;gap:6px;color:#666;font-size:9px;text-transform:uppercase;cursor:pointer}.image-filter-toggle input{accent-color:#050505;margin:0}.image-filter-range{display:grid;grid-template-columns:1fr auto;gap:4px;color:#666;font-size:9px;text-transform:uppercase}.image-filter-range input{grid-column:1/-1;width:100%;height:18px;margin:0;accent-color:#050505;cursor:ew-resize}.image-filter-range output{color:#050505;font-variant-numeric:tabular-nums;text-transform:none}.selection[data-cropping] .handle{display:none}
       .css-suggestions{grid-column:1/-1;max-height:190px;overflow:auto;overscroll-behavior:contain;border:1px solid #050505;background:#fefefe;box-shadow:0 3px 8px #05050512;font:500 10px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.css-suggestions[hidden]{display:none}.css-suggestion{display:flex;align-items:baseline;gap:8px;justify-content:space-between;padding:5px 7px;cursor:pointer;min-width:0}.css-suggestion:hover,.css-suggestion[aria-selected="true"]{background:#eaeaea}.css-suggestion-name{min-width:0;overflow-wrap:anywhere}.css-suggestion-computed{color:#777;min-width:0;max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
       .selection{position:fixed;z-index:19;display:none;border:2px solid ${selectionInk};pointer-events:none}.selection.visible{display:block}.selection-label{position:absolute;left:-2px;top:-22px;max-width:260px;padding:4px 6px;background:${selectionInk};color:#fff;font:600 9px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;cursor:move}.handle{position:absolute;width:12px;height:12px;border:2px solid ${selectionInk};background:#fefefe;pointer-events:auto}.handle-e{right:-7px;top:50%;transform:translateY(-50%);cursor:ew-resize}.handle-s{bottom:-7px;left:50%;transform:translateX(-50%);cursor:ns-resize}.handle-se{right:-7px;bottom:-7px;cursor:nwse-resize}
       .guide{position:fixed;z-index:11;background:${guideInk};pointer-events:none}.guide[hidden]{display:none}.guide-v{top:0;bottom:0;width:1px}.guide-h{left:0;right:0;height:1px}
       .notice{position:fixed;z-index:30;left:50%;bottom:calc(var(--toolbar-edge-y) + var(--toolbar-clearance));transform:translateX(-50%);width:min(520px,calc(100vw - 28px));padding:10px 13px;border:1px solid #050505;background:#fefefe;box-shadow:0 7px 22px #05050518;font:500 11px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.notice[hidden]{display:none}
-      .ui-reveal{position:fixed;z-index:31;top:var(--inspector-edge-y);left:var(--inspector-edge-x);min-height:34px;border:1px solid #050505;background:#fefefe;box-shadow:0 5px 18px #05050518}.ui-reveal.reveal-toolbar{top:auto;left:auto;right:var(--toolbar-edge-x);bottom:var(--toolbar-edge-y)}.ui-reveal[hidden]{display:none}
+      .ui-recovery{position:fixed;z-index:31;top:var(--inspector-edge-y);left:var(--inspector-edge-x);display:flex;align-items:stretch;padding:1px;background:#fefefe;box-shadow:inset 0 0 0 1px #050505,0 5px 18px #05050518}.ui-recovery.reveal-toolbar{top:auto;left:auto;right:var(--toolbar-edge-x);bottom:var(--toolbar-edge-y)}.ui-recovery[hidden],.ui-recovery button[hidden]{display:none}.ui-recovery button{white-space:nowrap}.ui-recovery:not(.reveal-toolbar) .ui-reveal{border-right:0}
+      /* The shared perimeter is drawn in the container's one-pixel padding.
+         Exit recolours those same pixels without adding a second stroke. */
+      .exit,.ui-exit{position:relative;touch-action:none;user-select:none}.exit::after,.ui-exit::after{content:"";position:absolute;inset:-1px;border:1px solid transparent;pointer-events:none}.exit[data-holding],.ui-exit[data-holding]{background:#b42318;color:#fff}.exit[data-holding]::after,.ui-exit[data-holding]::after{border-color:#b42318}
+      .exit-hint{position:fixed;z-index:32;width:228px;max-width:calc(100vw - 24px);padding:10px 12px;border:1px solid #b42318;background:#fefefe;color:#050505;box-shadow:0 7px 22px #05050518;font:600 11px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;pointer-events:none}.exit-hint[hidden]{display:none}.exit-hint-text{display:block;line-height:1.35}.exit-hold-track{--segment:8.333333%;height:12px;margin-top:8px;overflow:hidden;background:repeating-linear-gradient(to right,#dedbd8 0 calc(var(--segment) - 2px),transparent calc(var(--segment) - 2px) var(--segment))}.exit-hold-track[hidden]{display:none}.exit-hold-progress{height:100%;background:repeating-linear-gradient(to right,#b42318 0 calc(var(--segment) - 2px),transparent calc(var(--segment) - 2px) var(--segment));clip-path:inset(0 100% 0 0)}.exit-hint[data-holding] .exit-hold-progress{animation:devsigner-exit-hold var(--hold-duration,2400ms) steps(12,end) forwards}@keyframes devsigner-exit-hold{to{clip-path:inset(0 0 0 0)}}
       .editing-original .selection{opacity:.45}.editing-original .inspector{opacity:.7}
       .selection[hidden]{display:none}
       @media(max-width:760px){:host{--panel-edge:12px}.brand{display:none}}
@@ -102,13 +109,15 @@
       <div class="brand">Devsigner Beta 2<small>Frozen canvas proof</small></div>
       <div class="topbar-group"><button class="view-original" type="button" aria-pressed="false">Original</button><button class="view-experiment" type="button" aria-pressed="true">Experiment</button></div>
       <div class="topbar-group"><button class="toggle-controls" type="button" aria-controls="devsigner-inspector" aria-expanded="true">Hide controls</button><button class="hide-toolbar" type="button">Hide toolbar</button><button class="hide-ui" type="button">Hide both</button></div>
-      <div class="topbar-group topbar-group--end"><button class="reset" type="button" disabled>Reset</button><button class="exit" type="button">Exit</button></div>
+      <div class="topbar-group topbar-group--end"><button class="reset" type="button" disabled>Reset</button><button class="exit" type="button" title="Hold for 2.4 seconds to exit" aria-describedby="devsigner-exit-description">Exit</button></div>
       <div class="extra-controls" id="devsigner-extra-controls" role="group" aria-label="History and layer count" hidden>
         <div class="topbar-group"><button class="undo" type="button" disabled>Undo</button><button class="redo" type="button" disabled>Redo</button></div>
         <span class="layer-count">Freezing…</span>
       </div>
     </header>
-    <button class="ui-reveal" type="button" hidden>Show UI</button>
+    <div class="ui-recovery" role="group" aria-label="Devsigner hidden controls" hidden><button class="ui-reveal" type="button">Show UI</button><button class="ui-exit" type="button" title="Hold for 2.4 seconds to exit" aria-describedby="devsigner-exit-description" hidden>Exit</button></div>
+    <span id="devsigner-exit-description" hidden>Press and hold for 2.4 seconds to exit. Your saved draft is retained.</span>
+    <div class="exit-hint" role="status" hidden><span class="exit-hint-text"></span><div class="exit-hold-track" aria-hidden="true" hidden><div class="exit-hold-progress"></div></div></div>
     <p class="save-warning" role="alert"></p>
     <aside id="devsigner-inspector" class="inspector" data-empty="true" aria-label="Selected layer controls">
       <div class="inspector-header"><h2 class="layer-name">Select a layer</h2><button class="hide-controls" type="button">Hide</button></div>
@@ -134,6 +143,13 @@
           <input class="image-file" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/bmp" hidden>
           <div class="image-fields"><label class="text-field">Fit<select class="image-fit"><option value="fill">Fill</option><option value="contain">Contain</option><option value="cover">Cover</option><option value="none">None</option><option value="scale-down">Scale down</option></select></label><label class="text-field">Position<input class="image-position" type="text" placeholder="50% 50%" autocomplete="off"></label></div>
           <div class="image-fields"><label class="text-field image-zoom-field" hidden>Zoom (%)<input class="image-zoom" type="number" min="100" max="400" step="5"></label><label class="image-lock-field"><input class="image-lock" type="checkbox">Lock proportions</label></div>
+          <button class="image-crop-mode" type="button" aria-pressed="false">Reposition image</button>
+          <p class="image-hint">Double-click the image to reposition it inside its frame.</p>
+          <div class="image-filters" aria-label="Image filters">
+            <label class="image-filter-toggle"><input class="image-grayscale" type="checkbox">Grayscale</label>
+            <label class="image-filter-range"><span>Brightness</span><output class="image-brightness-value" aria-hidden="true">100%</output><input class="image-brightness" type="range" min="0" max="200" step="1" value="100"></label>
+            <label class="image-filter-range"><span>Contrast</span><output class="image-contrast-value" aria-hidden="true">100%</output><input class="image-contrast" type="range" min="0" max="200" step="1" value="100"></label>
+          </div>
           <p class="image-error" role="alert"></p>
         </section>
         <section class="css-controls" aria-label="Inline CSS">
@@ -193,7 +209,14 @@
   const hideToolbarButton = root.querySelector('.hide-toolbar');
   const hideUiButton = root.querySelector('.hide-ui');
   const hideControlsButton = root.querySelector('.hide-controls');
+  const uiRecovery = root.querySelector('.ui-recovery');
   const uiRevealButton = root.querySelector('.ui-reveal');
+  const uiExitButton = root.querySelector('.ui-exit');
+  const toolbarExitButton = root.querySelector('.exit');
+  const exitHint = root.querySelector('.exit-hint');
+  const exitHintText = root.querySelector('.exit-hint-text');
+  const exitHoldTrack = root.querySelector('.exit-hold-track');
+  const exitHoldDuration = 2400;
   const cssForm = root.querySelector('.css-form');
   const cssPropertyInput = root.querySelector('.css-property');
   const cssValueInput = root.querySelector('.css-value');
@@ -212,6 +235,11 @@
   const imageZoomField = root.querySelector('.image-zoom-field');
   const imageLock = root.querySelector('.image-lock');
   const imageError = root.querySelector('.image-error');
+  const imageCropButton = root.querySelector('.image-crop-mode');
+  const imageHint = root.querySelector('.image-hint');
+  const imageGrayscale = root.querySelector('.image-grayscale');
+  const imageBrightness = root.querySelector('.image-brightness');
+  const imageContrast = root.querySelector('.image-contrast');
 
   const originalPageScroll = { x: scrollX, y: scrollY };
   const pageUrl = location.href;
@@ -234,7 +262,14 @@
   let viewMode = 'experiment';
   let drag = null;
   let resize = null;
+  let cropMode = null;
+  let cropDrag = null;
+  let filterDraft = null;
   let noticeTimer = null;
+  let exitHold = null;
+  let exitHintTimer = null;
+  let exitHintAnchor = null;
+  let virtualExitUntil = 0;
   let activeTextEdit = null;
   let savedTextRange = null;
   let toolbarVisible = true;
@@ -266,6 +301,109 @@
     notice.textContent = message;
     notice.hidden = false;
     if (duration > 0) noticeTimer = setTimeout(() => { notice.hidden = true; }, duration);
+  }
+
+  function hideExitHint() {
+    clearTimeout(exitHintTimer);
+    exitHintAnchor = null;
+    exitHint.removeAttribute('data-holding');
+    exitHoldTrack.hidden = true;
+    exitHint.hidden = true;
+  }
+
+  function positionExitHint() {
+    if (!exitHintAnchor || exitHint.hidden) return;
+    const rect = exitHintAnchor.getBoundingClientRect();
+    if (!rect.width || !rect.height || rect.right <= 0 || rect.left >= innerWidth) {
+      cancelExitHold();
+      hideExitHint();
+      return;
+    }
+    const gap = 8;
+    const { width, height } = exitHint.getBoundingClientRect();
+    const above = rect.top - 1 - height - gap;
+    const top = above >= gap ? above : rect.bottom + 1 + gap;
+    exitHint.style.left = `${keepInRange(rect.right + 1 - width, gap, Math.max(gap, innerWidth - width - gap))}px`;
+    exitHint.style.top = `${keepInRange(top, gap, Math.max(gap, innerHeight - height - gap))}px`;
+  }
+
+  function showExitHint(button, message, holding = false) {
+    clearTimeout(exitHintTimer);
+    // Keep the hold prompt local to its control, regardless of which toolbar
+    // is visible or where the reviewer has moved it.
+    clearTimeout(noticeTimer);
+    notice.hidden = true;
+    exitHintAnchor = button;
+    exitHintText.textContent = message;
+    exitHint.style.setProperty('--hold-duration', `${exitHoldDuration}ms`);
+    exitHint.toggleAttribute('data-holding', holding);
+    exitHoldTrack.hidden = !holding;
+    exitHint.hidden = false;
+    positionExitHint();
+    if (!holding) exitHintTimer = setTimeout(hideExitHint, 2600);
+  }
+
+  function cancelExitHold(showInstruction = false) {
+    if (!exitHold) return;
+    const { button, pointerId, timer } = exitHold;
+    exitHold = null;
+    clearTimeout(timer);
+    button.removeAttribute('data-holding');
+    if (pointerId !== null && button.hasPointerCapture?.(pointerId)) button.releasePointerCapture(pointerId);
+    hideExitHint();
+    if (showInstruction) showExitHint(button, 'Hold Exit for 2.4 seconds.');
+  }
+
+  function beginExitHold(button, { pointerId = null, key = null } = {}) {
+    if (exitHold || !host.isConnected) return;
+    virtualExitUntil = 0;
+    exitHold = { button, pointerId, key, timer: setTimeout(() => {
+      if (exitHold?.button !== button || !host.isConnected) return;
+      cancelExitHold();
+      exitDevsigner();
+    }, exitHoldDuration) };
+    button.setAttribute('data-holding', '');
+    showExitHint(button, 'Hold to exit · draft is kept', true);
+    if (pointerId !== null && exitHold) button.setPointerCapture?.(pointerId);
+  }
+
+  function connectExitButton(button) {
+    button.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0 || !event.isPrimary) return;
+      beginExitHold(button, { pointerId: event.pointerId });
+    });
+    button.addEventListener('pointermove', (event) => {
+      if (exitHold?.button !== button || exitHold.pointerId !== event.pointerId) return;
+      const rect = button.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) cancelExitHold();
+    });
+    button.addEventListener('pointerup', (event) => {
+      if (exitHold?.button === button && exitHold.pointerId === event.pointerId) cancelExitHold(true);
+    });
+    for (const type of ['pointercancel', 'lostpointercapture']) button.addEventListener(type, (event) => {
+      if (exitHold?.button === button && exitHold.pointerId === event.pointerId) cancelExitHold();
+    });
+    button.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      if (!event.repeat) beginExitHold(button, { key: event.key });
+    });
+    button.addEventListener('keyup', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      if (exitHold?.button === button && exitHold.key === event.key) cancelExitHold(true);
+    });
+    button.addEventListener('blur', () => { if (exitHold?.button === button) cancelExitHold(); });
+    button.addEventListener('click', (event) => {
+      event.preventDefault();
+      // A screen reader or other non-pointer virtual activation cannot hold
+      // a button; allow a second explicit activation as an accessible fallback.
+      if (event.detail === 0 && !event.pointerType && exitHold === null) {
+        if (Date.now() <= virtualExitUntil) { exitDevsigner(); return; }
+        virtualExitUntil = Date.now() + 2600;
+        showExitHint(button, 'Activate Exit again to close Devsigner.');
+      }
+    });
   }
 
   function meaningfulElement(element) {
@@ -779,6 +917,7 @@
 
   async function exportExperiment({ download = false } = {}) {
     if (exportBusy || projectFolderBusy || restoring || !projectFolderReady) return;
+    finishImageFilter();
     const record = structuredClone(experimentRecord());
     const rawSavedRecord = unmatchedRecord;
     if (!record.operations.length && rawSavedRecord === null) return;
@@ -818,6 +957,8 @@
   }
 
   function applyHistory(count) {
+    finishImageFilter(true);
+    leaveCrop();
     cssValueDirty = false;
     closeCssSuggestions();
     resetAllLayers();
@@ -853,8 +994,9 @@
     toggleControlsButton.textContent = controlsVisible ? 'Hide controls' : 'Show controls';
     toggleControlsButton.setAttribute('aria-expanded', String(controlsVisible));
     const anyHidden = !toolbarVisible || !controlsVisible;
-    uiRevealButton.hidden = !anyHidden;
-    uiRevealButton.classList.toggle('reveal-toolbar', !toolbarVisible);
+    uiRecovery.hidden = !anyHidden;
+    uiRecovery.classList.toggle('reveal-toolbar', !toolbarVisible);
+    uiExitButton.hidden = toolbarVisible;
     uiRevealButton.textContent = !toolbarVisible && !controlsVisible
       ? 'Show UI'
       : !toolbarVisible
@@ -863,12 +1005,17 @@
   }
 
   function setUiVisibility({toolbar = toolbarVisible, controls = controlsVisible} = {}) {
+    cancelExitHold();
+    hideExitHint();
     toolbarVisible = toolbar;
     controlsVisible = controls;
     if (!controlsVisible) {
+      finishImageFilter();
+      leaveCrop();
       clearHover();
       clearGuides();
       closeCssSuggestions();
+      updateSelection();
     }
     updateUiVisibility();
     if (toolbarVisible) clampFloatingPanel(topbar, toolbarAnchor);
@@ -921,6 +1068,7 @@
       panel.style.transform = 'none';
       panel.style.left = `${left}px`;
       panel.style.top = `${top}px`;
+      positionExitHint();
     }
 
     function finishPanelDrag(event) {
@@ -1233,11 +1381,132 @@
     showNotice(`${property} removed from the selected layer.`);
   }
 
+  // Split computed CSS values without breaking nested functions (e.g. drop-shadow).
+  function cssComponents(value) {
+    const parts = [];
+    let depth = 0, quote = '', start = 0;
+    for (let i = 0; i < value.length; i++) {
+      const char = value[i];
+      if (char === '\\') { i++; continue; }
+      if (quote) { if (char === quote) quote = ''; continue; }
+      if (char === '"' || char === "'") { quote = char; continue; }
+      if (char === '(') depth++;
+      else if (char === ')') depth--;
+      else if (!depth && /\s/.test(char)) {
+        if (start < i) parts.push(value.slice(start, i));
+        start = i + 1;
+      }
+    }
+    if (start < value.length) parts.push(value.slice(start));
+    return parts;
+  }
+
+  const imageFilterDefaults = { grayscale: 0, brightness: 100, contrast: 100 };
+  function filterParts(value) {
+    return !value || value === 'none' ? [] : cssComponents(value);
+  }
+
+  function filterAmount(parts, name) {
+    if (name === 'grayscale') {
+      const amounts = parts.filter((p) => p.startsWith('grayscale(')).map((p) => {
+        const value = p.slice(10, -1);
+        return keepInRange(numericStyle(value, 1) / (value.endsWith('%') ? 100 : 1), 0, 1);
+      });
+      return 100 * (1 - amounts.reduce((remaining, amount) => remaining * (1 - amount), 1));
+    }
+    const part = parts.findLast((p) => p.startsWith(`${name}(`));
+    if (!part) return imageFilterDefaults[name];
+    const amount = part.slice(name.length + 1, -1);
+    return numericStyle(amount, 1) * (amount.endsWith('%') ? 1 : 100);
+  }
+
+  function filterValue(parts, name, amount) {
+    const next = [...parts];
+    const match = next.findLastIndex((p) => p.startsWith(`${name}(`));
+    const value = `${name}(${amount / 100})`;
+    if (name === 'grayscale') {
+      // Preserve the position of the last grayscale operation and all other
+      // filters; switching off removes every grayscale function.
+      if (match < 0 && amount) next.push(value);
+      else return next.flatMap((p, i) => p.startsWith('grayscale(') ? (i === match && amount ? [value] : []) : [p]).join(' ') || 'none';
+    } else if (match >= 0) next[match] = value;
+    else if (amount !== imageFilterDefaults[name]) next.push(value);
+    return next.join(' ') || 'none';
+  }
+
+  function syncImageFilters(style) {
+    const parts = filterParts(style.filter);
+    const gray = filterAmount(parts, 'grayscale');
+    imageGrayscale.checked = gray >= 100;
+    imageGrayscale.indeterminate = gray > 0 && gray < 100;
+    for (const [input, name] of [[imageBrightness, 'brightness'], [imageContrast, 'contrast']]) {
+      const value = Math.round(filterAmount(parts, name));
+      if (filterDraft?.input !== input) {
+        input.max = String(Math.max(200, value));
+        input.value = String(value);
+      }
+      root.querySelector(`.image-${name}-value`).textContent = `${input.value}%`;
+      input.setAttribute('aria-valuetext', `${input.value}%`);
+    }
+  }
+
+  function setImageFilter(element, value) {
+    const before = frame.contentWindow.getComputedStyle(element).filter;
+    element.style.setProperty('filter', value, element.style.getPropertyPriority('filter'));
+    // Author CSS may contain !important; the experimental edit must still
+    // take precedence, without touching any source declarations.
+    if (value !== before && frame.contentWindow.getComputedStyle(element).filter === before) element.style.setProperty('filter', value, 'important');
+  }
+
+  function previewImageFilter(input, name) {
+    if (!imageLayer(selected) || viewMode !== 'experiment' || imageBusy || restoring) return;
+    if (filterDraft?.input !== input || filterDraft.element !== selected) {
+      finishImageFilter();
+      const filter = frame.contentWindow.getComputedStyle(selected).filter;
+      filterDraft = { input, element: selected, before: snapshotState(selected), filter, parts: filterParts(filter) };
+    }
+    setImageFilter(filterDraft.element, filterValue(filterDraft.parts, name, Number(input.value)));
+    syncImageFilters(frame.contentWindow.getComputedStyle(filterDraft.element));
+  }
+
+  function finishImageFilter(cancel = false) {
+    if (!filterDraft) return;
+    const { element, before, filter } = filterDraft;
+    filterDraft = null;
+    if (cancel || frame.contentWindow.getComputedStyle(element).filter === filter) applyState(element, before);
+    else commitOperation(element, before, 'image-filter');
+    updateSelection();
+  }
+
+  function applyGrayscale() {
+    if (!imageLayer(selected) || viewMode !== 'experiment' || imageBusy || restoring) return;
+    const enabled = imageGrayscale.checked;
+    finishImageFilter();
+    const before = snapshotState(selected);
+    const filter = frame.contentWindow.getComputedStyle(selected).filter;
+    setImageFilter(selected, filterValue(filterParts(filter), 'grayscale', enabled ? 100 : 0));
+    if (frame.contentWindow.getComputedStyle(selected).filter === filter) applyState(selected, before);
+    commitOperation(selected, before, 'image-filter');
+    updateSelection();
+  }
+
+  // The existing zoom control stores percentage insets in object-view-box.
+  // Asymmetric insets preserve the zoom while allowing the crop to travel.
+  function viewBoxInsets(value) {
+    if (!value || value === 'none') return [0, 0, 0, 0];
+    const match = value.match(/^inset\(([^)]+)\)$/);
+    if (!match) return null;
+    const parts = match[1].trim().split(/\s+/);
+    if (parts.length > 4 || parts.some((p) => !/^(?:\d+(?:\.\d+)?|\.\d+)%$/.test(p))) return null;
+    const [t, r = t, b = t, l = r] = parts.map((p) => Number.parseFloat(p) / 100);
+    return t + b < 1 && l + r < 1 ? [t, r, b, l] : null;
+  }
+
   function updateImageControls() {
     const visible = imageLayer(selected);
     imageControls.hidden = !visible;
     const editable = visible && viewMode === 'experiment' && !imageBusy && !restoring;
-    for (const control of [replaceImageButton, imageFit, imagePosition, imageZoom, imageLock]) control.disabled = !editable;
+    for (const control of [replaceImageButton, imageFit, imagePosition, imageZoom, imageLock, imageCropButton, imageGrayscale, imageBrightness, imageContrast]) control.disabled = !editable;
     replaceImageButton.textContent = imageBusy ? 'Loading image…' : 'Replace image';
     if (!visible) return;
     const style = frame.contentWindow.getComputedStyle(selected);
@@ -1245,9 +1514,14 @@
     if (root.activeElement !== imagePosition) imagePosition.value = style.objectPosition;
     imageZoomField.hidden = !frame.contentWindow.CSS.supports('object-view-box', 'inset(10%)');
     const viewBox = style.getPropertyValue('object-view-box');
-    const inset = viewBox.match(/^inset\(([\d.]+)%\)$/);
+    const inset = viewBoxInsets(viewBox);
     if (root.activeElement !== imageZoom) imageZoom.value = viewBox === 'none' ? '100'
-      : inset ? String(Math.round(100 / (1 - Number(inset[1]) / 50))) : '';
+      : inset && Math.abs(inset[0] + inset[2] - inset[1] - inset[3]) < 0.0001 ? String(Math.round(100 / (1 - inset[0] - inset[2]))) : '';
+    const cropping = cropMode === selected;
+    imageCropButton.setAttribute('aria-pressed', String(cropping));
+    imageCropButton.textContent = cropping ? 'Done repositioning' : 'Reposition image';
+    imageHint.textContent = cropping ? 'Drag the image inside its frame. Esc to finish.' : 'Double-click the image to reposition it inside its frame.';
+    syncImageFilters(style);
     imageLock.checked = lockedImageLayers.has(selected.dataset.devsignerLayer);
     const asset = imageAssets.get(selected.dataset.devsignerImageAsset);
     const source = asset?.name || selected.getAttribute('alt') || 'Original image';
@@ -1263,6 +1537,7 @@
       imageError.textContent = `Invalid ${property}. Try 50% 50%.`;
       return;
     }
+    finishImageFilter();
     const before = snapshotState(selected);
     selected.style.setProperty(property, value);
     const type = { 'object-fit': 'image-fit', 'object-position': 'image-position', 'object-view-box': 'image-zoom' }[property];
@@ -1402,7 +1677,8 @@
     selectionBox.style.height = `${rect.height}px`;
     selectionBox.classList.toggle('visible', rect.width > 0 && rect.height > 0);
     const identity = sourceIdentity(selected);
-    selectionLabel.textContent = identity;
+    selectionBox.toggleAttribute('data-cropping', cropMode === selected);
+    selectionLabel.textContent = cropMode === selected ? `Crop · ${identity}` : identity;
     layerName.textContent = identity;
     const source = document.createElement('span');
     source.className = 'source-name';
@@ -1421,6 +1697,8 @@
   function selectLayer(element) {
     if (!meaningfulElement(element)) return;
     if (selected !== element) {
+      finishImageFilter();
+      leaveCrop();
       imageError.textContent = '';
       cssError.textContent = '';
       closeCssSuggestions();
@@ -1475,6 +1753,8 @@
 
   function beginMove(event, element, captureTarget = element) {
     if (viewMode !== 'experiment' || event.button !== 0 || element.isContentEditable) return;
+    finishImageFilter();
+    leaveCrop();
     const translate = parseTranslate(element);
     drag = {
       pointerId: event.pointerId,
@@ -1516,8 +1796,125 @@
     updateSelection();
   }
 
+  function positionOffset(value, freeSpace) {
+    if (value === 'center') return freeSpace / 2;
+    if (value === 'left' || value === 'top') return 0;
+    if (value === 'right' || value === 'bottom') return freeSpace;
+    if (/^-?[\d.]+%$/.test(value)) return Number.parseFloat(value) * freeSpace / 100;
+    if (/^-?[\d.]+px$/.test(value) || value === '0') return Number.parseFloat(value);
+    const calc = value.match(/^calc\(([-\d.]+)%\s*([+-])\s*([\d.]+)px\)$/);
+    return calc ? Number(calc[1]) * freeSpace / 100 + (calc[2] === '-' ? -1 : 1) * Number(calc[3]) : null;
+  }
+
+  function cropGeometry(element) {
+    const style = frame.contentWindow.getComputedStyle(element);
+    const rect = element.getBoundingClientRect();
+    const width = element.clientWidth - numericStyle(style.paddingLeft) - numericStyle(style.paddingRight);
+    const height = element.clientHeight - numericStyle(style.paddingTop) - numericStyle(style.paddingBottom);
+    const insets = viewBoxInsets(style.getPropertyValue('object-view-box'));
+    if (!insets || !element.naturalWidth || !element.naturalHeight || width <= 0 || height <= 0) return null;
+    const [top, right, bottom, left] = insets;
+    const sourceWidth = element.naturalWidth * (1 - left - right);
+    const sourceHeight = element.naturalHeight * (1 - top - bottom);
+    const contain = Math.min(width / sourceWidth, height / sourceHeight);
+    const cover = Math.max(width / sourceWidth, height / sourceHeight);
+    const scale = { contain, cover, none: 1, 'scale-down': Math.min(1, contain) }[style.objectFit];
+    const renderedWidth = style.objectFit === 'fill' ? width : sourceWidth * scale;
+    const renderedHeight = style.objectFit === 'fill' ? height : sourceHeight * scale;
+    const freeX = width - renderedWidth, freeY = height - renderedHeight;
+    const positions = cssComponents(style.objectPosition);
+    if (positions.length !== 2) return null;
+    const offsetX = positionOffset(positions[0], freeX), offsetY = positionOffset(positions[1], freeY);
+    if (offsetX === null || offsetY === null || !Number.isFinite(freeX + freeY)) return null;
+    return { insets, positions, freeX, freeY, offsetX, offsetY,
+      fullX: renderedWidth / (1 - left - right), fullY: renderedHeight / (1 - top - bottom),
+      scaleX: rect.width / element.offsetWidth || 1, scaleY: rect.height / element.offsetHeight || 1 };
+  }
+
+  function enterCrop(element) {
+    if (!imageLayer(element) || viewMode !== 'experiment' || !controlsVisible || imageBusy || restoring) return;
+    finishImageFilter();
+    finishTextEdit();
+    if (cropMode && cropMode !== element) leaveCrop();
+    const geometry = cropGeometry(element);
+    if (!geometry) {
+      showNotice('This image position or crop cannot be dragged. Use Position and Zoom in the inspector.');
+      return;
+    }
+    cropMode = element;
+    cropMode.setAttribute('data-devsigner-crop', 'ready');
+    clearHover();
+    clearGuides();
+    updateSelection();
+    if (Math.abs(geometry.freeX) < 0.01 && Math.abs(geometry.freeY) < 0.01 && geometry.insets.every((v) => !v)) {
+      showNotice('The image fills its frame exactly. Increase Zoom or choose a fit with room to reposition.');
+    }
+  }
+
+  function leaveCrop() {
+    if (cropDrag) finishCropDrag(null, true);
+    cropMode?.removeAttribute('data-devsigner-crop');
+    cropMode = null;
+    selectionBox.removeAttribute('data-cropping');
+  }
+
+  function beginCropDrag(event, element) {
+    if (event.button !== 0 || viewMode !== 'experiment' || cropMode !== element || cropDrag || imageBusy || restoring) return;
+    const geometry = cropGeometry(element);
+    if (!geometry) return;
+    cropDrag = { element, geometry, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY,
+      before: snapshotState(element), changed: false };
+    element.setPointerCapture?.(event.pointerId);
+    element.setAttribute('data-devsigner-crop', 'drag');
+    event.preventDefault();
+  }
+
+  function panAxis(delta, offset, free, full, leading, trailing, originalPosition) {
+    if (Math.abs(delta) < 0.001) return { position: originalPosition, leading, trailing };
+    // Object-position moves the fitted image within the frame. Any remaining
+    // movement shifts the existing source crop, without changing its size.
+    const moved = Math.abs(free) > 0.01 ? keepInRange(offset + delta, Math.min(0, free), Math.max(0, free)) : offset;
+    const shift = full > 0 ? (delta - (moved - offset)) / full : 0;
+    const nextLeading = keepInRange(leading - shift, 0, leading + trailing);
+    const position = Math.abs(moved - offset) > 0.0001 ? `${Number((moved / free * 100).toFixed(4))}%` : originalPosition;
+    return { position, leading: nextLeading, trailing: leading + trailing - nextLeading };
+  }
+
+  function moveCropPointer(event) {
+    if (!cropDrag || cropDrag.pointerId !== event.pointerId) return;
+    const { element, geometry: g, startX, startY, before } = cropDrag;
+    const [t, r, b, l] = g.insets;
+    const x = panAxis((event.clientX - startX) / g.scaleX, g.offsetX, g.freeX, g.fullX, l, r, g.positions[0]);
+    const y = panAxis((event.clientY - startY) / g.scaleY, g.offsetY, g.freeY, g.fullY, t, b, g.positions[1]);
+    const position = `${x.position} ${y.position}`;
+    const insets = [y.leading, x.trailing, y.trailing, x.leading];
+    const positionChanged = position !== g.positions.join(' ');
+    const viewBoxChanged = insets.some((v, i) => Math.abs(v - g.insets[i]) > 0.000001);
+    // Apply only the two presentation properties against the starting state;
+    // a drag that returns to its origin leaves no history entry.
+    setAttributeValue(element, 'style', before.style);
+    if (positionChanged) element.style.setProperty('object-position', position, 'important');
+    if (viewBoxChanged) element.style.setProperty('object-view-box', `inset(${insets.map((v) => `${Number((v * 100).toFixed(4))}%`).join(' ')})`, 'important');
+    cropDrag.changed = positionChanged || viewBoxChanged;
+    updateImageControls();
+    event.preventDefault();
+  }
+
+  function finishCropDrag(event, cancel = false) {
+    if (!cropDrag || (event && cropDrag.pointerId !== event.pointerId)) return;
+    const { element, pointerId, before, changed } = cropDrag;
+    cropDrag = null;
+    if (element.hasPointerCapture?.(pointerId)) element.releasePointerCapture(pointerId);
+    element.setAttribute('data-devsigner-crop', 'ready');
+    if (cancel || !changed) setAttributeValue(element, 'style', before.style);
+    else commitOperation(element, before, 'image-pan');
+    updateSelection();
+  }
+
   function beginResize(event) {
     if (!selected || viewMode !== 'experiment') return;
+    finishImageFilter();
+    leaveCrop();
     const rect = selected.getBoundingClientRect();
     resize = {
       pointerId: event.pointerId,
@@ -1691,6 +2088,7 @@
 
   function revertSelectedLayer() {
     if (!selected || viewMode !== 'experiment') return;
+    finishImageFilter();
     finishTextEdit();
     const id = selected.dataset.devsignerLayer;
     const appliedKeptCount = history
@@ -1706,6 +2104,7 @@
   }
 
   function setViewMode(next) {
+    finishImageFilter();
     finishTextEdit();
     viewMode = next;
     applyHistory(next === 'original' ? 0 : historyCursor);
@@ -1729,6 +2128,7 @@
         return;
       }
     }
+    finishImageFilter(true);
     finishTextEdit();
     clearGuides();
     history.splice(0);
@@ -1740,6 +2140,12 @@
   }
 
   function exitDevsigner() {
+    cancelExitHold();
+    hideExitHint();
+    removeEventListener('blur', cancelExitOnBlur);
+    document.removeEventListener('visibilitychange', cancelExitWhenHidden);
+    finishImageFilter();
+    leaveCrop();
     finishTextEdit();
     if (noticeTimer) clearTimeout(noticeTimer);
     clearGuides();
@@ -1770,7 +2176,7 @@
     });
 
     frameDocument.addEventListener('pointerover', (event) => {
-      if (!controlsVisible || viewMode !== 'experiment' || drag || resize) return;
+      if (!controlsVisible || viewMode !== 'experiment' || drag || resize || cropMode) return;
       const element = event.target.closest?.('[data-devsigner-layer]');
       if (!element || element === selected) return;
       clearHover();
@@ -1784,7 +2190,10 @@
 
     frameDocument.addEventListener('pointerdown', (event) => {
       const element = event.target.closest?.('[data-devsigner-layer]');
+      finishImageFilter();
+      if (cropMode && cropMode !== element) { leaveCrop(); updateSelection(); }
       if (!element) return;
+      if (cropMode === element) { beginCropDrag(event, element); return; }
       if (activeTextEdit) {
         if (activeTextEdit.element.contains(event.target)) {
           selectLayer(activeTextEdit.element);
@@ -1797,9 +2206,11 @@
       beginMove(event, element);
     }, true);
 
-    frameDocument.addEventListener('pointermove', movePointer, true);
-    frameDocument.addEventListener('pointerup', finishMove, true);
-    frameDocument.addEventListener('pointercancel', finishMove, true);
+    frameDocument.addEventListener('pointermove', (event) => { if (cropDrag) moveCropPointer(event); else movePointer(event); }, true);
+    frameDocument.addEventListener('pointerup', (event) => { if (cropDrag) finishCropDrag(event); else finishMove(event); }, true);
+    frameDocument.addEventListener('pointercancel', (event) => { if (cropDrag) finishCropDrag(event, true); else finishMove(event); }, true);
+    frameDocument.addEventListener('lostpointercapture', (event) => { if (cropDrag) finishCropDrag(event, true); }, true);
+    frameDocument.addEventListener('dragstart', (event) => { if (cropMode) event.preventDefault(); }, true);
     frameDocument.addEventListener('click', (event) => {
       if (activeTextEdit?.element.contains(event.target)) return;
       if (event.target.closest?.('[data-devsigner-layer]')) {
@@ -1812,7 +2223,8 @@
       if (!element) return;
       if (activeTextEdit?.element === element) return;
       selectLayer(element);
-      startCopyEdit({ selectAll: false });
+      if (imageLayer(element)) enterCrop(element);
+      else startCopyEdit({ selectAll: false });
     }, true);
     frameDocument.addEventListener('selectionchange', () => {
       if (!activeTextEdit) return;
@@ -1829,6 +2241,10 @@
         event.preventDefault();
         if (event.shiftKey) redoButton.click();
         else undoButton.click();
+      } else if (event.key === 'Escape' && cropMode) {
+        event.preventDefault();
+        leaveCrop();
+        updateSelection();
       } else if (event.key === 'Escape' && activeTextEdit) {
         event.preventDefault();
         finishTextEdit();
@@ -1938,6 +2354,9 @@
   });
   replaceImageButton.addEventListener('click', () => {
     if (!imageLayer(selected) || viewMode !== 'experiment' || imageBusy || restoring) return;
+    finishImageFilter();
+    leaveCrop();
+    updateSelection();
     imageRequest = { element: selected, before: snapshotState(selected), cursor: historyCursor };
     imageFile.value = '';
     imageFile.click();
@@ -1964,19 +2383,36 @@
     if (imageLock.checked) lockedImageLayers.add(selected.dataset.devsignerLayer);
     else lockedImageLayers.delete(selected.dataset.devsignerLayer);
   });
+  imageCropButton.addEventListener('click', () => {
+    if (cropMode === selected) { leaveCrop(); updateSelection(); }
+    else enterCrop(selected);
+  });
+  imageGrayscale.addEventListener('change', applyGrayscale);
+  for (const [input, name] of [[imageBrightness, 'brightness'], [imageContrast, 'contrast']]) {
+    input.addEventListener('input', () => previewImageFilter(input, name));
+    input.addEventListener('change', () => finishImageFilter());
+    input.addEventListener('blur', () => finishImageFilter());
+    input.addEventListener('pointercancel', () => finishImageFilter(true));
+  }
 
   toggleControlsButton.addEventListener('click', () => setUiVisibility({ controls: !controlsVisible }));
   hideToolbarButton.addEventListener('click', () => setUiVisibility({ toolbar: false }));
   hideUiButton.addEventListener('click', () => setUiVisibility({ toolbar: false, controls: false }));
   hideControlsButton.addEventListener('click', () => setUiVisibility({ controls: false }));
   uiRevealButton.addEventListener('click', () => setUiVisibility({ toolbar: true, controls: true }));
+  connectExitButton(uiExitButton);
+  connectExitButton(toolbarExitButton);
+  function cancelExitOnBlur() { cancelExitHold(); }
+  function cancelExitWhenHidden() { if (document.hidden) cancelExitHold(); }
+  addEventListener('blur', cancelExitOnBlur);
+  document.addEventListener('visibilitychange', cancelExitWhenHidden);
   makeFloatingPanelDraggable(topbar, root.querySelector('.brand'), rememberToolbarPosition);
   makeFloatingPanelDraggable(inspector, root.querySelector('.inspector-header'));
 
   originalButton.addEventListener('click', () => setViewMode('original'));
   experimentButton.addEventListener('click', () => setViewMode('experiment'));
-  undoButton.addEventListener('click', () => { finishTextEdit();if (historyCursor > 0) { historyCursor -= 1; applyHistory(historyCursor); saveExperiment(); } });
-  redoButton.addEventListener('click', () => { finishTextEdit();if (historyCursor < history.length) { historyCursor += 1; applyHistory(historyCursor); saveExperiment(); } });
+  undoButton.addEventListener('click', () => { finishImageFilter();finishTextEdit();if (historyCursor > 0) { historyCursor -= 1; applyHistory(historyCursor); saveExperiment(); } });
+  redoButton.addEventListener('click', () => { finishImageFilter();finishTextEdit();if (historyCursor < history.length) { historyCursor += 1; applyHistory(historyCursor); saveExperiment(); } });
   resetButton.addEventListener('click', resetExperiment);
   exportButton.addEventListener('click', () => exportExperiment());
   downloadButton.addEventListener('click', () => exportExperiment({ download: true }));
@@ -1985,18 +2421,29 @@
   editCopyButton.addEventListener('click', startCopyEdit);
   parentButton.addEventListener('click', () => { finishTextEdit();if (selected?.parentElement && meaningfulElement(selected.parentElement)) selectLayer(selected.parentElement); });
   revertLayerButton.addEventListener('click', revertSelectedLayer);
-  root.querySelector('.exit').addEventListener('click', exitDevsigner);
   addEventListener('resize', () => {
     clampFloatingPanel(topbar, toolbarAnchor);
     clampFloatingPanel(inspector);
     updateSelection();
+    positionExitHint();
   });
+  topbar.addEventListener('scroll', positionExitHint, { passive: true });
   addEventListener('keydown', (event) => {
     if (!host.isConnected) return;
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') {
+    if (event.key === 'Escape' && exitHold) {
+      event.preventDefault();
+      cancelExitHold();
+    } else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') {
       event.preventDefault();
       if (event.shiftKey) redoButton.click();
       else undoButton.click();
+    } else if (event.key === 'Escape' && filterDraft) {
+      event.preventDefault();
+      finishImageFilter(true);
+    } else if (event.key === 'Escape' && cropMode) {
+      event.preventDefault();
+      leaveCrop();
+      updateSelection();
     } else if (event.key === 'Escape' && activeTextEdit) {
       event.preventDefault();
       finishTextEdit();
@@ -2008,7 +2455,7 @@
 
   window.__devsigner = {
     show: () => { host.style.display = ''; clampFloatingPanel(topbar, toolbarAnchor); },
-    hide: () => { host.style.display = 'none'; },
+    hide: () => { cancelExitHold(); hideExitHint(); host.style.display = 'none'; },
     remove: exitDevsigner,
     reset: resetExperiment,
     exportJSON: exportExperiment,
