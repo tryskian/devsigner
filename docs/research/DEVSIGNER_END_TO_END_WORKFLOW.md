@@ -85,7 +85,7 @@ CSS background-image replacement is not yet part of this workflow.
 ## Keep, hand off or discard
 
 **Saved locally** confirms that there is a browser draft. Hold **Exit** for
-1.5 seconds to remove the overlay without clearing that draft. **Export JSON** in the inspector makes a
+2.4 seconds to remove the overlay without clearing that draft. **Export JSON** in the inspector makes a
 separate dated file when the record needs to travel or outlast browser storage.
 For a trusted local website, **Choose folder** links its project root and
 creates `.devsigner/exports/`. Subsequent exports save new files there across

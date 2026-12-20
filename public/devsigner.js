@@ -94,8 +94,8 @@
       .ui-recovery{position:fixed;z-index:31;top:var(--inspector-edge-y);left:var(--inspector-edge-x);display:flex;align-items:stretch;padding:1px;background:#fefefe;box-shadow:inset 0 0 0 1px #050505,0 5px 18px #05050518}.ui-recovery.reveal-toolbar{top:auto;left:auto;right:var(--toolbar-edge-x);bottom:var(--toolbar-edge-y)}.ui-recovery[hidden],.ui-recovery button[hidden]{display:none}.ui-recovery button{white-space:nowrap}.ui-recovery:not(.reveal-toolbar) .ui-reveal{border-right:0}
       /* The shared perimeter is drawn in the container's one-pixel padding.
          Exit recolours those same pixels without adding a second stroke. */
-      .exit,.ui-exit{position:relative;background:#fefefe;color:#b42318;touch-action:none;user-select:none}.exit::after,.ui-exit::after{content:"";position:absolute;inset:-1px;border:1px solid #b42318;pointer-events:none}.exit:hover,.ui-exit:hover,.exit:focus-visible,.ui-exit:focus-visible,.exit[data-holding],.ui-exit[data-holding]{background:#b42318;color:#fff}
-      .exit-hint{position:fixed;z-index:32;left:50%;bottom:calc(var(--toolbar-edge-y) + var(--toolbar-clearance));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 28px);padding:10px 13px;border:1px solid #b42318;background:#fefefe;color:#b42318;box-shadow:0 7px 22px #05050518;font:600 11px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;pointer-events:none}.exit-hint[hidden]{display:none}.exit-hold-track{height:2px;margin-top:7px;background:#b4231829;overflow:hidden}.exit-hold-track[hidden]{display:none}.exit-hold-progress{height:100%;background:#b42318;transform:scaleX(0);transform-origin:left}.exit-hint[data-holding] .exit-hold-progress{animation:devsigner-exit-hold var(--hold-duration,1500ms) linear forwards}@keyframes devsigner-exit-hold{to{transform:scaleX(1)}}
+      .exit,.ui-exit{position:relative;touch-action:none;user-select:none}.exit::after,.ui-exit::after{content:"";position:absolute;inset:-1px;border:1px solid transparent;pointer-events:none}.exit[data-holding],.ui-exit[data-holding]{background:#b42318;color:#fff}.exit[data-holding]::after,.ui-exit[data-holding]::after{border-color:#b42318}
+      .exit-hint{position:fixed;z-index:32;width:228px;max-width:calc(100vw - 24px);padding:10px 12px;border:1px solid #b42318;background:#fefefe;color:#050505;box-shadow:0 7px 22px #05050518;font:600 11px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;pointer-events:none}.exit-hint[hidden]{display:none}.exit-hint-text{display:block;line-height:1.35}.exit-hold-track{--segment:8.333333%;height:12px;margin-top:8px;overflow:hidden;background:repeating-linear-gradient(to right,#dedbd8 0 calc(var(--segment) - 2px),transparent calc(var(--segment) - 2px) var(--segment))}.exit-hold-track[hidden]{display:none}.exit-hold-progress{height:100%;background:repeating-linear-gradient(to right,#b42318 0 calc(var(--segment) - 2px),transparent calc(var(--segment) - 2px) var(--segment));clip-path:inset(0 100% 0 0)}.exit-hint[data-holding] .exit-hold-progress{animation:devsigner-exit-hold var(--hold-duration,2400ms) steps(12,end) forwards}@keyframes devsigner-exit-hold{to{clip-path:inset(0 0 0 0)}}
       .editing-original .selection{opacity:.45}.editing-original .inspector{opacity:.7}
       .selection[hidden]{display:none}
       @media(max-width:760px){:host{--panel-edge:12px}.brand{display:none}}
@@ -109,14 +109,14 @@
       <div class="brand">Devsigner Beta 2<small>Frozen canvas proof</small></div>
       <div class="topbar-group"><button class="view-original" type="button" aria-pressed="false">Original</button><button class="view-experiment" type="button" aria-pressed="true">Experiment</button></div>
       <div class="topbar-group"><button class="toggle-controls" type="button" aria-controls="devsigner-inspector" aria-expanded="true">Hide controls</button><button class="hide-toolbar" type="button">Hide toolbar</button><button class="hide-ui" type="button">Hide both</button></div>
-      <div class="topbar-group topbar-group--end"><button class="reset" type="button" disabled>Reset</button><button class="exit" type="button" title="Hold for 1.5 seconds to exit" aria-describedby="devsigner-exit-description">Exit</button></div>
+      <div class="topbar-group topbar-group--end"><button class="reset" type="button" disabled>Reset</button><button class="exit" type="button" title="Hold for 2.4 seconds to exit" aria-describedby="devsigner-exit-description">Exit</button></div>
       <div class="extra-controls" id="devsigner-extra-controls" role="group" aria-label="History and layer count" hidden>
         <div class="topbar-group"><button class="undo" type="button" disabled>Undo</button><button class="redo" type="button" disabled>Redo</button></div>
         <span class="layer-count">Freezing…</span>
       </div>
     </header>
-    <div class="ui-recovery" role="group" aria-label="Devsigner hidden controls" hidden><button class="ui-reveal" type="button">Show UI</button><button class="ui-exit" type="button" title="Hold for 1.5 seconds to exit" aria-describedby="devsigner-exit-description" hidden>Exit</button></div>
-    <span id="devsigner-exit-description" hidden>Press and hold for 1.5 seconds to exit. Your saved draft is retained.</span>
+    <div class="ui-recovery" role="group" aria-label="Devsigner hidden controls" hidden><button class="ui-reveal" type="button">Show UI</button><button class="ui-exit" type="button" title="Hold for 2.4 seconds to exit" aria-describedby="devsigner-exit-description" hidden>Exit</button></div>
+    <span id="devsigner-exit-description" hidden>Press and hold for 2.4 seconds to exit. Your saved draft is retained.</span>
     <div class="exit-hint" role="status" hidden><span class="exit-hint-text"></span><div class="exit-hold-track" aria-hidden="true" hidden><div class="exit-hold-progress"></div></div></div>
     <p class="save-warning" role="alert"></p>
     <aside id="devsigner-inspector" class="inspector" data-empty="true" aria-label="Selected layer controls">
@@ -216,7 +216,7 @@
   const exitHint = root.querySelector('.exit-hint');
   const exitHintText = root.querySelector('.exit-hint-text');
   const exitHoldTrack = root.querySelector('.exit-hold-track');
-  const exitHoldDuration = 1500;
+  const exitHoldDuration = 2400;
   const cssForm = root.querySelector('.css-form');
   const cssPropertyInput = root.querySelector('.css-property');
   const cssValueInput = root.querySelector('.css-value');
@@ -268,6 +268,7 @@
   let noticeTimer = null;
   let exitHold = null;
   let exitHintTimer = null;
+  let exitHintAnchor = null;
   let virtualExitUntil = 0;
   let activeTextEdit = null;
   let savedTextRange = null;
@@ -302,17 +303,44 @@
     if (duration > 0) noticeTimer = setTimeout(() => { notice.hidden = true; }, duration);
   }
 
-  function showExitHint(message, holding = false) {
+  function hideExitHint() {
     clearTimeout(exitHintTimer);
-    // The hold prompt occupies the usual notice position, independently of
-    // inspector and toolbar visibility.
+    exitHintAnchor = null;
+    exitHint.removeAttribute('data-holding');
+    exitHoldTrack.hidden = true;
+    exitHint.hidden = true;
+  }
+
+  function positionExitHint() {
+    if (!exitHintAnchor || exitHint.hidden) return;
+    const rect = exitHintAnchor.getBoundingClientRect();
+    if (!rect.width || !rect.height || rect.right <= 0 || rect.left >= innerWidth) {
+      cancelExitHold();
+      hideExitHint();
+      return;
+    }
+    const gap = 8;
+    const { width, height } = exitHint.getBoundingClientRect();
+    const above = rect.top - 1 - height - gap;
+    const top = above >= gap ? above : rect.bottom + 1 + gap;
+    exitHint.style.left = `${keepInRange(rect.right + 1 - width, gap, Math.max(gap, innerWidth - width - gap))}px`;
+    exitHint.style.top = `${keepInRange(top, gap, Math.max(gap, innerHeight - height - gap))}px`;
+  }
+
+  function showExitHint(button, message, holding = false) {
+    clearTimeout(exitHintTimer);
+    // Keep the hold prompt local to its control, regardless of which toolbar
+    // is visible or where the reviewer has moved it.
     clearTimeout(noticeTimer);
     notice.hidden = true;
+    exitHintAnchor = button;
     exitHintText.textContent = message;
+    exitHint.style.setProperty('--hold-duration', `${exitHoldDuration}ms`);
     exitHint.toggleAttribute('data-holding', holding);
     exitHoldTrack.hidden = !holding;
     exitHint.hidden = false;
-    if (!holding) exitHintTimer = setTimeout(() => { exitHint.hidden = true; }, 2600);
+    positionExitHint();
+    if (!holding) exitHintTimer = setTimeout(hideExitHint, 2600);
   }
 
   function cancelExitHold(showInstruction = false) {
@@ -322,10 +350,8 @@
     clearTimeout(timer);
     button.removeAttribute('data-holding');
     if (pointerId !== null && button.hasPointerCapture?.(pointerId)) button.releasePointerCapture(pointerId);
-    exitHint.removeAttribute('data-holding');
-    exitHoldTrack.hidden = true;
-    exitHint.hidden = true;
-    if (showInstruction) showExitHint('Hold Exit for 1.5 seconds to close Devsigner.');
+    hideExitHint();
+    if (showInstruction) showExitHint(button, 'Hold Exit for 2.4 seconds.');
   }
 
   function beginExitHold(button, { pointerId = null, key = null } = {}) {
@@ -337,8 +363,8 @@
       exitDevsigner();
     }, exitHoldDuration) };
     button.setAttribute('data-holding', '');
-    showExitHint('Hold Exit to close Devsigner · draft is kept', true);
-    if (pointerId !== null) button.setPointerCapture?.(pointerId);
+    showExitHint(button, 'Hold to exit · draft is kept', true);
+    if (pointerId !== null && exitHold) button.setPointerCapture?.(pointerId);
   }
 
   function connectExitButton(button) {
@@ -375,7 +401,7 @@
       if (event.detail === 0 && !event.pointerType && exitHold === null) {
         if (Date.now() <= virtualExitUntil) { exitDevsigner(); return; }
         virtualExitUntil = Date.now() + 2600;
-        showExitHint('Activate Exit again to close Devsigner.');
+        showExitHint(button, 'Activate Exit again to close Devsigner.');
       }
     });
   }
@@ -980,6 +1006,7 @@
 
   function setUiVisibility({toolbar = toolbarVisible, controls = controlsVisible} = {}) {
     cancelExitHold();
+    hideExitHint();
     toolbarVisible = toolbar;
     controlsVisible = controls;
     if (!controlsVisible) {
@@ -1041,6 +1068,7 @@
       panel.style.transform = 'none';
       panel.style.left = `${left}px`;
       panel.style.top = `${top}px`;
+      positionExitHint();
     }
 
     function finishPanelDrag(event) {
@@ -2113,7 +2141,7 @@
 
   function exitDevsigner() {
     cancelExitHold();
-    clearTimeout(exitHintTimer);
+    hideExitHint();
     removeEventListener('blur', cancelExitOnBlur);
     document.removeEventListener('visibilitychange', cancelExitWhenHidden);
     finishImageFilter();
@@ -2397,7 +2425,9 @@
     clampFloatingPanel(topbar, toolbarAnchor);
     clampFloatingPanel(inspector);
     updateSelection();
+    positionExitHint();
   });
+  topbar.addEventListener('scroll', positionExitHint, { passive: true });
   addEventListener('keydown', (event) => {
     if (!host.isConnected) return;
     if (event.key === 'Escape' && exitHold) {
@@ -2425,7 +2455,7 @@
 
   window.__devsigner = {
     show: () => { host.style.display = ''; clampFloatingPanel(topbar, toolbarAnchor); },
-    hide: () => { cancelExitHold(); host.style.display = 'none'; },
+    hide: () => { cancelExitHold(); hideExitHint(); host.style.display = 'none'; },
     remove: exitDevsigner,
     reset: resetExperiment,
     exportJSON: exportExperiment,

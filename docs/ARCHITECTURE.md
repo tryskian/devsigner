@@ -36,7 +36,7 @@ pauses CSS animation and transitions, indexes meaningful visible elements and
 places all controls outside the frozen frame in a Shadow DOM overlay. The
 toolbar and inspector move independently and can be hidden without changing
 the frame. When the toolbar is hidden, the recovery controls retain an explicit
-Exit action using the same saved-draft-preserving exit path as the red toolbar
+Exit action using the same saved-draft-preserving exit path as the toolbar
 button. A cancellable hold gates the visible Exit buttons without changing
 the experiment or its history. The inspector reads computed CSS and records inline CSS changes as
 reversible operations. Selecting an image reveals replacement and presentation
