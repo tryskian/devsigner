@@ -9,6 +9,12 @@ lower-right, both with equal 30 px edge spacing. Narrow windows use equal
 12 px spacing. Both panels remain independently movable; a dragged toolbar
 still tracks changes in viewport size.
 
+**Exit** is red in the toolbar. When the toolbar is hidden, a compact recovery
+pair in the lower-right keeps Exit available next to **Show toolbar** (or
+**Show UI** when both panels are hidden). Exit retains the saved experiment,
+just like the toolbar action. Hiding only the inspector still shows the single
+**Show controls** button and leaves Exit in the toolbar.
+
 Beta 2 carries forward [Beta 1](BETA-1.md)'s reversible editing model and
 extends it to image material and presentation. The image-layer trial was
 implemented and accepted locally on 19 December, then promoted to its own
@@ -126,6 +132,11 @@ drag or slider gesture, live filter preview, retention of unrelated CSS filters,
 Original/Experiment, Undo/Redo, JSON export and draft restoration. The other
 browser verifiers and server checks also passed. The updated image inspector
 and double-click crop mode were checked on the reference page in Google Chrome.
+
+The hidden-controls refinement was separately verified across desktop and
+narrow viewports: the recovery pair retains the normal edge spacing, can
+restore the panels, and its Exit removes the overlay without discarding the
+saved experiment or changing the live page.
 
 CSS background-image replacement, SVG uploads,
 named variants, responsive capture sets, import, source-code mutation and formal

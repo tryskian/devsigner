@@ -91,7 +91,7 @@
       .selection{position:fixed;z-index:19;display:none;border:2px solid ${selectionInk};pointer-events:none}.selection.visible{display:block}.selection-label{position:absolute;left:-2px;top:-22px;max-width:260px;padding:4px 6px;background:${selectionInk};color:#fff;font:600 9px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;cursor:move}.handle{position:absolute;width:12px;height:12px;border:2px solid ${selectionInk};background:#fefefe;pointer-events:auto}.handle-e{right:-7px;top:50%;transform:translateY(-50%);cursor:ew-resize}.handle-s{bottom:-7px;left:50%;transform:translateX(-50%);cursor:ns-resize}.handle-se{right:-7px;bottom:-7px;cursor:nwse-resize}
       .guide{position:fixed;z-index:11;background:${guideInk};pointer-events:none}.guide[hidden]{display:none}.guide-v{top:0;bottom:0;width:1px}.guide-h{left:0;right:0;height:1px}
       .notice{position:fixed;z-index:30;left:50%;bottom:calc(var(--toolbar-edge-y) + var(--toolbar-clearance));transform:translateX(-50%);width:min(520px,calc(100vw - 28px));padding:10px 13px;border:1px solid #050505;background:#fefefe;box-shadow:0 7px 22px #05050518;font:500 11px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.notice[hidden]{display:none}
-      .ui-reveal{position:fixed;z-index:31;top:var(--inspector-edge-y);left:var(--inspector-edge-x);min-height:34px;border:1px solid #050505;background:#fefefe;box-shadow:0 5px 18px #05050518}.ui-reveal.reveal-toolbar{top:auto;left:auto;right:var(--toolbar-edge-x);bottom:var(--toolbar-edge-y)}.ui-reveal[hidden]{display:none}
+      .ui-recovery{position:fixed;z-index:31;top:var(--inspector-edge-y);left:var(--inspector-edge-x);display:flex;align-items:stretch;border:1px solid #050505;background:#fefefe;box-shadow:0 5px 18px #05050518}.ui-recovery.reveal-toolbar{top:auto;left:auto;right:var(--toolbar-edge-x);bottom:var(--toolbar-edge-y)}.ui-recovery[hidden],.ui-recovery button[hidden]{display:none}.ui-recovery button{min-height:34px;white-space:nowrap}.ui-recovery:not(.reveal-toolbar) .ui-reveal{border-right:0}.exit,.ui-exit{background:#b42318;color:#fff}.exit:hover,.ui-exit:hover{background:#8f1b12;color:#fff}
       .editing-original .selection{opacity:.45}.editing-original .inspector{opacity:.7}
       .selection[hidden]{display:none}
       @media(max-width:760px){:host{--panel-edge:12px}.brand{display:none}}
@@ -111,7 +111,7 @@
         <span class="layer-count">Freezing…</span>
       </div>
     </header>
-    <button class="ui-reveal" type="button" hidden>Show UI</button>
+    <div class="ui-recovery" role="group" aria-label="Devsigner hidden controls" hidden><button class="ui-reveal" type="button">Show UI</button><button class="ui-exit" type="button" hidden>Exit</button></div>
     <p class="save-warning" role="alert"></p>
     <aside id="devsigner-inspector" class="inspector" data-empty="true" aria-label="Selected layer controls">
       <div class="inspector-header"><h2 class="layer-name">Select a layer</h2><button class="hide-controls" type="button">Hide</button></div>
@@ -203,7 +203,9 @@
   const hideToolbarButton = root.querySelector('.hide-toolbar');
   const hideUiButton = root.querySelector('.hide-ui');
   const hideControlsButton = root.querySelector('.hide-controls');
+  const uiRecovery = root.querySelector('.ui-recovery');
   const uiRevealButton = root.querySelector('.ui-reveal');
+  const uiExitButton = root.querySelector('.ui-exit');
   const cssForm = root.querySelector('.css-form');
   const cssPropertyInput = root.querySelector('.css-property');
   const cssValueInput = root.querySelector('.css-value');
@@ -874,8 +876,9 @@
     toggleControlsButton.textContent = controlsVisible ? 'Hide controls' : 'Show controls';
     toggleControlsButton.setAttribute('aria-expanded', String(controlsVisible));
     const anyHidden = !toolbarVisible || !controlsVisible;
-    uiRevealButton.hidden = !anyHidden;
-    uiRevealButton.classList.toggle('reveal-toolbar', !toolbarVisible);
+    uiRecovery.hidden = !anyHidden;
+    uiRecovery.classList.toggle('reveal-toolbar', !toolbarVisible);
+    uiExitButton.hidden = toolbarVisible;
     uiRevealButton.textContent = !toolbarVisible && !controlsVisible
       ? 'Show UI'
       : !toolbarVisible
@@ -2272,6 +2275,7 @@
   hideUiButton.addEventListener('click', () => setUiVisibility({ toolbar: false, controls: false }));
   hideControlsButton.addEventListener('click', () => setUiVisibility({ controls: false }));
   uiRevealButton.addEventListener('click', () => setUiVisibility({ toolbar: true, controls: true }));
+  uiExitButton.addEventListener('click', exitDevsigner);
   makeFloatingPanelDraggable(topbar, root.querySelector('.brand'), rememberToolbarPosition);
   makeFloatingPanelDraggable(inspector, root.querySelector('.inspector-header'));
 

@@ -60,6 +60,26 @@ try {
     assert.deepEqual(edges, ['1px', '1px', '0px', '0px', '1px']);
   }
   await assertSingleRightStroke();
+  const toolbarExit = () => page.locator('#devsigner .topbar .exit');
+  const recoveryExit = () => page.locator('#devsigner .ui-exit');
+  const recovery = () => page.locator('#devsigner .ui-recovery');
+  const exitColor = (button) => button.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return [style.backgroundColor, style.color];
+  });
+  const redExit = ['rgb(180, 35, 24)', 'rgb(255, 255, 255)'];
+  assert.deepEqual(await exitColor(toolbarExit()), redExit);
+  assert.equal(await recovery().isVisible(), false);
+  async function assertRecoveryPair(text, inset) {
+    assert.equal(await page.locator('#devsigner .ui-reveal').textContent(), text);
+    assert.ok(await recoveryExit().isVisible());
+    assert.equal(await toolbarExit().isVisible(), false);
+    assert.deepEqual(await exitColor(recoveryExit()), redExit);
+    const box = await recovery().boundingBox();
+    const viewport = page.viewportSize();
+    assert.ok(box && Math.abs(viewport.width - box.x - box.width - inset) < 1);
+    assert.ok(Math.abs(viewport.height - box.y - box.height - inset) < 1);
+  }
   async function assertDefaultPositions(inset) {
     const toolbar = await page.locator('#devsigner .topbar').boundingBox();
     const inspector = await page.locator('#devsigner .inspector').boundingBox();
@@ -278,6 +298,8 @@ try {
   assert.equal(await selection.isVisible(), false);
   assert.equal((await frozenOutline()).style, liveOutline);
   assert.equal(await selectedLayer(), originalSelection);
+  assert.ok(await toolbarExit().isVisible());
+  assert.equal(await recoveryExit().isVisible(), false);
   await page.locator('#devsigner .ui-reveal').click();
   assert.ok(await selection.isVisible());
   assert.ok(await saveStatus().isVisible());
@@ -287,10 +309,12 @@ try {
   assert.equal((await page.evaluate(() => window.__devsigner.state())).ui.toolbarVisible, false);
   assert.ok(await selection.isVisible());
   assert.ok(await saveStatus().isVisible());
+  await assertRecoveryPair('Show toolbar', 30);
   await page.locator('#devsigner .ui-reveal').click();
   await page.locator('#devsigner .hide-ui').click();
   assert.deepEqual((await page.evaluate(() => window.__devsigner.state())).ui, { toolbarVisible: false, controlsVisible: false });
   assert.equal(await selection.isVisible(), false);
+  await assertRecoveryPair('Show UI', 30);
   await page.locator('#devsigner .ui-reveal').click();
   assert.deepEqual((await page.evaluate(() => window.__devsigner.state())).ui, { toolbarVisible: true, controlsVisible: true });
 
@@ -329,6 +353,12 @@ try {
   assert.doesNotMatch(exported.operations[exported.historyCursor - 1].before.style, /color: rgb\(10, 20, 30\)/);
   assert.equal(exported.operations.at(-1).type, 'remove-css-property');
 
+  // Full hidden-mode exit is the same non-destructive action as toolbar Exit.
+  await page.locator('#devsigner .hide-ui').click();
+  await assertRecoveryPair('Show UI', 30);
+  await recoveryExit().click();
+  await page.waitForFunction(() => !window.__devsigner);
+  assert.equal(await page.locator('main').evaluate((element) => element.outerHTML), before);
   await page.close();
   page = await context.newPage();
   await page.goto(target, { waitUntil: 'networkidle' });
@@ -364,7 +394,10 @@ try {
   await page.waitForFunction(() => window.__devsigner?.state().layers > 0);
   await assertSingleRightStroke();
   await assertDefaultPositions(12);
-  await page.locator('#devsigner .exit').click();
+  await page.locator('#devsigner .hide-ui').click();
+  await assertRecoveryPair('Show UI', 12);
+  await recoveryExit().click();
+  await page.waitForFunction(() => !window.__devsigner);
   assert.deepEqual(errors, []);
 
   console.log(JSON.stringify({
@@ -381,6 +414,8 @@ try {
     defaultPanelPositionsEquidistant: true,
     draggedToolbarTracksViewport: true,
     selectionChromeFollowsControls: true,
+    exitRemainsAvailableWhenToolbarHidden: true,
+    hiddenExitRetainsDraft: true,
     restoredAfterClosingTab: true,
     resetClearedSavedExperiment: true,
     sourceUnchanged: after === before,

@@ -65,6 +65,8 @@ controls and persistent replacement assets. The current local milestone supports
 - alignment guides and snapping;
 - width and height resizing;
 - a draggable toolbar and inspector that can each be hidden and restored;
+- red Exit controls in the toolbar and alongside the reveal action whenever
+  the toolbar is hidden;
 - font size, line height and letter spacing;
 - small and large font-size steps;
 - alignment and case transforms;
