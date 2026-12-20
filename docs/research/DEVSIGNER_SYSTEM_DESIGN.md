@@ -5,7 +5,7 @@
 | Field | Value |
 | --- | --- |
 | Document type | Technical design document |
-| Status | Research-grounded draft, checked against the 19 December 2026 Beta 2 image-layer milestone |
+| Status | Research-grounded draft, checked against the Beta 2 image-layer milestone and 20 December 2026 crop/filter refinement |
 | Scope | Rendered-page capture, layer identity, reversible editing, image assets, persistence and handoff |
 | Normative level | Describes current behaviour and identifies candidate invariants; not a new public API contract |
 | Owns | The model that connects a visual experiment to its baseline and its recorded operations |
@@ -101,8 +101,8 @@ happens to be at on exit.
 | **Export** | An explicit dated download or file in a linked project export directory, with available referenced replacement-image bytes or the preserved saved record if matching or binary recovery fails and there is no new history to export. |
 | **Project export destination** | A browser-authorised directory handle for `.devsigner/exports/` under a user-selected project root. It is separate from the operation record and is remembered per trusted local site origin. |
 
-Selection, controls visibility, toolbar position and the image proportion-lock
-toggle are session UI state. They aren't edit operations and aren't restored
+Selection, controls visibility, toolbar position, image crop mode and the image
+proportion-lock toggle are session UI state. They aren't edit operations and aren't restored
 from the JSON. A hidden inspector or selection outline doesn't change the
 experiment. A resize constrained by the lock or Shift held at the start of a
 drag still records an ordinary `resize-layer` operation with the resulting
@@ -148,13 +148,16 @@ suggestion menu are not persisted in experiment history.
 | `image-fit` | `object-fit` changes how material fits the frame. |
 | `image-position` | `object-position` changes its alignment within the frame. |
 | `image-zoom` | `object-view-box` selects a centered source inset (100–400% zoom) where supported by the browser; the frame dimensions do not change. |
+| `image-pan` | A drag in crop mode changes `object-position` and, if needed, redistributes the source-crop insets while preserving their total and the frame geometry. |
+| `image-filter` | Grayscale toggle or brightness/contrast slider modifies the computed filter chain, preserving unrelated functions and their order. A slider gesture previews live and commits on completion. |
 | `move-layer` / `resize-layer` | The geometry of the image frame changes independently of its source and presentation. |
 
 Replacement decodes the chosen file before committing. It writes the file to
 the local asset store before recording a reference, checks that the original
 selection and its state still match after asynchronous work, and leaves the
-original unchanged if the file cannot be decoded or stored. Direct interior
-crop panning, CSS background images and SVG uploads are outside the trial.
+original unchanged if the file cannot be decoded or stored. Crop mode only pans
+when fit or zoom provides room to move; arbitrary custom CSS crop syntax is
+not inferred. CSS background images and SVG uploads are outside the trial.
 
 Switching views restores the baseline and replays the relevant prefix. Undo and
 Redo move the cursor. A new operation after Undo replaces the unapplied tail:
@@ -316,6 +319,13 @@ distinct file without reselecting the folder. Both actual files were parsed and
 matched the expected operation payload. The test draft, folder mapping and
 temporary files were then removed.
 
+On 20 December the isolated image verifier was extended to check direct crop
+panning and live filters. It confirmed fixed frame bounds, the change in the
+rendered zoomed crop, a single operation per drag or slider gesture, filter
+composition, Original/Experiment, Undo/Redo, export and restoration. All four
+browser verifiers passed; the updated image inspector and crop mode were also
+observed in actual Chrome on the reference page.
+
 Open research questions:
 
 - What layer identity remains useful after a legitimate redesign, without
@@ -324,8 +334,8 @@ Open research questions:
   rules from separate frames?
 - What must a reviewable accepted-target artefact carry beyond the draft:
   visual evidence, source anchors, an explicit approval, or all three?
-- How should the image operation model extend to background images, direct crop
-  manipulation and responsive image decisions without conflating presentation
+- How should the image operation model extend to background images and
+  responsive image decisions without conflating presentation
   with source replacement?
 
 ## 10. Traceability

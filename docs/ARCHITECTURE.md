@@ -37,7 +37,9 @@ places all controls outside the frozen frame in a Shadow DOM overlay. The
 toolbar and inspector move independently and can be hidden without changing
 the frame. The inspector reads computed CSS and records inline CSS changes as
 reversible operations. Selecting an image reveals replacement and presentation
-controls within the same inspector.
+controls within the same inspector. Explicit image crop mode separates interior
+panning from frame movement; grayscale, brightness and contrast edit the image's
+computed CSS filter chain with reversible before/after style operations.
 
 ## Current state
 

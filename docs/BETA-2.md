@@ -23,6 +23,13 @@ Selecting a rendered `img` reveals **Image** controls in the existing inspector:
 - **Fit** and **Position** adjust how the image appears within its frame.
 - **Zoom** adjusts the source crop independently of the frame in browsers
   supporting `object-view-box`.
+- **Reposition image**, or a double-click on the image, lets the reviewer drag
+  the image inside its frame. Escape, Done or selecting another layer exits.
+  The drag changes `object-position` and, when zoomed, the source crop insets;
+  it does not translate or resize the frame. A completed drag is one undo step.
+- **Grayscale**, **Brightness** and **Contrast** edit the selected image's CSS
+  filter. The two sliders preview continuously and commit one operation when
+  released; 100% is neutral for either. Existing unrelated filters are retained.
 - **Lock proportions**, or Shift held at the start of an image resize,
   constrains the frame's aspect ratio.
 
@@ -31,10 +38,12 @@ Original, Undo, Redo, Revert Layer and Reset recover the relevant source and
 presentation states. Mixed image/text containers retain whole-block styling,
 but not whole-copy editing, so independently indexed image nodes survive.
 
-Image appearance can already be adjusted through the existing **Inline CSS**
-inspector using `filter` values such as `grayscale(1) contrast(1.1)`. These are
-reversible style operations, not destructive changes to image files. Dedicated
-filter sliders are not part of Beta 2.
+Image appearance can also be adjusted through the existing **Inline CSS**
+inspector using `filter` values such as `grayscale(1) contrast(1.1)`. The image
+controls reflect the computed filter and share the same reversible style
+history; these are not destructive changes to image files. Direct panning works
+where the fit or zoom leaves room to move; unusual custom view-box or position
+syntax may still require editing the CSS directly.
 
 ### Computed CSS suggestions
 
@@ -111,6 +120,13 @@ repeat export after reloading the page with the original folder choice retained.
 Both files were checked against the expected JSON and the test directory was
 removed. No actual website repository was used for that proof.
 
-CSS background-image replacement, SVG uploads, direct interior crop panning,
+On 20 December, the image verifier additionally checked interior panning at
+ordinary and zoomed fits, unchanged frame bounds, one history operation per
+drag or slider gesture, live filter preview, retention of unrelated CSS filters,
+Original/Experiment, Undo/Redo, JSON export and draft restoration. The other
+browser verifiers and server checks also passed. The updated image inspector
+and double-click crop mode were checked on the reference page in Google Chrome.
+
+CSS background-image replacement, SVG uploads,
 named variants, responsive capture sets, import, source-code mutation and formal
 accepted-target handoff are not part of this milestone.

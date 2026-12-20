@@ -68,7 +68,11 @@ flowchart TD
 
 Select a rendered image in Experiment. **Replace image** chooses a local file
 without resizing the existing frame. **Fit**, **Position** and **Zoom** change
-how the image is presented within it. The selection handles still change the
+how the image is presented within it. Double-click or choose **Reposition image**
+to drag its contents within the frame; Escape, Done or selecting another layer
+returns to normal selection. **Grayscale**, **Brightness** and **Contrast** let
+the reviewer compare image appearance through non-destructive live previews.
+The selection handles still change the
 frame itself; **Lock proportions** or Shift held at the start of resizing
 constrains its proportions. Original restores the source image and its original
 presentation. Returning to Experiment replays the trial, including its image
@@ -76,8 +80,7 @@ reference. Zoom is available where the browser supports `object-view-box`.
 
 The reviewer can thus compare different visual material within an existing
 composition, or test the same material with a different crop and geometry.
-Direct interior crop panning and CSS background-image replacement are not yet
-part of this workflow.
+CSS background-image replacement is not yet part of this workflow.
 
 ## Keep, hand off or discard
 

@@ -70,8 +70,9 @@ controls and persistent replacement assets. The current local milestone supports
 - alignment and case transforms;
 - whole-block and inline-range text formatting;
 - whole-block copy editing;
-- local image replacement, fit, position, crop zoom and proportion-constrained
-  resizing on rendered image layers;
+- local image replacement, fit, position, crop zoom, direct crop panning and
+  proportion-constrained resizing on rendered image layers;
+- grayscale, brightness and contrast controls with reversible live preview;
 - computed CSS property and value suggestions, and applying or removing inline
   declarations;
 - a native pointer inside frozen pages that hide the browser cursor;
@@ -103,6 +104,10 @@ page in the same browser profile and viewport, then click **Load Devsigner**.
 Select an image to reveal the **Image** controls; **Replace image** accepts a
 local raster file and retains the current frame. Replacement files are saved
 locally alongside the experiment's operation history.
+Double-click an image (or choose **Reposition image**) to drag its contents
+inside the frame; press Escape or click another layer to finish. Use **Zoom**
+if the image fits the frame exactly. Grayscale, Brightness and Contrast apply
+non-destructive filters, including a live preview while dragging the sliders.
 
 Use **Export JSON** in the inspector to download the operations and any
 referenced replacement image data for handoff, or call
@@ -139,7 +144,7 @@ closing the experiment tab.
 
 With the Devsigner service running, `npm run verify:images` uses an isolated
 local fixture to check linked and responsive image replacement, preserved frame
-geometry, fit, position, zoom, proportion lock, history, asset persistence and
+geometry, fit, position, zoom, direct panning, filter controls, proportion lock, history, asset persistence and
 export, mismatched drafts, and the unchanged live page.
 
 `npm run verify:css` checks computed values, property-specific suggestions,
