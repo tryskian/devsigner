@@ -9,7 +9,8 @@ lower-right, both with equal 30 px edge spacing. Narrow windows use equal
 12 px spacing. Both panels remain independently movable; a dragged toolbar
 still tracks changes in viewport size.
 
-**Exit** is red in the toolbar. When the toolbar is hidden, a compact recovery
+**Exit** shares the toolbar's single-stroke outline and button height, with red
+text and a solid red fill on hover or keyboard focus. When the toolbar is hidden, a compact recovery
 pair in the lower-right keeps Exit available next to **Show toolbar** (or
 **Show UI** when both panels are hidden). Exit retains the saved experiment,
 just like the toolbar action. Hiding only the inspector still shows the single

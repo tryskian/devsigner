@@ -67,14 +67,26 @@ try {
     const style = getComputedStyle(element);
     return [style.backgroundColor, style.color];
   });
-  const redExit = ['rgb(180, 35, 24)', 'rgb(255, 255, 255)'];
-  assert.deepEqual(await exitColor(toolbarExit()), redExit);
+  const outlinedExit = ['rgb(254, 254, 254)', 'rgb(180, 35, 24)'];
+  const filledExit = ['rgb(180, 35, 24)', 'rgb(255, 255, 255)'];
+  const assertExitStyle = async (button, adjacent) => {
+    await page.mouse.move(1, 1);
+    assert.deepEqual(await exitColor(button), outlinedExit);
+    const normal = await button.boundingBox();
+    assert.equal(normal.height, (await adjacent.boundingBox()).height);
+    await button.hover();
+    assert.deepEqual(await exitColor(button), filledExit);
+    assert.deepEqual(await button.boundingBox(), normal);
+    await page.mouse.move(1, 1);
+    assert.deepEqual(await exitColor(button), outlinedExit);
+  };
+  await assertExitStyle(toolbarExit(), page.locator('#devsigner .reset'));
   assert.equal(await recovery().isVisible(), false);
   async function assertRecoveryPair(text, inset) {
     assert.equal(await page.locator('#devsigner .ui-reveal').textContent(), text);
     assert.ok(await recoveryExit().isVisible());
     assert.equal(await toolbarExit().isVisible(), false);
-    assert.deepEqual(await exitColor(recoveryExit()), redExit);
+    await assertExitStyle(recoveryExit(), page.locator('#devsigner .ui-reveal'));
     const box = await recovery().boundingBox();
     const viewport = page.viewportSize();
     assert.ok(box && Math.abs(viewport.width - box.x - box.width - inset) < 1);
