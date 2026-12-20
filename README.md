@@ -108,7 +108,8 @@ local raster file and retains the current frame. Replacement files are saved
 locally alongside the experiment's operation history.
 Double-click an image (or choose **Reposition image**) to drag its contents
 inside the frame; press Escape or click another layer to finish. Use **Zoom**
-if the image fits the frame exactly. Grayscale, Brightness and Contrast apply
+if the image fits the frame exactly. Changing zoom preserves the visible
+focal point where the source bounds allow it. Grayscale, Brightness and Contrast apply
 non-destructive filters, including a live preview while dragging the sliders.
 
 Use **Export JSON** in the inspector to download the operations and any

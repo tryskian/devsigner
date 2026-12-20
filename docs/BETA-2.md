@@ -36,7 +36,9 @@ Selecting a rendered `img` reveals **Image** controls in the existing inspector:
   retaining the current rendered frame.
 - **Fit** and **Position** adjust how the image appears within its frame.
 - **Zoom** adjusts the source crop independently of the frame in browsers
-  supporting `object-view-box`.
+  supporting `object-view-box`. After repositioning, zoom aims to keep the
+  currently visible focal point in place, clamping the crop at source edges
+  when necessary. Zooming to 100% removes the source crop.
 - **Reposition image**, or a double-click on the image, lets the reviewer drag
   the image inside its frame. Escape, Done or selecting another layer exits.
   The drag changes `object-position` and, when zoomed, the source crop insets;

@@ -8,7 +8,7 @@ let changedFixture = false;
 const fixture = createServer((request, response) => {
   if (request.url === '/favicon.ico') { response.writeHead(204).end(); return; }
   if (request.url.endsWith('.svg')) {
-    response.writeHead(200, { 'Content-Type': 'image/svg+xml' }).end('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="240"><rect width="480" height="240" fill="#baa88a"/><circle cx="85" cy="72" r="55" fill="#259e9e"/><rect x="270" y="90" width="150" height="110" fill="#bc3c73"/></svg>');
+    response.writeHead(200, { 'Content-Type': 'image/svg+xml' }).end('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="240"><rect width="480" height="240" fill="#baa88a"/><circle cx="85" cy="72" r="55" fill="#259e9e"/><rect x="270" y="90" width="150" height="110" fill="#bc3c73"/><circle cx="216" cy="108" r="6" fill="#f43212"/></svg>');
     return;
   }
   response.writeHead(200, { 'Content-Type': 'text/html' }).end(`<!doctype html><html><head><title>Image proof</title><style>body{margin:80px 80px 80px 430px;font:16px system-ui}main{width:680px}img{display:block;width:480px;height:240px;object-fit:cover}#plain{width:160px;height:80px}</style></head><body><main><h1>Image proof</h1><a href="/original"><picture><source media="(min-width: 600px)" srcset="/${changedFixture ? 'changed' : 'wide'}.svg"><img id="hero" src="/fallback.svg" srcset="/fallback.svg 1x" alt="Original artwork"></picture><span>Linked artwork</span></a><img id="plain" src="/plain.svg" alt="Plain image"></main></body></html>`);
@@ -280,6 +280,28 @@ try {
   await page.keyboard.press('Control+Shift+z');
   const panned = (await image()).position;
   assert.notEqual(panned, '50% 50%');
+  const cropInsets = (value) => {
+    const parts = [...value.matchAll(/([\d.]+)(?:%|px)/g)].map((match) => Number(match[1]) / 100);
+    assert.ok(parts.length >= 1 && parts.length <= 4);
+    const [t, r = t, b = t, l = r] = parts;
+    return [t, r, b, l];
+  };
+  // A pan at 100% can be expressed by object-position alone. Zoom preserves
+  // the source point currently at the centre of the visible cover crop.
+  await controls('.image-zoom').fill('200');
+  await controls('.image-zoom').press('Tab');
+  const coverZoom = (await image()).zoom;
+  const coverInsets = cropInsets(coverZoom);
+  const focusY = (120 + 720 * parseFloat(panned.split(' ')[1]) / 100) / 960;
+  assert.ok(Math.abs(coverInsets[0] + focusY * 0.5 - focusY) < 0.00001);
+  assert.equal((await image()).position, panned);
+  assert.deepEqual(await frameRect(), beforePan);
+  assert.equal((await state()).history.at(-1).type, 'image-zoom');
+  await page.keyboard.press('Control+z');
+  assert.equal((await image()).zoom, 'none');
+  await page.keyboard.press('Control+Shift+z');
+  assert.equal((await image()).zoom, coverZoom);
+  await page.keyboard.press('Control+z');
   await controls('.view-original').click();
   await waitImage(480, 240);
   assert.equal(await controls('.image-crop-mode').isEnabled(), false);
@@ -308,6 +330,49 @@ try {
   assert.equal((await image()).zoom, 'inset(25%)');
   await page.keyboard.press('Control+Shift+z');
   assert.equal((await image()).zoom, 'inset(20% 30% 30% 20%)');
+
+  // Changing the zoom after an off-centre source crop keeps its focal point
+  // rather than returning to the middle of the original. Each adjustment is
+  // one history operation and never moves the image frame.
+  const zoomAtFocus = async (zoom) => {
+    await controls('.image-zoom').fill(String(zoom));
+    await controls('.image-zoom').press('Tab');
+    assert.equal(await controls('.image-zoom').inputValue(), String(zoom));
+    assert.deepEqual(await frameRect(), zoomRect);
+    assert.equal((await state()).history.at(-1).type, 'image-zoom');
+    const value = (await image()).zoom;
+    return cropInsets(value);
+  };
+  const afterPanHistory = (await state()).history.length;
+  const focalPixels = async () => {
+    const box = await hero().boundingBox();
+    return page.screenshot({ clip: { x: Math.floor(box.x + box.width / 2) - 1,
+      y: Math.floor(box.y + box.height / 2) - 1, width: 3, height: 3 } });
+  };
+  const beforeFocusPixels = await focalPixels();
+  for (const zoom of [250, 150]) {
+    const [t, r, b, l] = await zoomAtFocus(zoom);
+    assert.ok(Math.abs(l + (1 - l - r) / 2 - 0.45) < 0.00001);
+    assert.ok(Math.abs(t + (1 - t - b) / 2 - 0.45) < 0.00001);
+    // The red marker at the panned source focal point remains in the same
+    // rendered pixels as magnification changes.
+    assert.deepEqual(await focalPixels(), beforeFocusPixels);
+  }
+  assert.equal((await state()).history.length, afterPanHistory + 2);
+  const bounded = await zoomAtFocus(110);
+  assert.equal(bounded[0], 0);
+  assert.equal(bounded[3], 0);
+  assert.ok(bounded.every((value) => value >= 0));
+  await page.keyboard.press('Control+z');
+  await page.keyboard.press('Control+z');
+  await page.keyboard.press('Control+z');
+  assert.equal((await image()).zoom, 'inset(20% 30% 30% 20%)');
+  // Exports and restore should retain the newly focused crop, not merely a
+  // successful visual adjustment in the current session.
+  const [savedTop, savedRight, savedBottom, savedLeft] = await zoomAtFocus(250);
+  assert.ok(Math.abs(savedLeft + (1 - savedLeft - savedRight) / 2 - 0.45) < 0.00001);
+  assert.ok(Math.abs(savedTop + (1 - savedTop - savedBottom) / 2 - 0.45) < 0.00001);
+  const focusedZoom = (await image()).zoom;
 
   // The filter UI reads existing CSS and preserves unrelated filters and order.
   await controls('.css-property').fill('filter');
@@ -349,11 +414,12 @@ try {
   await controls('.export-json').click();
   const newRecord = JSON.parse(await readFile(await (await newExport).path(), 'utf8'));
   assert.ok(newRecord.operations.some((op) => op.type === 'image-pan' && op.after.style.includes('object-view-box')));
+  assert.ok(newRecord.operations.some((op) => op.type === 'image-zoom' && op.after.style.includes(focusedZoom)));
   assert.ok(newRecord.operations.some((op) => op.type === 'image-filter' && op.after.style.includes('brightness')));
   await page.close();
   await open();
   await hero().click();
-  assert.equal((await image()).zoom, 'inset(20% 30% 30% 20%)');
+  assert.equal((await image()).zoom, focusedZoom);
   assert.equal(await filter(), adjusted);
   assert.equal(await controls('.image-contrast').inputValue(), '200');
   await controls('.reset').click();
@@ -388,7 +454,7 @@ try {
   await controls('.exit').click({ delay: 2500 });
   assert.equal(await page.locator('main').evaluate((el) => el.outerHTML), live);
   assert.deepEqual(failures, []);
-  console.log('PASS: linked responsive image replacement, exact crop geometry, fit/position/zoom, direct crop panning, proportion lock, invalid image, live grayscale/brightness/contrast controls and CSS filter composition, Original, undo/redo, local restoration, portable/mismatched export, per-layer revert, asset cleanup, legacy draft migration, missing asset protection, Reset and untouched live source.');
+  console.log('PASS: linked responsive image replacement, exact crop geometry, fit/position/zoom, direct crop panning, focal-point-preserving zoom and edge clamping, proportion lock, invalid image, live grayscale/brightness/contrast controls and CSS filter composition, Original, undo/redo, local restoration, portable/mismatched export, per-layer revert, asset cleanup, legacy draft migration, missing asset protection, Reset and untouched live source.');
 } finally {
   await browser.close();
   await new Promise((resolve) => fixture.close(resolve));

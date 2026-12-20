@@ -147,7 +147,7 @@ suggestion menu are not persisted in experiment history.
 | `replace-image` | A local raster file is decoded, stored under an asset ID and applied to the selected `img`. Current CSS width and height are retained; the original `src`, `srcset`, `sizes` and each `picture` source's `srcset` and `sizes` remain in the baseline. The responsive source candidates are disabled while the replacement is applied. |
 | `image-fit` | `object-fit` changes how material fits the frame. |
 | `image-position` | `object-position` changes its alignment within the frame. |
-| `image-zoom` | `object-view-box` selects a centered source inset (100–400% zoom) where supported by the browser; the frame dimensions do not change. |
+| `image-zoom` | `object-view-box` selects a source inset (100–400% zoom) where supported by the browser. The inset follows the current visible focal point, constrained to source bounds; `object-position` and frame dimensions do not change. |
 | `image-pan` | A drag in crop mode changes `object-position` and, if needed, redistributes the source-crop insets while preserving their total and the frame geometry. |
 | `image-filter` | Grayscale toggle or brightness/contrast slider modifies the computed filter chain, preserving unrelated functions and their order. A slider gesture previews live and commits on completion. |
 | `move-layer` / `resize-layer` | The geometry of the image frame changes independently of its source and presentation. |

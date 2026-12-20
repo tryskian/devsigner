@@ -1497,7 +1497,7 @@
     const match = value.match(/^inset\(([^)]+)\)$/);
     if (!match) return null;
     const parts = match[1].trim().split(/\s+/);
-    if (parts.length > 4 || parts.some((p) => !/^(?:\d+(?:\.\d+)?|\.\d+)%$/.test(p))) return null;
+    if (parts.length > 4 || parts.some((p) => !/^(?:(?:\d+(?:\.\d+)?|\.\d+)%|0(?:px)?)$/.test(p))) return null;
     const [t, r = t, b = t, l = r] = parts.map((p) => Number.parseFloat(p) / 100);
     return t + b < 1 && l + r < 1 ? [t, r, b, l] : null;
   }
@@ -1539,7 +1539,7 @@
     }
     finishImageFilter();
     const before = snapshotState(selected);
-    selected.style.setProperty(property, value);
+    selected.style.setProperty(property, value, selected.style.getPropertyPriority(property));
     const type = { 'object-fit': 'image-fit', 'object-position': 'image-position', 'object-view-box': 'image-zoom' }[property];
     commitOperation(selected, before, type);
     updateSelection();
@@ -1806,12 +1806,12 @@
     return calc ? Number(calc[1]) * freeSpace / 100 + (calc[2] === '-' ? -1 : 1) * Number(calc[3]) : null;
   }
 
-  function cropGeometry(element) {
+  function cropGeometry(element, proposedInsets = null) {
     const style = frame.contentWindow.getComputedStyle(element);
     const rect = element.getBoundingClientRect();
     const width = element.clientWidth - numericStyle(style.paddingLeft) - numericStyle(style.paddingRight);
     const height = element.clientHeight - numericStyle(style.paddingTop) - numericStyle(style.paddingBottom);
-    const insets = viewBoxInsets(style.getPropertyValue('object-view-box'));
+    const insets = proposedInsets ?? viewBoxInsets(style.getPropertyValue('object-view-box'));
     if (!insets || !element.naturalWidth || !element.naturalHeight || width <= 0 || height <= 0) return null;
     const [top, right, bottom, left] = insets;
     const sourceWidth = element.naturalWidth * (1 - left - right);
@@ -1826,9 +1826,41 @@
     if (positions.length !== 2) return null;
     const offsetX = positionOffset(positions[0], freeX), offsetY = positionOffset(positions[1], freeY);
     if (offsetX === null || offsetY === null || !Number.isFinite(freeX + freeY)) return null;
-    return { insets, positions, freeX, freeY, offsetX, offsetY,
+    return { insets, positions, freeX, freeY, offsetX, offsetY, width, height, renderedWidth, renderedHeight,
       fullX: renderedWidth / (1 - left - right), fullY: renderedHeight / (1 - top - bottom),
       scaleX: rect.width / element.offsetWidth || 1, scaleY: rect.height / element.offsetHeight || 1 };
+  }
+
+  function zoomAxis(frameLength, oldOffset, oldRendered, oldLeading, oldTrailing, newOffset, newRendered, newCropFraction) {
+    // Use the centre of the visible image, not the centre of the source.
+    // A contained image may leave empty space in the middle of the frame.
+    const visibleStart = Math.max(0, oldOffset);
+    const visibleEnd = Math.min(frameLength, oldOffset + oldRendered);
+    const anchor = visibleStart < visibleEnd ? (visibleStart + visibleEnd) / 2 : frameLength / 2;
+    const oldFraction = keepInRange((anchor - oldOffset) / oldRendered, 0, 1);
+    const sourcePoint = oldLeading + oldFraction * (1 - oldLeading - oldTrailing);
+    const newFraction = keepInRange((anchor - newOffset) / newRendered, 0, 1);
+    const remaining = 1 - newCropFraction;
+    const leading = keepInRange(sourcePoint - newFraction * newCropFraction, 0, remaining);
+    return [leading, remaining - leading];
+  }
+
+  function zoomAroundVisibleFocus(element, zoom) {
+    if (zoom === 100) return 'none';
+    const before = cropGeometry(element);
+    const fraction = 100 / zoom;
+    const inset = (1 - fraction) / 2;
+    // The size of the new crop determines its fitted dimensions and offsets;
+    // where its source rectangle begins does not affect that geometry.
+    const next = cropGeometry(element, [inset, inset, inset, inset]);
+    if (!before || !next) return null;
+    const [top, right, bottom, left] = before.insets;
+    const [newLeft, newRight] = zoomAxis(before.width, before.offsetX, before.renderedWidth, left, right,
+      next.offsetX, next.renderedWidth, fraction);
+    const [newTop, newBottom] = zoomAxis(before.height, before.offsetY, before.renderedHeight, top, bottom,
+      next.offsetY, next.renderedHeight, fraction);
+    const values = [newTop, newRight, newBottom, newLeft].map((v) => `${Number((v * 100).toFixed(6))}%`);
+    return `inset(${values.every((value) => value === values[0]) ? values[0] : values.join(' ')})`;
   }
 
   function enterCrop(element) {
@@ -2376,7 +2408,13 @@
       imageError.textContent = 'Choose a zoom between 100% and 400%.';
       return;
     }
-    applyImageStyle('object-view-box', zoom === 100 ? 'none' : `inset(${50 * (1 - 100 / zoom)}%)`);
+    if (!imageLayer(selected) || viewMode !== 'experiment' || imageBusy || restoring) return;
+    const value = zoomAroundVisibleFocus(selected, zoom);
+    if (value === null) {
+      imageError.textContent = 'Cannot preserve the focal point for this image or custom crop. Use Position or Inline CSS.';
+      return;
+    }
+    applyImageStyle('object-view-box', value);
   });
   imageLock.addEventListener('change', () => {
     if (!imageLayer(selected) || viewMode !== 'experiment') return;
