@@ -385,7 +385,7 @@ try {
   page.once('dialog', (dialog) => dialog.accept());
   await controls('.reset').click();
   assert.equal(await saved(), null);
-  await controls('.exit').click();
+  await controls('.exit').click({ delay: 1600 });
   assert.equal(await page.locator('main').evaluate((el) => el.outerHTML), live);
   assert.deepEqual(failures, []);
   console.log('PASS: linked responsive image replacement, exact crop geometry, fit/position/zoom, direct crop panning, proportion lock, invalid image, live grayscale/brightness/contrast controls and CSS filter composition, Original, undo/redo, local restoration, portable/mismatched export, per-layer revert, asset cleanup, legacy draft migration, missing asset protection, Reset and untouched live source.');

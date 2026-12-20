@@ -65,8 +65,8 @@ controls and persistent replacement assets. The current local milestone supports
 - alignment guides and snapping;
 - width and height resizing;
 - a draggable toolbar and inspector that can each be hidden and restored;
-- red Exit controls in the toolbar and alongside the reveal action whenever
-  the toolbar is hidden;
+- red-outlined Exit controls in the toolbar and alongside the reveal action
+  whenever the toolbar is hidden, with a deliberate 1.5-second hold to close;
 - font size, line height and letter spacing;
 - small and large font-size steps;
 - alignment and case transforms;
@@ -113,8 +113,8 @@ non-destructive filters, including a live preview while dragging the sliders.
 
 Use **Export JSON** in the inspector to download the operations and any
 referenced replacement image data for handoff, or call
-`window.__devsigner.exportJSON()`. **Exit** keeps the saved draft; **Reset**
-clears it.
+`window.__devsigner.exportJSON()`. Hold **Exit** for 1.5 seconds to close and
+keep the saved draft; **Reset** clears it.
 
 For a trusted local website, use **Choose folder** once to select its project
 root. Devsigner creates `.devsigner/exports/` and remembers the destination for

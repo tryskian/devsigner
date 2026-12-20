@@ -37,7 +37,8 @@ places all controls outside the frozen frame in a Shadow DOM overlay. The
 toolbar and inspector move independently and can be hidden without changing
 the frame. When the toolbar is hidden, the recovery controls retain an explicit
 Exit action using the same saved-draft-preserving exit path as the red toolbar
-button. The inspector reads computed CSS and records inline CSS changes as
+button. A cancellable hold gates the visible Exit buttons without changing
+the experiment or its history. The inspector reads computed CSS and records inline CSS changes as
 reversible operations. Selecting an image reveals replacement and presentation
 controls within the same inspector. Explicit image crop mode separates interior
 panning from frame movement; grayscale, brightness and contrast edit the image's

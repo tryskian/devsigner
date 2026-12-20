@@ -218,7 +218,8 @@ or in-memory history, including when a layer is reverted or the draft is reset.
 Transient copy-edit saves do not delete still-reachable redo assets. This is
 targeted cleanup, not an exhaustive garbage collector for the whole origin.
 
-**Exit** closes the overlay and leaves the saved record alone. **Reset** clears
+Holding **Exit** for 1.5 seconds closes the overlay and leaves the saved record
+alone. **Reset** clears
 the current experiment and attempts to remove its saved draft, subject to the
 storage and stale-write checks. A mismatched saved record has a separate discard
 confirmation. Reset is not a rollback of the underlying site.
