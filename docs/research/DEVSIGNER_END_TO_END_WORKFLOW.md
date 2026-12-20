@@ -17,7 +17,7 @@ flowchart TD
     COMPARE["Compare with Original"]
     DECIDE{"What does the reviewer want to do?"}
     SAVE["Exit with the locally saved draft"]
-    RESUME["Reopen the same page and capture viewport"]
+    RESUME["Reopen the page or resume a saved capture"]
     EXPORT["Export dated JSON to a linked folder or download"]
     RESET["Reset the experiment and its local draft"]
 
@@ -55,7 +55,9 @@ flowchart TD
    to Redo without showing them as part of the current view.
 3. **Experiment to draft and export.** Autosave uses the page origin's browser
    storage, keyed by exact URL, viewport dimensions and device pixel ratio.
-   Resume in the same profile and capture conditions. Devsigner checks the saved
+   Resume in the same profile and capture conditions, or choose a saved
+   capture from Experiments. The original viewport is fitted to the current
+   window for display only. Devsigner checks the saved
    affected layers against the new capture before replaying them. It warns rather
    than silently overwriting a mismatched draft or a draft changed by another tab.
    Replacement files are saved separately from the JSON operations in local
@@ -95,11 +97,16 @@ existing files. Saving to the project is not acceptance or source implementation
 **Reset** discards the experiment and clears its saved draft. It doesn't reset
 the site. DevNotes annotations and notebook snapshots are separate records.
 
+**Open JSON** opens a compatible exported experiment as an independent draft.
+The file's page, capture and original layer states must match, and referenced
+replacement images must be available in the export. The imported draft receives
+its own storage key and asset identities; earlier drafts remain intact.
+
 The [browser verifier](../../scripts/verify-devsigner.mjs) checks the visible
 comparison, JSON export, restoration with Redo still available, and Reset. It
 also compares live `<main>` before and after the overlay. The
 [image verifier](../../scripts/verify-image-edits.mjs) exercises replacement,
 crop and size, history, local asset recovery, export and live-source preservation.
-Named variants, import, formal accepted targets, responsive frames and Binareyes
+Named immutable snapshots, formal accepted targets, responsive frames and Binareyes
 handoff remain outside this workflow. See [Architecture](../ARCHITECTURE.md) for
 the underlying state model.
