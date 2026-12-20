@@ -65,6 +65,19 @@ capture viewport. Replacement image files live in an origin-local IndexedDB
 store; operations reference their asset IDs rather than temporary blob URLs.
 Version 1 records can still be read when their captured layers match.
 
+The Experiments panel discovers other records for the exact page URL without
+changing them. Explicit recovery opens a fixed-size iframe at the recorded
+capture dimensions and scales its display to fit the current browser. Selection
+chrome and outer-frame drag/resize coordinates map back to the capture's CSS
+pixels. The actual browser pixel ratio must match the stored capture.
+
+Open JSON validates the exported capture, checks original layer identity and
+baseline, verifies replacement binaries, and opens a separately keyed draft.
+Imported replacement assets receive fresh IDs; neither a prior working draft
+nor the downloaded file is overwritten. Asset cleanup protects references in
+all saved drafts on the origin. Named immutable snapshots are not yet part of
+this model.
+
 Restore compares layer paths and originals and resolves referenced replacement
 images before replay. An incompatible draft or missing replacement is preserved
 with a warning. A tab that detects a draft changed elsewhere stops autosaving

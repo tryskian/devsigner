@@ -36,7 +36,9 @@ Selecting a rendered `img` reveals **Image** controls in the existing inspector:
   retaining the current rendered frame.
 - **Fit** and **Position** adjust how the image appears within its frame.
 - **Zoom** adjusts the source crop independently of the frame in browsers
-  supporting `object-view-box`.
+  supporting `object-view-box`. After repositioning, zoom aims to keep the
+  currently visible focal point in place, clamping the crop at source edges
+  when necessary. Zooming to 100% removes the source crop.
 - **Reposition image**, or a double-click on the image, lets the reviewer drag
   the image inside its frame. Escape, Done or selecting another layer exits.
   The drag changes `object-position` and, when zoomed, the source crop insets;
@@ -90,6 +92,23 @@ after successful history changes.
 missing replacement file is preserved with a warning rather than silently
 overwritten. An export is evidence of a trial, not approval to implement it.
 
+### Experiment recovery
+
+**Experiments** discovers saved drafts for the exact page URL, including other
+viewport sizes. Explicit Resume opens the recorded viewport at its original CSS
+dimensions and fits the canvas to the available window. Its pixel ratio must
+match the current browser. Original layer validation still governs replay.
+**Use current viewport** reopens the ordinary working capture.
+
+**Open JSON** reads a compatible exported experiment and validates its page,
+viewport, layer baselines and replacement image data. It creates an independent
+draft with a new storage key and independent asset IDs; the original draft and
+JSON file remain unchanged. Invalid or mismatched files are not written. Reset
+affects only the active draft, and assets reachable from another saved draft
+are retained. Open only trusted Devsigner exports; files over 128 MB are
+rejected. Named immutable snapshots and capture collections remain future
+work.
+
 ### Dated project exports
 
 On a trusted loopback website in a supported browser, **Choose folder** opens
@@ -125,6 +144,7 @@ npm run verify
 npm run verify:images
 npm run verify:css
 npm run verify:export
+npm run verify:recovery
 ```
 
 The project-export verifier exercises real browser filesystem handles in an
@@ -150,6 +170,13 @@ segmented progress indicator, short-press and pointer-leave cancellation,
 mouse and keyboard holds, and restoration of the saved draft.
 A brief press and a completed hold were checked in actual Chrome.
 
+The experiment-recovery verifier checks discovery and reopening at a different
+browser size, fixed capture dimensions, scaled selection and resize, JSON
+round-trip with separate replacement assets, independent reset, rejection of
+wrong-page and mismatched captures, and preservation of the live page. A
+previously saved experiment was also recovered in actual Chrome at its original
+capture size using the fitted canvas.
+
 CSS background-image replacement, SVG uploads,
-named variants, responsive capture sets, import, source-code mutation and formal
+named immutable snapshots, responsive capture sets, source-code mutation and formal
 accepted-target handoff are not part of this milestone.

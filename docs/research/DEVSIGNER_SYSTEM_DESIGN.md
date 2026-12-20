@@ -81,8 +81,10 @@ that notebook.
 
 A frozen frame is a renderable document copy, not a screenshot or a self-contained
 asset bundle. It may still resolve styles, fonts or images. Suppressing an
-animation does not promise fidelity to an arbitrary animation frame. The iframe
-can reflow when its size changes; that is not a second captured viewport. The
+animation does not promise fidelity to an arbitrary animation frame. An ordinary
+iframe can reflow when its size changes; that is not a second captured viewport.
+A recovered capture instead holds the recorded CSS dimensions and fits its
+display to the browser. The
 draft is keyed to the conditions at load time, not to whichever size the window
 happens to be at on exit.
 
@@ -147,7 +149,7 @@ suggestion menu are not persisted in experiment history.
 | `replace-image` | A local raster file is decoded, stored under an asset ID and applied to the selected `img`. Current CSS width and height are retained; the original `src`, `srcset`, `sizes` and each `picture` source's `srcset` and `sizes` remain in the baseline. The responsive source candidates are disabled while the replacement is applied. |
 | `image-fit` | `object-fit` changes how material fits the frame. |
 | `image-position` | `object-position` changes its alignment within the frame. |
-| `image-zoom` | `object-view-box` selects a centered source inset (100–400% zoom) where supported by the browser; the frame dimensions do not change. |
+| `image-zoom` | `object-view-box` selects a source inset (100–400% zoom) where supported by the browser. The inset follows the current visible focal point, constrained to source bounds; `object-position` and frame dimensions do not change. |
 | `image-pan` | A drag in crop mode changes `object-position` and, if needed, redistributes the source-crop insets while preserving their total and the frame geometry. |
 | `image-filter` | Grayscale toggle or brightness/contrast slider modifies the computed filter chain, preserving unrelated functions and their order. A slider gesture previews live and commits on completion. |
 | `move-layer` / `resize-layer` | The geometry of the image frame changes independently of its source and presentation. |
@@ -199,8 +201,19 @@ the page origin's `devsigner-assets` IndexedDB database, `images` object store.
 The JSON holds asset IDs and metadata, while files remain in IndexedDB. Object
 URLs are generated for the active session and are not persisted in the JSON.
 This is an affected-layer and asset-availability check, not a hash of the whole
-page, its stylesheets or every original image. A different origin or capture
-key does not search for and migrate drafts under another key.
+page, its stylesheets or every original image. The **Experiments** panel
+enumerates other saved captures for the exact URL within the same origin.
+Explicit Resume uses the recorded viewport in the iframe, with a fitted
+display transform and coordinate mapping for editor controls. The current
+browser pixel ratio must match. No automatic cross-viewport replay or draft
+migration takes place.
+
+**Open JSON** accepts compatible exported records after validating the page,
+capture, affected layers and replacement-image bytes. A successful import is
+stored separately from the ordinary capture key, with freshly allocated image
+asset IDs and the original operation history. An invalid or unmatched import
+does not create a persisted draft. Imported drafts are editable copies, not
+named immutable snapshots.
 
 Before writing, the tab compares the current stored value with the last value it
 observed or saved. If it detects a change from another tab, it stops autosaving
@@ -213,8 +226,8 @@ doesn't land.
 
 Assets referenced by the applied history or the unapplied redo tail remain
 available. After successful draft writes, the runtime releases local replacement
-assets it has loaded that are no longer referenced by either saved operations
-or in-memory history, including when a layer is reverted or the draft is reset.
+assets it has loaded that are no longer referenced by either any saved draft
+on the origin or in-memory history, including when a layer is reverted or the draft is reset.
 Transient copy-edit saves do not delete still-reachable redo assets. This is
 targeted cleanup, not an exhaustive garbage collector for the whole origin.
 
@@ -236,7 +249,8 @@ not describe what's visible if part of the history has been undone.
 
 The export is useful evidence for a person or coding collaborator, but it
 doesn't store an acceptance decision, a source patch, or a complete visual
-target. Beta 2 has no built-in import or publish flow.
+target. Opening a compatible export is a recovery operation, not a publish or
+acceptance flow.
 
 ### Project-folder export
 

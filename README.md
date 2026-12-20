@@ -82,6 +82,8 @@ controls and persistent replacement assets. The current local milestone supports
 - per-layer revert;
 - immutable Original and editable Experiment views;
 - browser-local experiment autosave and JSON export;
+- discovery and reopening of saved experiments at their original capture size,
+  plus opening exported JSON as an independent draft;
 - complete Reset and Exit;
 - source-page preservation verification.
 
@@ -108,13 +110,21 @@ local raster file and retains the current frame. Replacement files are saved
 locally alongside the experiment's operation history.
 Double-click an image (or choose **Reposition image**) to drag its contents
 inside the frame; press Escape or click another layer to finish. Use **Zoom**
-if the image fits the frame exactly. Grayscale, Brightness and Contrast apply
+if the image fits the frame exactly. Changing zoom preserves the visible
+focal point where the source bounds allow it. Grayscale, Brightness and Contrast apply
 non-destructive filters, including a live preview while dragging the sliders.
 
 Use **Export JSON** in the inspector to download the operations and any
 referenced replacement image data for handoff, or call
 `window.__devsigner.exportJSON()`. Hold **Exit** for 2.4 seconds to close and
 keep the saved draft; **Reset** clears it.
+
+**Experiments** lists saved drafts for this page, including drafts from other
+viewport sizes. Choose **Resume** to reopen the original viewport fitted to the
+available window, or **Use current viewport** to return. **Open JSON** validates
+an exported experiment against its original page and capture, then opens a
+separate local draft with its own replacement image assets. Neither action
+overwrites another draft. The browser pixel ratio must match the capture.
 
 For a trusted local website, use **Choose folder** once to select its project
 root. Devsigner creates `.devsigner/exports/` and remembers the destination for
@@ -156,6 +166,10 @@ CSS, custom properties and unchanged live source.
 `npm run verify:export` checks dated downloads, remembered project directories,
 multiple non-overwriting exports, image data and permission failure using isolated
 browser filesystem handles.
+
+`npm run verify:recovery` checks draft discovery across viewports, fitting and
+editing a recovered canvas, importing and re-exporting image data independently,
+isolated reset and safe rejection of mismatched captures.
 
 ## Package boundary
 

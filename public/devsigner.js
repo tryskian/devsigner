@@ -1,4 +1,4 @@
-(() => {
+(function launchDevsigner(options = {}) {
   function restoreCanvasCursor(canvas) {
     if (!canvas) return;
     const id = 'devsigner-cursor-policy';
@@ -77,6 +77,7 @@
       .export-json{margin-left:auto;min-height:28px;padding:0 8px;border:1px solid #888;font-size:9px;white-space:nowrap}
       .export-json:last-child{border-right:1px solid #888}
       .export-actions{display:flex;gap:5px;margin-left:auto;flex:0 0 auto}.export-actions button,.project-export-settings button{min-height:28px;padding:0 7px;border:1px solid #888;font-size:9px;white-space:nowrap}.export-actions button:last-child,.project-export-settings button:last-child{border-right:1px solid #888}.export-actions [hidden],.project-export-settings[hidden],.project-export-settings [hidden]{display:none}.project-export-settings{display:flex;align-items:center;gap:6px;justify-content:space-between;margin-top:6px}.project-export-settings p{min-width:0;margin:0;overflow-wrap:anywhere;color:#666;font:500 9px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+      .draft-actions{display:flex;align-items:center;gap:6px;margin-top:8px}.draft-actions button,.draft-list button{min-height:28px;padding:0 7px;border:1px solid #888;font-size:9px;white-space:nowrap}.draft-actions button:last-child,.draft-list button:last-child{border-right:1px solid #888}.draft-actions .drafts-open{flex:1;text-align:left}.draft-summary,.capture-summary,.draft-message{margin:6px 0 0;font:500 9px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#666;overflow-wrap:anywhere}.draft-summary:empty,.capture-summary:empty,.draft-message:empty{display:none}.draft-message[data-error]{color:#9b211a}.draft-list{margin-top:6px;border-top:1px solid #bbb;padding-top:5px}.draft-list[hidden],.draft-list [hidden]{display:none}.draft-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-bottom:1px solid #ddd}.draft-row div{min-width:0;font:600 10px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}.draft-row small{display:block;margin-top:2px;color:#666;font-size:9px;font-weight:500}.draft-row span{font-size:9px;color:#666;white-space:nowrap}.draft-return{margin-top:6px;width:100%}
       .extra-controls{display:flex;flex:0 0 auto;align-items:stretch;border-left:1px solid #050505}
       .extra-controls[hidden]{display:none}
       .save-warning{position:fixed;z-index:31;bottom:calc(var(--toolbar-edge-y) + var(--toolbar-clearance));left:var(--inspector-edge-x);max-width:min(360px,calc(100vw - var(--inspector-edge-x) - var(--inspector-edge-x)));margin:0;padding:7px 9px;border:1px solid #050505;background:#fefefe;color:#9b211a;font:600 10px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;pointer-events:none}.save-warning:empty{display:none}
@@ -126,6 +127,9 @@
         <div class="export-actions"><button class="download-json" type="button" hidden disabled>Download</button><button class="export-json" type="button" disabled>Export JSON</button></div>
       </div>
       <div class="project-export-settings" hidden><p class="project-export-status" role="status"></p><button class="choose-project-folder" type="button">Choose folder</button><button class="forget-project-folder" type="button" hidden>Unlink</button></div>
+      <div class="draft-actions"><button class="drafts-open" type="button" aria-expanded="false" aria-controls="devsigner-drafts" disabled>Experiments</button><button class="import-json" type="button" disabled>Open JSON</button><input class="import-file" type="file" accept=".json,application/json" hidden></div>
+      <p class="capture-summary"></p><p class="draft-summary" role="status"></p><p class="draft-message" role="status"></p>
+      <section id="devsigner-drafts" class="draft-list" aria-label="Saved experiments" hidden><div class="draft-rows"></div><button class="draft-return" type="button" hidden>Use current viewport</button></section>
       <p class="inspector-empty">Click a rendered element to inspect geometry, typography and inline CSS.</p>
       <div class="inspector-body" hidden>
         <div class="geometry"><div class="metric"><span>X</span><output data-metric="x">0</output></div><div class="metric"><span>Y</span><output data-metric="y">0</output></div><div class="metric"><span>W</span><output data-metric="width">0</output></div><div class="metric"><span>H</span><output data-metric="height">0</output></div></div>
@@ -180,6 +184,15 @@
   const forgetProjectFolderButton = root.querySelector('.forget-project-folder');
   const saveStatus = root.querySelector('.save-status');
   const saveWarning = root.querySelector('.save-warning');
+  const draftsOpen = root.querySelector('.drafts-open');
+  const draftList = root.querySelector('.draft-list');
+  const draftRows = root.querySelector('.draft-rows');
+  const draftSummary = root.querySelector('.draft-summary');
+  const captureSummary = root.querySelector('.capture-summary');
+  const draftMessage = root.querySelector('.draft-message');
+  const draftReturn = root.querySelector('.draft-return');
+  const importButton = root.querySelector('.import-json');
+  const importFile = root.querySelector('.import-file');
   const inspector = root.querySelector('.inspector');
   const inspectorBody = root.querySelector('.inspector-body');
   const inspectorEmpty = root.querySelector('.inspector-empty');
@@ -247,8 +260,15 @@
   // External pages retain download-only access; no path is passed to the server.
   const projectExportSupported = window.isSecureContext && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
     && typeof window.showDirectoryPicker === 'function';
-  const viewport = { width: innerWidth, height: innerHeight, devicePixelRatio };
-  const storageKey = `devsigner:experiment:v1:${viewport.width}x${viewport.height}@${devicePixelRatio}:${pageUrl}`;
+  const draftPrefix = 'devsigner:experiment:v1:';
+  const viewport = options.viewport || { width: innerWidth, height: innerHeight, devicePixelRatio };
+  const defaultDraftKey = (capture) => `${draftPrefix}${capture.width}x${capture.height}@${capture.devicePixelRatio}:${pageUrl}`;
+  const storageKey = options.storageKey || defaultDraftKey(viewport);
+  const fixedCapture = Boolean(options.viewport);
+  const runtimeEvents = new AbortController();
+  let frameScale = 1;
+  let draftBusy = false;
+  let draftLabel = options.imported?.label || '';
   let lastStored = null;
   let unmatchedRecord = null;
   let canAutosave = true;
@@ -280,7 +300,7 @@
   const lockedImageLayers = new Set();
   let imageBusy = false;
   let imageRequest = null;
-  let restoring = false;
+  let restoring = true;
   let projectFolderReady = !projectExportSupported;
   let projectFolder = null;
   let projectFolderBusy = false;
@@ -412,6 +432,128 @@
     const rect = element.getBoundingClientRect();
     const style = frame.contentWindow.getComputedStyle(element);
     return rect.width >= 2 && rect.height >= 2 && style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity || 1) > 0;
+  }
+
+  function validCapture(capture) {
+    return capture && Number.isInteger(capture.width) && capture.width > 0 && capture.width <= 8192
+      && Number.isInteger(capture.height) && capture.height > 0 && capture.height <= 8192
+      && Number.isFinite(capture.devicePixelRatio) && capture.devicePixelRatio > 0 && capture.devicePixelRatio <= 8;
+  }
+
+  function captureMatches(a, b) {
+    return a.width === b.width && a.height === b.height && a.devicePixelRatio === b.devicePixelRatio;
+  }
+
+  function fitCapture() {
+    if (fixedCapture) {
+      frameScale = Math.min(1, innerWidth / viewport.width, innerHeight / viewport.height);
+      Object.assign(frame.style, {
+        inset: 'auto', width: `${viewport.width}px`, height: `${viewport.height}px`,
+        left: `${(innerWidth - viewport.width * frameScale) / 2}px`,
+        top: `${(innerHeight - viewport.height * frameScale) / 2}px`,
+        transformOrigin: 'top left', transform: `scale(${frameScale})`,
+      });
+    }
+    captureSummary.textContent = `${draftLabel ? `${draftLabel} · ` : ''}Capture ${viewport.width} × ${viewport.height}${fixedCapture && frameScale < 1 ? ` · ${Math.round(frameScale * 100)}% fit` : ''}`;
+  }
+
+  function savedDrafts() {
+    const records = [];
+    for (const key of Object.keys(localStorage)) {
+      if (!key.startsWith(draftPrefix)) continue;
+      try {
+        const record = JSON.parse(localStorage.getItem(key));
+        if (record?.schema !== 'devsigner.experiment' || record.sourceUrl !== pageUrl
+          || !validCapture(record.viewport) || !Array.isArray(record.operations) || !record.operations.length) continue;
+        records.push({ key, viewport: record.viewport, label: typeof record.draftLabel === 'string' ? record.draftLabel : '',
+          updatedAt: record.updatedAt, count: record.operations.length, cursor: record.historyCursor });
+      } catch { /* Leave an unreadable draft in storage. */ }
+    }
+    return records.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+  }
+
+  function setDraftMessage(message = '', error = false) {
+    draftMessage.textContent = message;
+    draftMessage.toggleAttribute('data-error', error);
+  }
+
+  function setDraftPanel(open) {
+    draftList.hidden = !open;
+    draftsOpen.setAttribute('aria-expanded', String(open));
+    if (open) renderDrafts();
+  }
+
+  function renderDrafts() {
+    let drafts;
+    let storageUnavailable = false;
+    try { drafts = savedDrafts(); } catch {
+      storageUnavailable = true;
+      drafts = [];
+    }
+    draftsOpen.textContent = drafts.length ? `Experiments (${drafts.length})` : 'Experiments';
+    draftsOpen.disabled = restoring || draftBusy;
+    importButton.disabled = restoring || draftBusy;
+    draftReturn.hidden = !fixedCapture && storageKey === defaultDraftKey(viewport);
+    draftReturn.disabled = restoring || draftBusy;
+    const others = drafts.filter((draft) => draft.key !== storageKey);
+    draftSummary.textContent = storageUnavailable ? 'Local drafts unavailable in this browser.'
+      : others.length ? `${others.length} other saved experiment${others.length === 1 ? '' : 's'} for this page.` : '';
+    draftRows.replaceChildren();
+    if (!drafts.length) {
+      const empty = document.createElement('p');
+      empty.className = 'draft-summary';
+      empty.textContent = 'No saved experiments for this page.';
+      draftRows.append(empty);
+    }
+    for (const draft of drafts) {
+      const row = document.createElement('div');
+      row.className = 'draft-row';
+      const description = document.createElement('div');
+      description.textContent = `${draft.label ? `${draft.label} · ` : ''}${draft.viewport.width} × ${draft.viewport.height}`;
+      const detail = document.createElement('small');
+      const date = new Date(draft.updatedAt);
+      detail.textContent = `${Number.isNaN(date.getTime()) ? 'Saved draft' : date.toLocaleString()} · ${draft.cursor ?? draft.count}/${draft.count} changes`;
+      description.append(detail);
+      row.append(description);
+      if (draft.key === storageKey) {
+        const current = document.createElement('span'); current.textContent = 'Current'; row.append(current);
+      } else {
+        const resume = document.createElement('button');
+        resume.type = 'button'; resume.textContent = 'Resume';
+        resume.className = 'resume-draft';
+        resume.disabled = restoring || draftBusy;
+        resume.addEventListener('click', () => resumeSavedDraft(draft.key));
+        row.append(resume);
+      }
+      draftRows.append(row);
+    }
+  }
+
+  function canSwitchDraft() {
+    if (restoring || imageBusy || exportBusy || projectFolderBusy || drag || resize || cropDrag) {
+      setDraftMessage('Finish the active operation before opening an experiment.', true);
+      return false;
+    }
+    finishImageFilter();
+    finishTextEdit();
+    if (history.length && (!canAutosave || !lastStored || saveWarning.textContent)) {
+      setDraftMessage('The current experiment is not saved. Export it before exiting.', true);
+      return false;
+    }
+    return true;
+  }
+
+  function resumeSavedDraft(key) {
+    if (!canSwitchDraft()) return;
+    let saved;
+    try { saved = savedDrafts().find((draft) => draft.key === key); } catch {}
+    if (!saved) { setDraftMessage('This saved experiment is unavailable.', true); renderDrafts(); return; }
+    if (saved.viewport.devicePixelRatio !== devicePixelRatio) {
+      setDraftMessage(`This experiment uses a pixel ratio of ${saved.viewport.devicePixelRatio}. Return to its browser zoom or display to resume.`, true);
+      return;
+    }
+    exitDevsigner();
+    launchDevsigner({ viewport: saved.viewport, storageKey: saved.key, showDrafts: true });
   }
 
   function sourceIdentity(element) {
@@ -664,6 +806,16 @@
 
   function discardUnusedImages(operations) {
     const referenced = imageAssetReferences(operations);
+    // Other captures and imported drafts have independent histories. Never
+    // dispose a binary that remains reachable from any saved experiment.
+    try {
+      for (const key of Object.keys(localStorage)) {
+        if (!key.startsWith(draftPrefix)) continue;
+        const record = JSON.parse(localStorage.getItem(key));
+        if (!Array.isArray(record?.operations)) return;
+        for (const id of imageAssetReferences(record.operations)) referenced.add(id);
+      }
+    } catch { return; }
     for (const [id, asset] of imageAssets) {
       if (referenced.has(id)) continue;
       URL.revokeObjectURL(asset.url);
@@ -720,6 +872,7 @@
       sourceUrl: pageUrl,
       viewport,
       updatedAt,
+      ...(draftLabel ? { draftLabel } : {}),
       layerCount: layers.size,
       layers: changedLayers,
       historyCursor: cursor,
@@ -756,22 +909,13 @@
       // A pending text edit can temporarily serialize a truncated redo tail
       // before it is committed. Keep assets reachable by the in-memory history.
       discardUnusedImages([...record.operations, ...history]);
+      renderDrafts();
     } catch {
       setSaveStatus('Not saved · Keep this tab open', true);
     }
   }
 
-  async function restoreExperiment() {
-    try {
-      lastStored = localStorage.getItem(storageKey);
-    } catch {
-      canAutosave = false;
-      setSaveStatus('Storage unavailable', true);
-      return;
-    }
-    if (lastStored === null) return;
-    try {
-      const record = JSON.parse(lastStored);
+  function validateExperiment(record) {
       const nullableString = (value) => value === null || typeof value === 'string';
       const validImage = (image, baseline) => image && nullableString(image.assetId)
         && nullableString(image.src) && nullableString(image.srcset) && nullableString(image.sizes)
@@ -811,12 +955,38 @@
         op.after = migrateState(op.after, baseline);
         if (!validState(op.before, baseline) || !validState(op.after, baseline)) throw new Error('invalid operation');
       }
+  }
+
+  function installExperiment(record) {
+    for (const op of record.operations) history.push(op);
+    historyCursor = record.historyCursor;
+    updatedAt = record.updatedAt;
+    draftLabel = typeof record.draftLabel === 'string' ? record.draftLabel : draftLabel;
+    applyHistory(historyCursor);
+    fitCapture();
+  }
+
+  async function restoreExperiment() {
+    if (options.imported) {
+      const imported = options.imported;
+      delete options.imported;
+      await restoreImportedExperiment(imported);
+      return;
+    }
+    try {
+      lastStored = localStorage.getItem(storageKey);
+    } catch {
+      canAutosave = false;
+      setSaveStatus('Storage unavailable', true);
+      return;
+    }
+    if (lastStored === null) return;
+    try {
+      const record = JSON.parse(lastStored);
+      validateExperiment(record);
       await loadImageAssets(record.operations);
       if (!host.isConnected) return;
-      for (const op of record.operations) history.push(op);
-      historyCursor = record.historyCursor;
-      updatedAt = record.updatedAt;
-      applyHistory(historyCursor);
+      installExperiment(record);
       setSaveStatus('Saved locally');
     } catch (error) {
       canAutosave = false;
@@ -825,6 +995,126 @@
         ? 'Saved replacement image is missing · Not overwritten'
         : 'Saved experiment doesn’t match · Not overwritten', true);
       updateControls();
+    }
+  }
+
+  function randomDraftId() {
+    return [...crypto.getRandomValues(new Uint8Array(16))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function prepareImportedExperiment(file) {
+    if (file.size > 128 * 1024 * 1024) throw new Error('This experiment file exceeds 128 MB.');
+    let record;
+    try { record = JSON.parse(await file.text()); } catch { throw new Error('Choose a valid Devsigner JSON export.'); }
+    if (record?.schema !== 'devsigner.experiment' || ![1, 2].includes(record.version)
+      || !validCapture(record.viewport) || !Array.isArray(record.layers) || !Array.isArray(record.operations)
+      || !record.operations.length || !Number.isInteger(record.historyCursor)
+      || record.historyCursor < 0 || record.historyCursor > record.operations.length
+      || record.operations.some((op) => !op || typeof op.layerId !== 'string' || !op.before || !op.after)) {
+      throw new Error('This JSON is not a supported Devsigner experiment.');
+    }
+    if (record.sourceUrl !== pageUrl) throw new Error(`Open the original page before importing: ${String(record.sourceUrl).slice(0, 180)}`);
+    if (record.viewport.devicePixelRatio !== devicePixelRatio) throw new Error(`This file was captured at pixel ratio ${record.viewport.devicePixelRatio}. Return to its browser zoom or display first.`);
+    const references = imageAssetReferences(record.operations);
+    const exportedAssets = record.assets || [];
+    if (!Array.isArray(exportedAssets) || references.size !== exportedAssets.length) throw new Error('The export is missing replacement image data.');
+    const assetMap = new Map();
+    const assets = [];
+    for (const asset of exportedAssets) {
+      if (!asset || !references.has(asset.id) || assetMap.has(asset.id) || typeof asset.name !== 'string'
+        || !['image/png', 'image/jpeg', 'image/webp', 'image/avif', 'image/gif', 'image/bmp'].includes(asset.mimeType)
+        || typeof asset.dataUrl !== 'string' || !asset.dataUrl.startsWith(`data:${asset.mimeType};base64,`)
+        || !Number.isInteger(asset.byteLength) || asset.byteLength <= 0) throw new Error('The export has invalid or missing image data.');
+      let bytes;
+      try { bytes = Uint8Array.from(atob(asset.dataUrl.slice(asset.dataUrl.indexOf(',') + 1)), (c) => c.charCodeAt(0)); }
+      catch { throw new Error('The export has invalid image data.'); }
+      if (bytes.byteLength !== asset.byteLength) throw new Error('A replacement image has an incorrect byte length.');
+      const blob = new Blob([bytes], { type: asset.mimeType });
+      const url = URL.createObjectURL(blob);
+      try {
+        const probe = new Image(); probe.src = url; await probe.decode();
+        if (!probe.naturalWidth || !probe.naturalHeight || probe.naturalWidth !== asset.width || probe.naturalHeight !== asset.height) throw new Error('A replacement image has incorrect dimensions.');
+      } catch { throw new Error('A replacement image could not be verified.'); }
+      finally { URL.revokeObjectURL(url); }
+      const id = randomDraftId();
+      assetMap.set(asset.id, id);
+      assets.push({ id, name: asset.name, blob, width: asset.width, height: asset.height });
+    }
+    const remapState = (state) => {
+      if (state?.image?.assetId) {
+        const id = assetMap.get(state.image.assetId);
+        if (!id) throw new Error('A referenced replacement image is missing.');
+        state.image.assetId = id;
+      }
+    };
+    for (const layer of record.layers) remapState(layer.original);
+    for (const op of record.operations) { remapState(op.before); remapState(op.after); }
+    record.assets = assets.map(({ id, name, blob, width, height }) => ({ id, name, mimeType: blob.type, byteLength: blob.size, width, height }));
+    const label = `Imported · ${file.name.replace(/\.json$/i, '').slice(0, 100)}`;
+    record.draftLabel = label;
+    return { record, assets, label };
+  }
+
+  async function restoreImportedExperiment(imported) {
+    let storedAssets = false;
+    try {
+      const { record, assets } = imported;
+      validateExperiment(record);
+      if (assets.length) {
+        await assetTransaction('readwrite', (store) => {
+          let request;
+          for (const asset of assets) request = store.add(asset);
+          return request;
+        });
+        storedAssets = true;
+      }
+      if (!host.isConnected) throw new Error('Import cancelled.');
+      await loadImageAssets(record.operations);
+      if (!host.isConnected) throw new Error('Import cancelled.');
+      installExperiment(record);
+      // Commit only after validating and replaying the correct capture. Each
+      // import has its own key and fresh asset IDs; existing drafts are intact.
+      if (localStorage.getItem(storageKey) !== null) throw new Error('Import destination already exists.');
+      updatedAt = new Date().toISOString();
+      const serialized = JSON.stringify(experimentRecord());
+      localStorage.setItem(storageKey, serialized);
+      lastStored = serialized;
+      setSaveStatus('Saved locally');
+      setDraftMessage('Imported as a separate experiment.');
+    } catch {
+      canAutosave = false;
+      if (host.isConnected) {
+        try { resetAllLayers(); } catch {}
+        history.splice(0); historyCursor = 0;
+        setSaveStatus('Import not saved · The original JSON is unchanged', true);
+        setDraftMessage('Could not open this capture safely. The original JSON and other drafts remain intact. Use current viewport to return.', true);
+        updateSelection();
+      }
+      for (const asset of imported.assets) {
+        const registered = imageAssets.get(asset.id);
+        if (registered) URL.revokeObjectURL(registered.url);
+        imageAssets.delete(asset.id);
+        if (storedAssets && lastStored === null) await assetTransaction('readwrite', (store) => store.delete(asset.id)).catch(() => {});
+      }
+    }
+  }
+
+  async function importExperiment(file) {
+    if (!file || draftBusy || !canSwitchDraft()) return;
+    draftBusy = true;
+    setDraftMessage('Checking JSON and replacement images…');
+    renderDrafts();
+    try {
+      const imported = await prepareImportedExperiment(file);
+      if (!host.isConnected || !canSwitchDraft()) return;
+      const storageKey = `${draftPrefix}imported:${randomDraftId()}:${pageUrl}`;
+      exitDevsigner();
+      launchDevsigner({ viewport: imported.record.viewport, storageKey, imported, showDrafts: true });
+    } catch (error) {
+      if (host.isConnected) setDraftMessage(error.message || 'Could not read this experiment.', true);
+    } finally {
+      draftBusy = false;
+      if (host.isConnected) renderDrafts();
     }
   }
 
@@ -1497,7 +1787,7 @@
     const match = value.match(/^inset\(([^)]+)\)$/);
     if (!match) return null;
     const parts = match[1].trim().split(/\s+/);
-    if (parts.length > 4 || parts.some((p) => !/^(?:\d+(?:\.\d+)?|\.\d+)%$/.test(p))) return null;
+    if (parts.length > 4 || parts.some((p) => !/^(?:(?:\d+(?:\.\d+)?|\.\d+)%|0(?:px)?)$/.test(p))) return null;
     const [t, r = t, b = t, l = r] = parts.map((p) => Number.parseFloat(p) / 100);
     return t + b < 1 && l + r < 1 ? [t, r, b, l] : null;
   }
@@ -1539,7 +1829,7 @@
     }
     finishImageFilter();
     const before = snapshotState(selected);
-    selected.style.setProperty(property, value);
+    selected.style.setProperty(property, value, selected.style.getPropertyPriority(property));
     const type = { 'object-fit': 'image-fit', 'object-position': 'image-position', 'object-view-box': 'image-zoom' }[property];
     commitOperation(selected, before, type);
     updateSelection();
@@ -1639,6 +1929,9 @@
     redoButton.disabled = !editable || historyCursor >= history.length;
     resetButton.disabled = !editable || (history.length === 0 && unmatchedRecord === null);
     updateExportAvailability();
+    draftsOpen.disabled = restoring || draftBusy;
+    importButton.disabled = restoring || draftBusy;
+    draftReturn.disabled = restoring || draftBusy;
     editCopyButton.disabled = !editable || !selected || !editableTextContent(selected);
     editCopyButton.textContent = activeTextEdit?.element === selected ? 'Done text' : 'Edit text';
     parentButton.disabled = !selected || !meaningfulElement(selected.parentElement);
@@ -1671,11 +1964,13 @@
       return;
     }
     const rect = selected.getBoundingClientRect();
-    selectionBox.style.left = `${rect.left}px`;
-    selectionBox.style.top = `${rect.top}px`;
-    selectionBox.style.width = `${rect.width}px`;
-    selectionBox.style.height = `${rect.height}px`;
-    selectionBox.classList.toggle('visible', rect.width > 0 && rect.height > 0);
+    const canvas = frame.getBoundingClientRect();
+    selectionBox.style.left = `${canvas.left + rect.left * frameScale}px`;
+    selectionBox.style.top = `${canvas.top + rect.top * frameScale}px`;
+    selectionBox.style.width = `${rect.width * frameScale}px`;
+    selectionBox.style.height = `${rect.height * frameScale}px`;
+    selectionBox.classList.toggle('visible', rect.width > 0 && rect.height > 0 && (!fixedCapture
+      || (rect.right > 0 && rect.bottom > 0 && rect.left < viewport.width && rect.top < viewport.height)));
     const identity = sourceIdentity(selected);
     selectionBox.toggleAttribute('data-cropping', cropMode === selected);
     selectionLabel.textContent = cropMode === selected ? `Crop · ${identity}` : identity;
@@ -1733,7 +2028,7 @@
       const candidate = layer.element;
       if (candidate === element || !candidate.isConnected || candidate.contains(element) || element.contains(candidate)) continue;
       const rect = candidate.getBoundingClientRect();
-      if (rect.width < 2 || rect.height < 2 || rect.right < 0 || rect.bottom < 0 || rect.left > innerWidth || rect.top > innerHeight) continue;
+      if (rect.width < 2 || rect.height < 2 || rect.right < 0 || rect.bottom < 0 || rect.left > frame.contentWindow.innerWidth || rect.top > frame.contentWindow.innerHeight) continue;
       x.add(rect.left);x.add(rect.left + rect.width / 2);x.add(rect.right);
       y.add(rect.top);y.add(rect.top + rect.height / 2);y.add(rect.bottom);
     }
@@ -1761,6 +2056,7 @@
       element,
       startX: event.clientX,
       startY: event.clientY,
+      eventScale: captureTarget === element ? 1 : frameScale,
       translate,
       rect: element.getBoundingClientRect(),
       candidates: alignmentCandidates(element),
@@ -1773,8 +2069,8 @@
 
   function movePointer(event) {
     if (!drag || drag.pointerId !== event.pointerId) return;
-    const dx = event.clientX - drag.startX;
-    const dy = event.clientY - drag.startY;
+    const dx = (event.clientX - drag.startX) / drag.eventScale;
+    const dy = (event.clientY - drag.startY) / drag.eventScale;
     const proposedX = [drag.rect.left + dx, drag.rect.left + drag.rect.width / 2 + dx, drag.rect.right + dx];
     const proposedY = [drag.rect.top + dy, drag.rect.top + drag.rect.height / 2 + dy, drag.rect.bottom + dy];
     const snapX = closestSnap(proposedX, drag.candidates.x);
@@ -1782,8 +2078,17 @@
     drag.element.style.translate = `${drag.translate.x + dx + (snapX?.offset || 0)}px ${drag.translate.y + dy + (snapY?.offset || 0)}px`;
     verticalGuide.hidden = !controlsVisible || !snapX;
     horizontalGuide.hidden = !controlsVisible || !snapY;
-    if (snapX) verticalGuide.style.left = `${snapX.candidate}px`;
-    if (snapY) horizontalGuide.style.top = `${snapY.candidate}px`;
+    const canvas = frame.getBoundingClientRect();
+    if (snapX) {
+      verticalGuide.style.left = `${canvas.left + snapX.candidate * frameScale}px`;
+      verticalGuide.style.top = `${canvas.top}px`;
+      verticalGuide.style.height = `${canvas.height}px`;
+    }
+    if (snapY) {
+      horizontalGuide.style.top = `${canvas.top + snapY.candidate * frameScale}px`;
+      horizontalGuide.style.left = `${canvas.left}px`;
+      horizontalGuide.style.width = `${canvas.width}px`;
+    }
     updateSelection();
   }
 
@@ -1806,12 +2111,12 @@
     return calc ? Number(calc[1]) * freeSpace / 100 + (calc[2] === '-' ? -1 : 1) * Number(calc[3]) : null;
   }
 
-  function cropGeometry(element) {
+  function cropGeometry(element, proposedInsets = null) {
     const style = frame.contentWindow.getComputedStyle(element);
     const rect = element.getBoundingClientRect();
     const width = element.clientWidth - numericStyle(style.paddingLeft) - numericStyle(style.paddingRight);
     const height = element.clientHeight - numericStyle(style.paddingTop) - numericStyle(style.paddingBottom);
-    const insets = viewBoxInsets(style.getPropertyValue('object-view-box'));
+    const insets = proposedInsets ?? viewBoxInsets(style.getPropertyValue('object-view-box'));
     if (!insets || !element.naturalWidth || !element.naturalHeight || width <= 0 || height <= 0) return null;
     const [top, right, bottom, left] = insets;
     const sourceWidth = element.naturalWidth * (1 - left - right);
@@ -1826,9 +2131,41 @@
     if (positions.length !== 2) return null;
     const offsetX = positionOffset(positions[0], freeX), offsetY = positionOffset(positions[1], freeY);
     if (offsetX === null || offsetY === null || !Number.isFinite(freeX + freeY)) return null;
-    return { insets, positions, freeX, freeY, offsetX, offsetY,
+    return { insets, positions, freeX, freeY, offsetX, offsetY, width, height, renderedWidth, renderedHeight,
       fullX: renderedWidth / (1 - left - right), fullY: renderedHeight / (1 - top - bottom),
       scaleX: rect.width / element.offsetWidth || 1, scaleY: rect.height / element.offsetHeight || 1 };
+  }
+
+  function zoomAxis(frameLength, oldOffset, oldRendered, oldLeading, oldTrailing, newOffset, newRendered, newCropFraction) {
+    // Use the centre of the visible image, not the centre of the source.
+    // A contained image may leave empty space in the middle of the frame.
+    const visibleStart = Math.max(0, oldOffset);
+    const visibleEnd = Math.min(frameLength, oldOffset + oldRendered);
+    const anchor = visibleStart < visibleEnd ? (visibleStart + visibleEnd) / 2 : frameLength / 2;
+    const oldFraction = keepInRange((anchor - oldOffset) / oldRendered, 0, 1);
+    const sourcePoint = oldLeading + oldFraction * (1 - oldLeading - oldTrailing);
+    const newFraction = keepInRange((anchor - newOffset) / newRendered, 0, 1);
+    const remaining = 1 - newCropFraction;
+    const leading = keepInRange(sourcePoint - newFraction * newCropFraction, 0, remaining);
+    return [leading, remaining - leading];
+  }
+
+  function zoomAroundVisibleFocus(element, zoom) {
+    if (zoom === 100) return 'none';
+    const before = cropGeometry(element);
+    const fraction = 100 / zoom;
+    const inset = (1 - fraction) / 2;
+    // The size of the new crop determines its fitted dimensions and offsets;
+    // where its source rectangle begins does not affect that geometry.
+    const next = cropGeometry(element, [inset, inset, inset, inset]);
+    if (!before || !next) return null;
+    const [top, right, bottom, left] = before.insets;
+    const [newLeft, newRight] = zoomAxis(before.width, before.offsetX, before.renderedWidth, left, right,
+      next.offsetX, next.renderedWidth, fraction);
+    const [newTop, newBottom] = zoomAxis(before.height, before.offsetY, before.renderedHeight, top, bottom,
+      next.offsetY, next.renderedHeight, fraction);
+    const values = [newTop, newRight, newBottom, newLeft].map((v) => `${Number((v * 100).toFixed(6))}%`);
+    return `inset(${values.every((value) => value === values[0]) ? values[0] : values.join(' ')})`;
   }
 
   function enterCrop(element) {
@@ -1923,6 +2260,7 @@
       startY: event.clientY,
       width: rect.width,
       height: rect.height,
+      eventScale: frameScale,
       before: snapshotState(selected),
       element: selected,
       lockProportions: imageLayer(selected) && (event.shiftKey || lockedImageLayers.has(selected.dataset.devsignerLayer)),
@@ -1938,8 +2276,8 @@
 
   function resizePointer(event) {
     if (!resize || resize.pointerId !== event.pointerId) return;
-    const dx = event.clientX - resize.startX;
-    const dy = event.clientY - resize.startY;
+    const dx = (event.clientX - resize.startX) / resize.eventScale;
+    const dy = (event.clientY - resize.startY) / resize.eventScale;
     if (resize.lockProportions) {
       const horizontal = resize.direction.includes('e');
       const vertical = resize.direction.includes('s');
@@ -2147,6 +2485,10 @@
     finishImageFilter();
     leaveCrop();
     finishTextEdit();
+    runtimeEvents.abort();
+    removeEventListener('pointermove', resizePointer, true);
+    removeEventListener('pointerup', finishResize, true);
+    removeEventListener('pointercancel', finishResize, true);
     if (noticeTimer) clearTimeout(noticeTimer);
     clearGuides();
     selected?.removeAttribute('data-devsigner-selected');
@@ -2167,6 +2509,8 @@
     await Promise.all([restoreExperiment(), restoreProjectFolder()]);
     restoring = false;
     if (!host.isConnected) return;
+    renderDrafts();
+    if (options.showDrafts || (!lastStored && draftSummary.textContent.includes('other saved experiment'))) setDraftPanel(true);
 
     frameDocument.addEventListener('input', (event) => {
       if (activeTextEdit?.element.contains(event.target)) {
@@ -2376,7 +2720,13 @@
       imageError.textContent = 'Choose a zoom between 100% and 400%.';
       return;
     }
-    applyImageStyle('object-view-box', zoom === 100 ? 'none' : `inset(${50 * (1 - 100 / zoom)}%)`);
+    if (!imageLayer(selected) || viewMode !== 'experiment' || imageBusy || restoring) return;
+    const value = zoomAroundVisibleFocus(selected, zoom);
+    if (value === null) {
+      imageError.textContent = 'Cannot preserve the focal point for this image or custom crop. Use Position or Inline CSS.';
+      return;
+    }
+    applyImageStyle('object-view-box', value);
   });
   imageLock.addEventListener('change', () => {
     if (!imageLayer(selected) || viewMode !== 'experiment') return;
@@ -2418,15 +2768,30 @@
   downloadButton.addEventListener('click', () => exportExperiment({ download: true }));
   chooseProjectFolderButton.addEventListener('click', chooseProjectFolder);
   forgetProjectFolderButton.addEventListener('click', forgetProjectFolder);
+  draftsOpen.addEventListener('click', () => setDraftPanel(draftList.hidden));
+  draftReturn.addEventListener('click', () => {
+    if (!canSwitchDraft()) return;
+    exitDevsigner();
+    launchDevsigner({ showDrafts: true });
+  });
+  importButton.addEventListener('click', () => {
+    if (!draftBusy && !restoring) { importFile.value = ''; importFile.click(); }
+  });
+  importFile.addEventListener('change', () => {
+    const file = importFile.files[0]; importFile.value = '';
+    importExperiment(file);
+  });
+  addEventListener('storage', (event) => { if (event.key === null || event.key.startsWith(draftPrefix)) renderDrafts(); }, { signal: runtimeEvents.signal });
   editCopyButton.addEventListener('click', startCopyEdit);
   parentButton.addEventListener('click', () => { finishTextEdit();if (selected?.parentElement && meaningfulElement(selected.parentElement)) selectLayer(selected.parentElement); });
   revertLayerButton.addEventListener('click', revertSelectedLayer);
   addEventListener('resize', () => {
     clampFloatingPanel(topbar, toolbarAnchor);
     clampFloatingPanel(inspector);
+    fitCapture();
     updateSelection();
     positionExitHint();
-  });
+  }, { signal: runtimeEvents.signal });
   topbar.addEventListener('scroll', positionExitHint, { passive: true });
   addEventListener('keydown', (event) => {
     if (!host.isConnected) return;
@@ -2448,9 +2813,10 @@
       event.preventDefault();
       finishTextEdit();
     }
-  }, true);
+  }, { capture: true, signal: runtimeEvents.signal });
 
   frame.addEventListener('load', connectFrame, { once: true });
+  fitCapture();
   frame.srcdoc = frozenMarkup;
 
   window.__devsigner = {
@@ -2461,6 +2827,8 @@
     exportJSON: exportExperiment,
     state: () => ({
       layers: layers.size,
+      capture: { ...viewport, scale: frameScale },
+      draftLabel,
       history: history.map(({ layerId, type }) => ({ layerId, type })),
       historyCursor,
       viewMode,
