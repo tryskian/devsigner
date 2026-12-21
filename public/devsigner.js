@@ -1,4 +1,6 @@
 (function launchDevsigner(options = {}) {
+  const exitHoldDuration = 2000;
+  const exitHoldSeconds = exitHoldDuration / 1000;
   function restoreCanvasCursor(canvas) {
     if (!canvas) return;
     const id = 'devsigner-cursor-policy';
@@ -96,7 +98,7 @@
       /* The shared perimeter is drawn in the container's one-pixel padding.
          Exit recolours those same pixels without adding a second stroke. */
       .exit,.ui-exit{position:relative;touch-action:none;user-select:none}.exit::after,.ui-exit::after{content:"";position:absolute;inset:-1px;border:1px solid transparent;pointer-events:none}.exit[data-holding],.ui-exit[data-holding]{background:#b42318;color:#fff}.exit[data-holding]::after,.ui-exit[data-holding]::after{border-color:#b42318}
-      .exit-hint{position:fixed;z-index:32;width:228px;max-width:calc(100vw - 24px);padding:10px 12px;border:1px solid #b42318;background:#fefefe;color:#050505;box-shadow:0 7px 22px #05050518;font:600 11px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;pointer-events:none}.exit-hint[hidden]{display:none}.exit-hint-text{display:block;line-height:1.35}.exit-hold-track{--segment:8.333333%;height:12px;margin-top:8px;overflow:hidden;background:repeating-linear-gradient(to right,#dedbd8 0 calc(var(--segment) - 2px),transparent calc(var(--segment) - 2px) var(--segment))}.exit-hold-track[hidden]{display:none}.exit-hold-progress{height:100%;background:repeating-linear-gradient(to right,#b42318 0 calc(var(--segment) - 2px),transparent calc(var(--segment) - 2px) var(--segment));clip-path:inset(0 100% 0 0)}.exit-hint[data-holding] .exit-hold-progress{animation:devsigner-exit-hold var(--hold-duration,2400ms) steps(12,end) forwards}@keyframes devsigner-exit-hold{to{clip-path:inset(0 0 0 0)}}
+      .exit-hint{position:fixed;z-index:32;width:228px;max-width:calc(100vw - 24px);padding:10px 12px;border:1px solid #b42318;background:#fefefe;color:#050505;box-shadow:0 7px 22px #05050518;font:600 11px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;pointer-events:none}.exit-hint[hidden]{display:none}.exit-hint-text{display:block;line-height:1.35}.exit-hold-track{--segment:8.333333%;height:12px;margin-top:8px;overflow:hidden;background:repeating-linear-gradient(to right,#dedbd8 0 calc(var(--segment) - 2px),transparent calc(var(--segment) - 2px) var(--segment))}.exit-hold-track[hidden]{display:none}.exit-hold-progress{height:100%;background:repeating-linear-gradient(to right,#b42318 0 calc(var(--segment) - 2px),transparent calc(var(--segment) - 2px) var(--segment));clip-path:inset(0 100% 0 0)}.exit-hint[data-holding] .exit-hold-progress{animation:devsigner-exit-hold var(--hold-duration,${exitHoldDuration}ms) steps(12,end) forwards}@keyframes devsigner-exit-hold{to{clip-path:inset(0 0 0 0)}}
       .section-toggle,.drafts-open{display:flex;align-items:center;justify-content:space-between;gap:8px}.section-toggle{width:100%;min-height:24px;margin:0 0 6px;padding:0 3px;border:0;background:transparent;color:#666;text-align:left;font-size:9px;letter-spacing:.08em}.section-toggle:hover{background:#eee;color:#050505}.section-toggle[aria-expanded="false"]{margin-bottom:0}.section-toggle::after,.drafts-open::after{content:"";display:block;flex:0 0 auto;width:6px;height:6px;margin-right:3px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(-45deg)}.section-toggle[aria-expanded="true"]::after,.drafts-open[aria-expanded="true"]::after{transform:rotate(45deg);margin-top:-3px}.section-toggle[hidden],.section-content[hidden]{display:none}.declarations-toggle{margin-top:8px;padding-top:4px;border-top:1px solid #ddd}.draft-rows{max-height:180px;overflow:auto;overscroll-behavior:contain}.css-declarations{max-height:220px;overflow:auto;overscroll-behavior:contain}.css-declarations[hidden]{display:none}
       .editing-original .selection{opacity:.45}.editing-original .inspector{opacity:.7}
       .selection[hidden]{display:none}
@@ -111,14 +113,14 @@
       <div class="brand">Devsigner Beta 2<small>Frozen canvas proof</small></div>
       <div class="topbar-group"><button class="view-original" type="button" aria-pressed="false">Original</button><button class="view-experiment" type="button" aria-pressed="true">Experiment</button></div>
       <div class="topbar-group"><button class="toggle-controls" type="button" aria-controls="devsigner-inspector" aria-expanded="true">Hide controls</button><button class="hide-toolbar" type="button">Hide toolbar</button><button class="hide-ui" type="button">Hide both</button></div>
-      <div class="topbar-group topbar-group--end"><button class="reset" type="button" disabled>Reset</button><button class="exit" type="button" title="Hold for 2.4 seconds to exit" aria-describedby="devsigner-exit-description">Exit</button></div>
+      <div class="topbar-group topbar-group--end"><button class="reset" type="button" disabled>Reset</button><button class="exit" type="button" title="Hold for ${exitHoldSeconds} seconds to exit" aria-describedby="devsigner-exit-description">Exit</button></div>
       <div class="extra-controls" id="devsigner-extra-controls" role="group" aria-label="History and layer count" hidden>
         <div class="topbar-group"><button class="undo" type="button" disabled>Undo</button><button class="redo" type="button" disabled>Redo</button></div>
         <span class="layer-count">Freezing…</span>
       </div>
     </header>
-    <div class="ui-recovery" role="group" aria-label="Devsigner hidden controls" hidden><button class="ui-reveal" type="button">Show UI</button><button class="ui-exit" type="button" title="Hold for 2.4 seconds to exit" aria-describedby="devsigner-exit-description" hidden>Exit</button></div>
-    <span id="devsigner-exit-description" hidden>Press and hold for 2.4 seconds to exit. Your saved draft is retained.</span>
+    <div class="ui-recovery" role="group" aria-label="Devsigner hidden controls" hidden><button class="ui-reveal" type="button">Show UI</button><button class="ui-exit" type="button" title="Hold for ${exitHoldSeconds} seconds to exit" aria-describedby="devsigner-exit-description" hidden>Exit</button></div>
+    <span id="devsigner-exit-description" hidden>Press and hold for ${exitHoldSeconds} seconds to exit. Your saved draft is retained.</span>
     <div class="exit-hint" role="status" hidden><span class="exit-hint-text"></span><div class="exit-hold-track" aria-hidden="true" hidden><div class="exit-hold-progress"></div></div></div>
     <p class="save-warning" role="alert"></p>
     <aside id="devsigner-inspector" class="inspector" data-empty="true" aria-label="Selected layer controls">
@@ -239,7 +241,6 @@
   const exitHint = root.querySelector('.exit-hint');
   const exitHintText = root.querySelector('.exit-hint-text');
   const exitHoldTrack = root.querySelector('.exit-hold-track');
-  const exitHoldDuration = 2400;
   const cssForm = root.querySelector('.css-form');
   const cssPropertyInput = root.querySelector('.css-property');
   const cssValueInput = root.querySelector('.css-value');
@@ -383,7 +384,7 @@
     button.removeAttribute('data-holding');
     if (pointerId !== null && button.hasPointerCapture?.(pointerId)) button.releasePointerCapture(pointerId);
     hideExitHint();
-    if (showInstruction) showExitHint(button, 'Hold Exit for 2.4 seconds.');
+    if (showInstruction) showExitHint(button, `Hold Exit for ${exitHoldSeconds} seconds.`);
   }
 
   function beginExitHold(button, { pointerId = null, key = null } = {}) {

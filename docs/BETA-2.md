@@ -23,7 +23,7 @@ pair in the lower-right keeps Exit available next to **Show toolbar** (or
 just like the toolbar action. Hiding only the inspector still shows the single
 **Show controls** button and leaves Exit in the toolbar.
 
-Hold Exit for 2.4 seconds to close the overlay. A small, twelve-segment progress
+Hold Exit for 2 seconds to close the overlay. A small, twelve-segment progress
 indicator appears above the button; releasing or moving away early cancels
 it. Enter or Space can be held
 when the button is focused. Assistive virtual activation can confirm with a

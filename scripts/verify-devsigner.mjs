@@ -91,8 +91,11 @@ try {
   await assertExitStyle(toolbarExit(), page.locator('#devsigner .reset'));
   await toolbarExit().click();
   assert.ok(await page.locator('#devsigner').isVisible());
-  assert.match(await page.locator('#devsigner .exit-hint-text').textContent(), /Hold Exit for 2.4 seconds/);
+  assert.match(await page.locator('#devsigner .exit-hint-text').textContent(), /Hold Exit for 2 seconds/);
   assert.equal(await page.locator('#devsigner .exit-hold-track').isVisible(), false);
+  // The original shorter duration should no longer complete an exit.
+  await toolbarExit().click({ delay: 1500 });
+  assert.ok(await page.locator('#devsigner').isVisible());
   await toolbarExit().hover();
   await page.mouse.down();
   assert.equal(await page.locator('#devsigner .exit-hold-track').isVisible(), true);
@@ -106,7 +109,7 @@ try {
   assert.deepEqual(await progress.evaluate((element) => {
     const style = getComputedStyle(element);
     return [style.animationDuration, style.animationTimingFunction];
-  }), ['2.4s', 'steps(12)']);
+  }), ['2s', 'steps(12)']);
   await page.waitForFunction(() => {
     const progress = document.querySelector('#devsigner').shadowRoot.querySelector('.exit-hold-progress');
     const remaining = Number(getComputedStyle(progress).clipPath.match(/([\d.]+)%/)?.[1]);
@@ -114,7 +117,7 @@ try {
   }, null, { timeout: 1200 });
   await page.mouse.move(1, 1);
   await page.mouse.up();
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(2100);
   assert.ok(await page.locator('#devsigner').isVisible());
   assert.equal(await page.locator('#devsigner .exit-hold-track').isVisible(), false);
   assert.equal(await recovery().isVisible(), false);
@@ -190,7 +193,7 @@ try {
     }
     // Start a new experiment after each drag to check the default placement
     // independently of the panel's last dragged position.
-    await toolbarExit().click({ delay: 2500 });
+    await toolbarExit().click({ delay: 2100 });
     await page.waitForFunction(() => !window.__devsigner);
     await page.addScriptTag({ url: `${origin}/devsigner.js` });
     await page.waitForFunction(() => window.__devsigner?.state().layers > 0);
@@ -410,7 +413,7 @@ try {
   const recoveryHint = await hint.boundingBox(), recoveryButton = await recoveryExit().boundingBox();
   assert.ok(Math.abs(recoveryHint.x + recoveryHint.width - recoveryButton.x - recoveryButton.width - 1) < 1);
   assert.ok(Math.abs(recoveryButton.y - (recoveryHint.y + recoveryHint.height) - 9) < 1);
-  await recoveryExit().click({ delay: 2500 });
+  await recoveryExit().click({ delay: 2100 });
   await page.waitForFunction(() => !window.__devsigner);
   assert.equal(await page.locator('main').evaluate((element) => element.outerHTML), before);
   await page.close();
@@ -435,7 +438,7 @@ try {
   assert.equal((await page.evaluate(() => window.__devsigner.state())).history.length, 0);
   assert.equal(await saveStatus().isVisible(), false);
   assert.equal(await exportButton().isEnabled(), false);
-  await toolbarExit().click({ delay: 2500 });
+  await toolbarExit().click({ delay: 2100 });
   await page.waitForFunction(() => !window.__devsigner);
   await page.addScriptTag({ url: `${origin}/devsigner.js` });
   await page.waitForFunction(() => window.__devsigner?.state().layers > 0);
@@ -454,7 +457,7 @@ try {
   await assertDefaultPositions(12);
   await page.locator('#devsigner .hide-ui').click();
   await assertRecoveryPair('Show UI', 12);
-  await recoveryExit().click({ delay: 2500 });
+  await recoveryExit().click({ delay: 2100 });
   await page.waitForFunction(() => !window.__devsigner);
   assert.deepEqual(errors, []);
 

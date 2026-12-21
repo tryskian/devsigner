@@ -87,7 +87,7 @@ try {
   const exported = await downloadRecord();
   assert.deepEqual(Buffer.from(exported.assets[0].dataUrl.split(',')[1], 'base64'), replacement);
   assert.equal(exported.assets[0].id, originalAsset);
-  await controls('.exit').click({ delay: 2500 });
+  await controls('.exit').click({ delay: 2100 });
   await page.waitForFunction(() => !window.__devsigner);
 
   // A new browser viewport must discover, not silently replace, the older draft.
@@ -216,7 +216,7 @@ try {
   assert.equal(await controls('.draft-list').isVisible(), false);
   assert.match(await controls('.drafts-open').textContent(), /13/);
   assert.deepEqual(await records(), manyDrafts);
-  await controls('.exit').click({ delay: 2500 });
+  await controls('.exit').click({ delay: 2100 });
   await page.waitForFunction(() => !window.__devsigner);
   await page.addScriptTag({ url: `${origin}/devsigner.js` });
   await ready();
@@ -229,7 +229,7 @@ try {
   await frame().locator('h1').click();
   assert.equal(await toggle('text').getAttribute('aria-expanded'), 'false');
   assert.deepEqual(await records(), manyDrafts);
-  await controls('.exit').click({ delay: 2500 });
+  await controls('.exit').click({ delay: 2100 });
   await page.waitForFunction(() => !window.__devsigner);
   assert.equal(await page.locator('main').evaluate((el) => el.outerHTML), live);
   assert.deepEqual(errors, []);

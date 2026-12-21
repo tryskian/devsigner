@@ -231,7 +231,7 @@ on the origin or in-memory history, including when a layer is reverted or the dr
 Transient copy-edit saves do not delete still-reachable redo assets. This is
 targeted cleanup, not an exhaustive garbage collector for the whole origin.
 
-Holding **Exit** for 2.4 seconds closes the overlay and leaves the saved record
+Holding **Exit** for 2 seconds closes the overlay and leaves the saved record
 alone. **Reset** clears
 the current experiment and attempts to remove its saved draft, subject to the
 storage and stale-write checks. A mismatched saved record has a separate discard

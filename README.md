@@ -68,7 +68,7 @@ controls and persistent replacement assets. The current local milestone supports
 - independent collapsible inspector sections, with remembered preferences and
   bounded experiment and declaration lists;
 - Exit controls in the toolbar and alongside the reveal action whenever the
-  toolbar is hidden, with a deliberate 2.4-second hold to close;
+  toolbar is hidden, with a deliberate 2-second hold to close;
 - font size, line height and letter spacing;
 - small and large font-size steps;
 - alignment and case transforms;
@@ -118,7 +118,7 @@ non-destructive filters, including a live preview while dragging the sliders.
 
 Use **Export JSON** in the inspector to download the operations and any
 referenced replacement image data for handoff, or call
-`window.__devsigner.exportJSON()`. Hold **Exit** for 2.4 seconds to close and
+`window.__devsigner.exportJSON()`. Hold **Exit** for 2 seconds to close and
 keep the saved draft; **Reset** clears it.
 
 **Experiments** lists saved drafts for this page, including drafts from other
