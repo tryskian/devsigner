@@ -216,10 +216,29 @@ try {
   assert.equal(await controls('.draft-list').isVisible(), false);
   assert.match(await controls('.drafts-open').textContent(), /13/);
   assert.deepEqual(await records(), manyDrafts);
+  await controls('.drafts-open').click();
+  assert.ok(await controls('.draft-list').isVisible());
+  await toggle('session').click();
+  assert.equal(await toggle('session').getAttribute('aria-expanded'), 'false');
+  for (const selector of ['.export-json', '.project-export-settings', '.drafts-open', '.import-json', '.capture-summary', '.draft-list']) {
+    assert.equal(await controls(selector).isVisible(), false);
+  }
+  assert.equal(await controls('.drafts-open').getAttribute('aria-expanded'), 'true');
+  assert.equal(await controls('.session-count').textContent(), '13 saved');
+  assert.ok(await controls('.session-count').isVisible());
+  assert.deepEqual(await records(), manyDrafts);
+  await toggle('session').click();
+  assert.ok(await controls('.draft-list').isVisible());
+  await controls('.drafts-open').click();
+  await toggle('session').click();
   await controls('.exit').click({ delay: 2100 });
   await page.waitForFunction(() => !window.__devsigner);
   await page.addScriptTag({ url: `${origin}/devsigner.js` });
   await ready();
+  assert.equal(await toggle('session').getAttribute('aria-expanded'), 'false');
+  assert.ok(await controls('.session-count').isVisible());
+  assert.equal(await controls('.export-json').isVisible(), false);
+  await toggle('session').click();
   assert.equal(await controls('.draft-list').isVisible(), false);
   assert.match(await controls('.draft-summary').textContent(), /13 other saved experiments/);
   await hero().click();
@@ -233,7 +252,7 @@ try {
   await page.waitForFunction(() => !window.__devsigner);
   assert.equal(await page.locator('main').evaluate((el) => el.outerHTML), live);
   assert.deepEqual(errors, []);
-  console.log('PASS: other-viewport draft discovery, exact capture reopening at fitted scale, scaled selection and resize, separate JSON import with fresh image assets, re-export, isolated reset, wrong-URL and baseline mismatch recovery, collapsible inspector and bounded experiment list, persistent section preferences, original draft retained and live page unchanged.');
+  console.log('PASS: other-viewport draft discovery, exact capture reopening at fitted scale, scaled selection and resize, separate JSON import with fresh image assets, re-export, isolated reset, wrong-URL and baseline mismatch recovery, collapsible inspector, experiment and export controls, bounded nested experiment list, persistent section preferences, original draft retained and live page unchanged.');
 } finally {
   await browser.close();
   await new Promise((resolve) => fixture.close(resolve));

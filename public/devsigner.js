@@ -100,6 +100,7 @@
       .exit,.ui-exit{position:relative;touch-action:none;user-select:none}.exit::after,.ui-exit::after{content:"";position:absolute;inset:-1px;border:1px solid transparent;pointer-events:none}.exit[data-holding],.ui-exit[data-holding]{background:#b42318;color:#fff}.exit[data-holding]::after,.ui-exit[data-holding]::after{border-color:#b42318}
       .exit-hint{position:fixed;z-index:32;width:228px;max-width:calc(100vw - 24px);padding:10px 12px;border:1px solid #b42318;background:#fefefe;color:#050505;box-shadow:0 7px 22px #05050518;font:600 11px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;pointer-events:none}.exit-hint[hidden]{display:none}.exit-hint-text{display:block;line-height:1.35}.exit-hold-track{--segment:8.333333%;height:12px;margin-top:8px;overflow:hidden;background:repeating-linear-gradient(to right,#dedbd8 0 calc(var(--segment) - 2px),transparent calc(var(--segment) - 2px) var(--segment))}.exit-hold-track[hidden]{display:none}.exit-hold-progress{height:100%;background:repeating-linear-gradient(to right,#b42318 0 calc(var(--segment) - 2px),transparent calc(var(--segment) - 2px) var(--segment));clip-path:inset(0 100% 0 0)}.exit-hint[data-holding] .exit-hold-progress{animation:devsigner-exit-hold var(--hold-duration,${exitHoldDuration}ms) steps(12,end) forwards}@keyframes devsigner-exit-hold{92%,100%{clip-path:inset(0 0 0 0)}}
       .section-toggle,.drafts-open{display:flex;align-items:center;justify-content:space-between;gap:8px}.section-toggle{width:100%;min-height:24px;margin:0 0 6px;padding:0 3px;border:0;background:transparent;color:#666;text-align:left;font-size:9px;letter-spacing:.08em}.section-toggle:hover{background:#eee;color:#050505}.section-toggle[aria-expanded="false"]{margin-bottom:0}.section-toggle::after,.drafts-open::after{content:"";display:block;flex:0 0 auto;width:6px;height:6px;margin-right:3px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(-45deg)}.section-toggle[aria-expanded="true"]::after,.drafts-open[aria-expanded="true"]::after{transform:rotate(45deg);margin-top:-3px}.section-toggle[hidden],.section-content[hidden]{display:none}.declarations-toggle{margin-top:8px;padding-top:4px;border-top:1px solid #ddd}.draft-rows{max-height:180px;overflow:auto;overscroll-behavior:contain}.css-declarations{max-height:220px;overflow:auto;overscroll-behavior:contain}.css-declarations[hidden]{display:none}
+      .session-controls{margin-top:6px}.session-toggle .session-count{margin-left:auto;font-weight:500;letter-spacing:0;text-transform:none}.session-toggle[aria-expanded="true"] .session-count,.session-count:empty{display:none}
       .editing-original .selection{opacity:.45}.editing-original .inspector{opacity:.7}
       .selection[hidden]{display:none}
       @media(max-width:760px){:host{--panel-edge:12px}.brand{display:none}}
@@ -125,6 +126,9 @@
     <p class="save-warning" role="alert"></p>
     <aside id="devsigner-inspector" class="inspector" data-empty="true" aria-label="Selected layer controls">
       <div class="inspector-header"><h2 class="layer-name">Select a layer</h2><button class="hide-controls" type="button">Hide</button></div>
+      <section class="session-controls" aria-label="Experiments and export">
+      <button class="section-toggle session-toggle" data-section="session" type="button" aria-expanded="true" aria-controls="devsigner-session-content"><span>Experiments &amp; export</span><span class="session-count"></span></button>
+      <div class="section-content" id="devsigner-session-content">
       <div class="experiment-actions">
         <p class="save-status" role="status"></p>
         <div class="export-actions"><button class="download-json" type="button" hidden disabled>Download</button><button class="export-json" type="button" disabled>Export JSON</button></div>
@@ -133,6 +137,8 @@
       <div class="draft-actions"><button class="drafts-open" type="button" aria-expanded="false" aria-controls="devsigner-drafts" disabled>Experiments</button><button class="import-json" type="button" disabled>Open JSON</button><input class="import-file" type="file" accept=".json,application/json" hidden></div>
       <p class="capture-summary"></p><p class="draft-summary" role="status"></p><p class="draft-message" role="status"></p>
       <section id="devsigner-drafts" class="draft-list" aria-label="Saved experiments" hidden><div class="draft-rows"></div><button class="draft-return" type="button" hidden>Use current viewport</button></section>
+      </div>
+      </section>
       <p class="inspector-empty">Click a rendered element to inspect geometry, typography and inline CSS.</p>
       <div class="inspector-body" hidden>
         <div class="geometry"><div class="metric"><span>X</span><output data-metric="x">0</output></div><div class="metric"><span>Y</span><output data-metric="y">0</output></div><div class="metric"><span>W</span><output data-metric="width">0</output></div><div class="metric"><span>H</span><output data-metric="height">0</output></div></div>
@@ -201,6 +207,7 @@
   const captureSummary = root.querySelector('.capture-summary');
   const draftMessage = root.querySelector('.draft-message');
   const draftReturn = root.querySelector('.draft-return');
+  const sessionCount = root.querySelector('.session-count');
   const sectionToggles = [...root.querySelectorAll('.section-toggle')];
   const declarationsToggle = root.querySelector('.declarations-toggle');
   const importButton = root.querySelector('.import-json');
@@ -493,7 +500,7 @@
   function readSectionPreferences() {
     try {
       const value = JSON.parse(localStorage.getItem(inspectorPreferencesKey) || '{}');
-      return Object.fromEntries(['experiments', 'text', 'image', 'css', 'declarations']
+      return Object.fromEntries(['session', 'experiments', 'text', 'image', 'css', 'declarations']
         .filter((key) => typeof value?.[key] === 'boolean').map((key) => [key, value[key]]));
     } catch { return {}; }
   }
@@ -527,6 +534,7 @@
       drafts = [];
     }
     draftsOpen.textContent = drafts.length ? `Experiments (${drafts.length})` : 'Experiments';
+    sessionCount.textContent = drafts.length ? `${drafts.length} saved` : '';
     draftsOpen.disabled = restoring || draftBusy;
     importButton.disabled = restoring || draftBusy;
     draftReturn.hidden = !fixedCapture && storageKey === defaultDraftKey(viewport);
@@ -2814,7 +2822,7 @@
   forgetProjectFolderButton.addEventListener('click', forgetProjectFolder);
   draftsOpen.addEventListener('click', () => setDraftPanel(draftList.hidden, true));
   for (const toggle of sectionToggles) {
-    setSectionOpen(toggle, sectionPreferences[toggle.dataset.section] ?? true);
+    setSectionOpen(toggle, toggle.dataset.section === 'session' && options.showDrafts ? true : (sectionPreferences[toggle.dataset.section] ?? true));
     toggle.addEventListener('click', () => setSectionOpen(toggle, toggle.getAttribute('aria-expanded') !== 'true', true));
   }
   draftReturn.addEventListener('click', () => {
