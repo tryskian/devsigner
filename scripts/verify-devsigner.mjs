@@ -413,8 +413,15 @@ try {
   const recoveryHint = await hint.boundingBox(), recoveryButton = await recoveryExit().boundingBox();
   assert.ok(Math.abs(recoveryHint.x + recoveryHint.width - recoveryButton.x - recoveryButton.width - 1) < 1);
   assert.ok(Math.abs(recoveryButton.y - (recoveryHint.y + recoveryHint.height) - 9) < 1);
-  await recoveryExit().click({ delay: 2100 });
+  // Keep the completed twelfth segment visible before removing the overlay.
+  await recoveryExit().hover();
+  await page.mouse.down();
+  await page.waitForFunction(() => {
+    const progress = document.querySelector('#devsigner')?.shadowRoot.querySelector('.exit-hold-progress');
+    return progress && /^inset\(0(?:px|%)?(?: 0(?:px|%)?){0,3}\)$/.test(getComputedStyle(progress).clipPath);
+  }, null, { timeout: 2200 });
   await page.waitForFunction(() => !window.__devsigner);
+  await page.mouse.up();
   assert.equal(await page.locator('main').evaluate((element) => element.outerHTML), before);
   await page.close();
   page = await context.newPage();
@@ -480,6 +487,7 @@ try {
     exitRequiresHoldAndCancelsOnPointerLeave: true,
     keyboardHoldToExit: true,
     exitProgressAnchoredAndSegmented: true,
+    exitProgressCompletesBeforeClose: true,
     restoredAfterClosingTab: true,
     resetClearedSavedExperiment: true,
     sourceUnchanged: after === before,
