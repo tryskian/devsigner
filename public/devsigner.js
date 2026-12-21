@@ -97,6 +97,7 @@
          Exit recolours those same pixels without adding a second stroke. */
       .exit,.ui-exit{position:relative;touch-action:none;user-select:none}.exit::after,.ui-exit::after{content:"";position:absolute;inset:-1px;border:1px solid transparent;pointer-events:none}.exit[data-holding],.ui-exit[data-holding]{background:#b42318;color:#fff}.exit[data-holding]::after,.ui-exit[data-holding]::after{border-color:#b42318}
       .exit-hint{position:fixed;z-index:32;width:228px;max-width:calc(100vw - 24px);padding:10px 12px;border:1px solid #b42318;background:#fefefe;color:#050505;box-shadow:0 7px 22px #05050518;font:600 11px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;pointer-events:none}.exit-hint[hidden]{display:none}.exit-hint-text{display:block;line-height:1.35}.exit-hold-track{--segment:8.333333%;height:12px;margin-top:8px;overflow:hidden;background:repeating-linear-gradient(to right,#dedbd8 0 calc(var(--segment) - 2px),transparent calc(var(--segment) - 2px) var(--segment))}.exit-hold-track[hidden]{display:none}.exit-hold-progress{height:100%;background:repeating-linear-gradient(to right,#b42318 0 calc(var(--segment) - 2px),transparent calc(var(--segment) - 2px) var(--segment));clip-path:inset(0 100% 0 0)}.exit-hint[data-holding] .exit-hold-progress{animation:devsigner-exit-hold var(--hold-duration,2400ms) steps(12,end) forwards}@keyframes devsigner-exit-hold{to{clip-path:inset(0 0 0 0)}}
+      .section-toggle,.drafts-open{display:flex;align-items:center;justify-content:space-between;gap:8px}.section-toggle{width:100%;min-height:24px;margin:0 0 6px;padding:0 3px;border:0;background:transparent;color:#666;text-align:left;font-size:9px;letter-spacing:.08em}.section-toggle:hover{background:#eee;color:#050505}.section-toggle[aria-expanded="false"]{margin-bottom:0}.section-toggle::after,.drafts-open::after{content:"";display:block;flex:0 0 auto;width:6px;height:6px;margin-right:3px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(-45deg)}.section-toggle[aria-expanded="true"]::after,.drafts-open[aria-expanded="true"]::after{transform:rotate(45deg);margin-top:-3px}.section-toggle[hidden],.section-content[hidden]{display:none}.declarations-toggle{margin-top:8px;padding-top:4px;border-top:1px solid #ddd}.draft-rows{max-height:180px;overflow:auto;overscroll-behavior:contain}.css-declarations{max-height:220px;overflow:auto;overscroll-behavior:contain}.css-declarations[hidden]{display:none}
       .editing-original .selection{opacity:.45}.editing-original .inspector{opacity:.7}
       .selection[hidden]{display:none}
       @media(max-width:760px){:host{--panel-edge:12px}.brand{display:none}}
@@ -134,14 +135,17 @@
       <div class="inspector-body" hidden>
         <div class="geometry"><div class="metric"><span>X</span><output data-metric="x">0</output></div><div class="metric"><span>Y</span><output data-metric="y">0</output></div><div class="metric"><span>W</span><output data-metric="width">0</output></div><div class="metric"><span>H</span><output data-metric="height">0</output></div></div>
         <section class="text-controls" hidden aria-label="Text formatting">
-          <strong class="text-controls-title">Text formatting</strong>
+          <button class="section-toggle" type="button" data-section="text" aria-expanded="true" aria-controls="devsigner-text-content">Text formatting</button>
+          <div class="section-content" id="devsigner-text-content">
           <div class="text-measures"><label class="text-field">Size<input class="font-size" type="number" min="1" max="1200" step="0.1"></label><label class="text-field">Leading<input class="line-height" type="number" min="1" max="1600" step="0.1"></label><label class="text-field">Tracking<input class="letter-spacing" type="number" min="-100" max="300" step="0.1"></label></div>
           <div class="text-size-actions" aria-label="Font size adjustments"><button type="button" data-size-delta="-8">−8</button><button type="button" data-size-delta="-2">−2</button><button type="button" data-size-delta="2">+2</button><button type="button" data-size-delta="8">+8</button></div>
           <div class="text-selects"><label class="text-field">Case<select class="text-transform"><option value="none">None</option><option value="uppercase">Uppercase</option><option value="lowercase">Lowercase</option><option value="capitalize">Capitalize</option></select></label><label class="text-field">Align<select class="text-align"><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option><option value="justify">Justify</option></select></label></div>
           <div class="text-format-actions"><button class="format-bold" type="button" aria-pressed="false">Bold</button><button class="format-italic" type="button" aria-pressed="false">Italic</button><button class="format-underline" type="button" aria-pressed="false">Underline</button><button class="format-strike" type="button" aria-pressed="false">Strike</button></div>
+          </div>
         </section>
         <section class="image-controls" hidden aria-label="Image controls">
-          <strong class="text-controls-title">Image</strong>
+          <button class="section-toggle" type="button" data-section="image" aria-expanded="true" aria-controls="devsigner-image-content">Image</button>
+          <div class="section-content" id="devsigner-image-content">
           <p class="image-source"></p>
           <button class="replace-image" type="button">Replace image</button>
           <input class="image-file" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/bmp" hidden>
@@ -155,13 +159,17 @@
             <label class="image-filter-range"><span>Contrast</span><output class="image-contrast-value" aria-hidden="true">100%</output><input class="image-contrast" type="range" min="0" max="200" step="1" value="100"></label>
           </div>
           <p class="image-error" role="alert"></p>
+          </div>
         </section>
         <section class="css-controls" aria-label="Inline CSS">
-          <strong class="css-controls-title">Inline CSS</strong>
+          <button class="section-toggle" type="button" data-section="css" aria-expanded="true" aria-controls="devsigner-css-content">Inline CSS</button>
+          <div class="section-content" id="devsigner-css-content">
           <form class="css-form"><input class="css-property" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="devsigner-css-suggestions" autocomplete="off" spellcheck="false" placeholder="property" aria-label="CSS property"><input class="css-value" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="devsigner-css-suggestions" autocomplete="off" spellcheck="false" placeholder="value" aria-label="CSS value"><button class="apply-css" type="submit">Apply</button><div id="devsigner-css-suggestions" class="css-suggestions" role="listbox" aria-label="CSS suggestions" hidden></div></form>
           <button class="css-read" type="button">Read computed value</button>
           <p class="css-error" role="alert"></p>
-          <div class="css-declarations" aria-label="Inline declarations"></div>
+          <button class="section-toggle declarations-toggle" data-section="declarations" type="button" aria-expanded="true" aria-controls="devsigner-css-declarations" hidden>Declarations</button>
+          <div id="devsigner-css-declarations" class="css-declarations" aria-label="Inline declarations"></div>
+          </div>
         </section>
         <div class="inspector-actions"><button class="edit-copy" type="button">Edit copy</button><button class="select-parent" type="button">Parent</button><button class="revert-layer" type="button">Revert layer</button></div>
         <p class="inspector-note">Drag the object or its label to move it. Use the handles to resize. Double-click simple text to edit it.</p>
@@ -191,6 +199,8 @@
   const captureSummary = root.querySelector('.capture-summary');
   const draftMessage = root.querySelector('.draft-message');
   const draftReturn = root.querySelector('.draft-return');
+  const sectionToggles = [...root.querySelectorAll('.section-toggle')];
+  const declarationsToggle = root.querySelector('.declarations-toggle');
   const importButton = root.querySelector('.import-json');
   const importFile = root.querySelector('.import-file');
   const inspector = root.querySelector('.inspector');
@@ -261,11 +271,13 @@
   const projectExportSupported = window.isSecureContext && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
     && typeof window.showDirectoryPicker === 'function';
   const draftPrefix = 'devsigner:experiment:v1:';
+  const inspectorPreferencesKey = 'devsigner:inspector-sections:v1';
   const viewport = options.viewport || { width: innerWidth, height: innerHeight, devicePixelRatio };
   const defaultDraftKey = (capture) => `${draftPrefix}${capture.width}x${capture.height}@${capture.devicePixelRatio}:${pageUrl}`;
   const storageKey = options.storageKey || defaultDraftKey(viewport);
   const fixedCapture = Boolean(options.viewport);
   const runtimeEvents = new AbortController();
+  const sectionPreferences = readSectionPreferences();
   let frameScale = 1;
   let draftBusy = false;
   let draftLabel = options.imported?.label || '';
@@ -477,9 +489,32 @@
     draftMessage.toggleAttribute('data-error', error);
   }
 
-  function setDraftPanel(open) {
+  function readSectionPreferences() {
+    try {
+      const value = JSON.parse(localStorage.getItem(inspectorPreferencesKey) || '{}');
+      return Object.fromEntries(['experiments', 'text', 'image', 'css', 'declarations']
+        .filter((key) => typeof value?.[key] === 'boolean').map((key) => [key, value[key]]));
+    } catch { return {}; }
+  }
+
+  function rememberSection(key, open) {
+    sectionPreferences[key] = open;
+    try { localStorage.setItem(inspectorPreferencesKey, JSON.stringify({ ...readSectionPreferences(), [key]: open })); }
+    catch { /* A blocked preference store must not prevent collapsing. */ }
+  }
+
+  function setSectionOpen(toggle, open, remember = false) {
+    const content = root.getElementById(toggle.getAttribute('aria-controls'));
+    toggle.setAttribute('aria-expanded', String(open));
+    content.hidden = !open;
+    if (!open && toggle.dataset.section === 'css') closeCssSuggestions();
+    if (remember) rememberSection(toggle.dataset.section, open);
+  }
+
+  function setDraftPanel(open, remember = false) {
     draftList.hidden = !open;
     draftsOpen.setAttribute('aria-expanded', String(open));
+    if (remember) rememberSection('experiments', open);
     if (open) renderDrafts();
   }
 
@@ -498,6 +533,7 @@
     const others = drafts.filter((draft) => draft.key !== storageKey);
     draftSummary.textContent = storageUnavailable ? 'Local drafts unavailable in this browser.'
       : others.length ? `${others.length} other saved experiment${others.length === 1 ? '' : 's'} for this page.` : '';
+    const previousScroll = draftRows.scrollTop;
     draftRows.replaceChildren();
     if (!drafts.length) {
       const empty = document.createElement('p');
@@ -527,6 +563,7 @@
       }
       draftRows.append(row);
     }
+    draftRows.scrollTop = previousScroll;
   }
 
   function canSwitchDraft() {
@@ -1389,7 +1426,9 @@
   }
 
   function updateCssDeclarations() {
+    const previousScroll = cssDeclarations.scrollTop;
     cssDeclarations.replaceChildren();
+    declarationsToggle.hidden = true;
     if (!selected) return;
     const properties = Array.from({ length: selected.style.length }, (_, index) => selected.style.item(index)).reverse();
     // Display the most recently changed declarations first, without changing
@@ -1414,6 +1453,8 @@
       }
     }
     ordered.push(...remaining);
+    declarationsToggle.hidden = ordered.length === 0;
+    declarationsToggle.textContent = `Declarations (${ordered.length})`;
     for (const property of ordered) {
       const row = document.createElement('div');
       row.className = 'css-declaration';
@@ -1428,6 +1469,7 @@
       row.append(declaration, remove);
       cssDeclarations.append(row);
     }
+    cssDeclarations.scrollTop = previousScroll;
   }
 
   // CSSOM provides the actual property names and computed values, but not a
@@ -2510,7 +2552,8 @@
     restoring = false;
     if (!host.isConnected) return;
     renderDrafts();
-    if (options.showDrafts || (!lastStored && draftSummary.textContent.includes('other saved experiment'))) setDraftPanel(true);
+    const autoOpenDrafts = options.showDrafts || (!lastStored && draftSummary.textContent.includes('other saved experiment'));
+    setDraftPanel(options.showDrafts || (sectionPreferences.experiments ?? autoOpenDrafts));
 
     frameDocument.addEventListener('input', (event) => {
       if (activeTextEdit?.element.contains(event.target)) {
@@ -2768,7 +2811,11 @@
   downloadButton.addEventListener('click', () => exportExperiment({ download: true }));
   chooseProjectFolderButton.addEventListener('click', chooseProjectFolder);
   forgetProjectFolderButton.addEventListener('click', forgetProjectFolder);
-  draftsOpen.addEventListener('click', () => setDraftPanel(draftList.hidden));
+  draftsOpen.addEventListener('click', () => setDraftPanel(draftList.hidden, true));
+  for (const toggle of sectionToggles) {
+    setSectionOpen(toggle, sectionPreferences[toggle.dataset.section] ?? true);
+    toggle.addEventListener('click', () => setSectionOpen(toggle, toggle.getAttribute('aria-expanded') !== 'true', true));
+  }
   draftReturn.addEventListener('click', () => {
     if (!canSwitchDraft()) return;
     exitDevsigner();

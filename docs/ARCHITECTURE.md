@@ -44,6 +44,11 @@ controls within the same inspector. Explicit image crop mode separates interior
 panning from frame movement; grayscale, brightness and contrast edit the image's
 computed CSS filter chain with reversible before/after style operations.
 
+Inspector disclosure preferences live separately in the origin's
+`devsigner:inspector-sections:v1` localStorage entry. Collapsing sections does
+not change the selected layer, the saved draft or operation history. Experiments
+and declarations have bounded scroll areas when expanded.
+
 ## Current state
 
 ```text

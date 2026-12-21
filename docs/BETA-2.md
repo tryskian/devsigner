@@ -9,6 +9,12 @@ lower-right, both with equal 30 px edge spacing. Narrow windows use equal
 12 px spacing. Both panels remain independently movable; a dragged toolbar
 still tracks changes in viewport size.
 
+Click the inspector headings to collapse or expand Experiments, Text
+formatting, Image, Inline CSS, or its Declarations list independently. Long
+experiment and declaration lists scroll within their sections. The browser
+remembers explicit section preferences per site origin; these preferences
+are separate from the experiment, its history and its exported JSON.
+
 **Exit** shares the toolbar's monochrome styling, single-stroke outline and
 button height. It turns red only during an active hold. When the toolbar is
 hidden, a compact recovery
