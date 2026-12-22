@@ -129,7 +129,11 @@ requires its own selection. Chrome controls and may renew the write permission.
 **Export JSON** writes a new dated file to the linked directory rather than
 overwriting a previous export. The filename uses local export date and time,
 page title and a unique suffix. **Download** still creates the same dated
-artifact without folder storage. **Change folder** selects another destination;
+artifact without folder storage. Click the linked folder label or **View
+exports** in the save confirmation to inspect the actual dated exports, newest
+first, and download a saved file without rewriting it. The folder label is a
+relative location; Chrome does not expose its absolute filesystem path.
+**Change folder** selects another destination even if it has the same name;
 **Unlink** forgets the destination without deleting files. No folder is assigned
 automatically and the loopback service never receives the path or writes files.
 This is explicit artifact storage, not autosave to the project or modification
@@ -161,6 +165,11 @@ created two distinct dated files in a temporary macOS folder, including a
 repeat export after reloading the page with the original folder choice retained.
 Both files were checked against the expected JSON and the test directory was
 removed. No actual website repository was used for that proof.
+
+The export drawer verifier also checks the clickable save confirmation,
+newest-first listing, exact existing-file downloads, switching between
+different destinations with the same folder name, permission denial and
+unlinking without touching the saved files.
 
 On 20 December, the image verifier additionally checked interior panning at
 ordinary and zoomed fits, unchanged frame bounds, one history operation per

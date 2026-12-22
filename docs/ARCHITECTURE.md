@@ -93,8 +93,11 @@ inspector to `.devsigner/exports/` inside a trusted local website's project.
 The browser remembers only that subfolder handle, per origin, in a separate
 IndexedDB settings store. A request to export writes a unique dated JSON file
 there when permission is granted, otherwise the independent download option is
-available. The loopback server neither stores the draft nor receives filesystem
-paths or writes exports.
+available. The export drawer enumerates only dated Devsigner files within the
+linked output handle and can download a selected file without reserializing it.
+The folder label and save confirmation open the same drawer; neither exposes or
+assumes an absolute filesystem path. The loopback server neither stores the
+draft nor receives filesystem paths or writes exports.
 
 ## Layer selection
 

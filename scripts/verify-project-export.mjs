@@ -27,6 +27,7 @@ try {
     window.__pickerCalls = 0;
     window.__cancelPicker = false;
     window.__denyFolder = false;
+    window.__alternateFolder = false;
     const originalQuery = FileSystemHandle.prototype.queryPermission;
     const originalRequest = FileSystemHandle.prototype.requestPermission;
     FileSystemHandle.prototype.queryPermission = function (options) {
@@ -41,7 +42,9 @@ try {
       window.__pickerCalls += 1;
       if (window.__cancelPicker) throw new DOMException('Cancelled', 'AbortError');
       if (options.mode !== 'readwrite') throw new Error('Wrong permission mode');
-      return (await navigator.storage.getDirectory()).getDirectoryHandle('project-fixture', { create: true });
+      const root = await navigator.storage.getDirectory();
+      const parent = window.__alternateFolder ? await root.getDirectoryHandle('alternate', { create: true }) : root;
+      return parent.getDirectoryHandle('project-fixture', { create: true });
     };
   });
 
@@ -67,6 +70,12 @@ try {
     for await (const [name, handle] of dir.entries()) if (handle.kind === 'file') entries.push({ name, text: await (await handle.getFile()).text() });
     return entries.sort((a, b) => a.name.localeCompare(b.name));
   });
+  const listedExports = () => control('.export-file-row span').allTextContents();
+  async function openFolderList(count) {
+    await control('.project-export-path').click();
+    await page.waitForFunction(expected => document.querySelector('#devsigner').shadowRoot.querySelector('.export-file-rows').children.length === expected
+      && !document.querySelector('#devsigner').shadowRoot.querySelector('.export-drawer-status').textContent.includes('Reading'), count);
+  }
   async function exportToProject() {
     await control('.export-json').click();
     await page.waitForFunction(() => {
@@ -116,15 +125,30 @@ try {
     };
   }));
   assert.deepEqual(stored, { projectName: 'project-fixture', directoryName: 'exports' });
+  await openFolderList(0);
+  assert.match(await control('.export-drawer-status').textContent(), /No saved exports/);
+  assert.match(await control('.export-drawer-location').textContent(), /relative folder label/);
+  await control('.export-drawer-close').click();
   await exportToProject();
   const first = await files();
   assert.equal(first.length, 1);
   assert.match(first[0].name, /^devsigner-\d{4}-\d{2}-\d{2}_\d{6}-\d{3}-.*\.json$/);
   assert.deepEqual(JSON.parse(first[0].text), fallback);
+  await control('.notice-action').click();
+  await page.waitForFunction(() => document.querySelector('#devsigner').shadowRoot.querySelector('.export-file-rows').children.length === 1);
+  assert.deepEqual(await listedExports(), [first[0].name]);
   await exportToProject();
   const second = await files();
   assert.equal(second.length, 2);
   assert.ok(second.some(entry => entry.name === first[0].name && entry.text === first[0].text));
+  await page.waitForFunction(() => document.querySelector('#devsigner').shadowRoot.querySelector('.export-file-rows').children.length === 2);
+  assert.deepEqual(await listedExports(), second.map(entry => entry.name).reverse());
+  const savedDownload = page.waitForEvent('download');
+  await control('.export-file-row').first().getByRole('button').click();
+  const savedFile = await savedDownload;
+  assert.equal(savedFile.suggestedFilename(), second[1].name);
+  assert.equal(await readFile(await savedFile.path(), 'utf8'), second[1].text);
+  assert.deepEqual(await files(), second);
   assert.equal(await page.locator('main').evaluate(el => el.outerHTML), live);
   assert.equal((await state()).history.length, 1);
 
@@ -143,6 +167,26 @@ try {
   assert.equal((await download('.download-json')).sourceUrl, `${origin}/other`);
   assert.equal((await files()).length, 3);
 
+  // Changing to another directory with the same basename still changes the
+  // actual linked destination; its live contents distinguish the two.
+  await page.evaluate(() => { window.__alternateFolder = true; });
+  await control('.choose-project-folder').click();
+  await page.waitForFunction(() => !document.querySelector('#devsigner').shadowRoot.querySelector('.choose-project-folder').disabled);
+  await openFolderList(0);
+  assert.match(await control('.export-drawer-status').textContent(), /No saved exports/);
+  await exportToProject();
+  await page.waitForFunction(() => document.querySelector('#devsigner').shadowRoot.querySelector('.export-file-rows').children.length === 1);
+  const otherFiles = await listedExports();
+  assert.equal(otherFiles.length, 1);
+  assert.ok(!third.some(entry => entry.name === otherFiles[0]));
+  assert.deepEqual(await files(), third);
+  await page.evaluate(() => { window.__alternateFolder = false; });
+  await control('.choose-project-folder').click();
+  await page.waitForFunction(() => !document.querySelector('#devsigner').shadowRoot.querySelector('.choose-project-folder').disabled);
+  await openFolderList(3);
+  assert.deepEqual(await listedExports(), third.map(entry => entry.name).reverse());
+  await control('.export-drawer-close').click();
+
   // A cancelled picker and denied permission preserve the linked destination,
   // existing exports and local changes; the separate download remains usable.
   await page.evaluate(() => { window.__cancelPicker = true; });
@@ -150,14 +194,20 @@ try {
   await page.waitForFunction(() => !document.querySelector('#devsigner').shadowRoot.querySelector('.choose-project-folder').disabled);
   assert.match(await control('.project-export-status').textContent(), /project-fixture\/\.devsigner\/exports/);
   await page.evaluate(() => { window.__denyFolder = true; });
+  await control('.project-export-path').click();
+  await page.waitForFunction(() => document.querySelector('#devsigner').shadowRoot.querySelector('.export-drawer-status').textContent.includes('access was not granted'));
+  assert.deepEqual(await listedExports(), []);
+  await control('.export-drawer-close').click();
   await control('.export-json').click();
   await page.waitForFunction(() => document.querySelector('#devsigner').shadowRoot.querySelector('.project-export-status').textContent.includes('permission was not granted'));
   assert.equal((await files()).length, 3);
   assert.equal((await state()).history.length, 1);
   await download('.download-json');
   await page.evaluate(() => { window.__denyFolder = false; });
+  await openFolderList(3);
   await control('.forget-project-folder').click();
   await page.waitForFunction(() => document.querySelector('#devsigner').shadowRoot.querySelector('.download-json').hidden);
+  assert.equal(await control('.project-export-drawer').isVisible(), false);
   assert.equal((await files()).length, 3);
   await page.close();
   await open('/other');
@@ -166,7 +216,7 @@ try {
   await download('.export-json');
   assert.equal((await files()).length, 3);
   assert.deepEqual(errors, []);
-  console.log('PASS: dated downloads, project-folder creation, real browser directory-handle persistence, image data, unique dated files, same-origin reuse across pages and reopened tabs, cancellation, denied permission, download fallback, unlink without deleting files, and unchanged live source.');
+  console.log('PASS: dated downloads, project-folder creation, real browser directory-handle persistence, live export drawer and clickable save receipt, newest-first saved files, exact file downloads, same-name folder switching, image data, unique dated files, same-origin reuse across pages and reopened tabs, cancellation, denied permission, download fallback, unlink without deleting files, and unchanged live source.');
 } finally {
   await browser.close();
   await new Promise(resolve => fixture.close(resolve));

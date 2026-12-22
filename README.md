@@ -132,7 +132,10 @@ For a trusted local website, use **Choose folder** once to select its project
 root. Devsigner creates `.devsigner/exports/` and remembers the destination for
 the same site origin. Subsequent **Export JSON** actions save uniquely dated
 files there; **Download** remains available separately. Chrome may ask for
-folder permission again. Unlinking a folder leaves its export files intact;
+folder permission again. Click the linked folder label or **View exports** in
+the save confirmation to browse the actual saved JSON files, newest first, and
+download an exact existing file. The label is not an absolute filesystem path.
+Unlinking a folder leaves its export files intact;
 the files may contain replacement image data, so review them before committing
 or sharing them.
 
@@ -166,8 +169,9 @@ keyboard and pointer selection, explicit Apply, Original/Experiment, free-form
 CSS, custom properties and unchanged live source.
 
 `npm run verify:export` checks dated downloads, remembered project directories,
-multiple non-overwriting exports, image data and permission failure using isolated
-browser filesystem handles.
+multiple non-overwriting exports, the live export drawer, same-name destination
+switching, exact saved-file downloads, image data and permission failure using
+isolated browser filesystem handles.
 
 `npm run verify:recovery` checks draft discovery across viewports, fitting and
 editing a recovered canvas, importing and re-exporting image data independently,
