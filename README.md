@@ -92,7 +92,8 @@ controls and persistent replacement assets. The current local milestone supports
 [Beta 0](docs/BETA-0.md) preserves the initial extracted proof.
 [Beta 1](docs/BETA-1.md) preserves the standalone visual editing and persistence
 checkpoint. See [Beta 2](docs/BETA-2.md) for the active image-layer milestone and
-its boundaries.
+its boundaries. The [backlog](docs/BACKLOG.md) tracks queued refinements and
+separate feasibility investigations.
 
 ## Run
 
