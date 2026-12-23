@@ -9,6 +9,14 @@ lower-right, both with equal 30 px edge spacing. Narrow windows use equal
 12 px spacing. Both panels remain independently movable; a dragged toolbar
 still tracks changes in viewport size.
 
+Collapse **Experiments & export** to hide the entire save, export destination,
+capture and draft block. The saved count stays visible, and the inner
+Experiments list has its own disclosure. Text formatting, Image, Inline CSS
+and Declarations also collapse independently. Long experiment and declaration
+lists scroll within their sections. The browser remembers explicit section
+preferences per site origin; these preferences are separate from the
+experiment, its history and its exported JSON.
+
 **Exit** shares the toolbar's monochrome styling, single-stroke outline and
 button height. It turns red only during an active hold. When the toolbar is
 hidden, a compact recovery
@@ -17,9 +25,9 @@ pair in the lower-right keeps Exit available next to **Show toolbar** (or
 just like the toolbar action. Hiding only the inspector still shows the single
 **Show controls** button and leaves Exit in the toolbar.
 
-Hold Exit for 2.4 seconds to close the overlay. A small, twelve-segment progress
-indicator appears above the button; releasing or moving away early cancels
-it. Enter or Space can be held
+Hold Exit for 2 seconds to close the overlay. A small, twelve-segment progress
+indicator appears above the button and briefly shows the final filled segment
+before closing; releasing or moving away early cancels it. Enter or Space can be held
 when the button is focused. Assistive virtual activation can confirm with a
 second activation. Closing continues to retain the existing saved draft.
 
@@ -121,7 +129,11 @@ requires its own selection. Chrome controls and may renew the write permission.
 **Export JSON** writes a new dated file to the linked directory rather than
 overwriting a previous export. The filename uses local export date and time,
 page title and a unique suffix. **Download** still creates the same dated
-artifact without folder storage. **Change folder** selects another destination;
+artifact without folder storage. Click the linked folder label or **View
+exports** in the save confirmation to inspect the actual dated exports, newest
+first, and download a saved file without rewriting it. The folder label is a
+relative location; Chrome does not expose its absolute filesystem path.
+**Change folder** selects another destination even if it has the same name;
 **Unlink** forgets the destination without deleting files. No folder is assigned
 automatically and the loopback service never receives the path or writes files.
 This is explicit artifact storage, not autosave to the project or modification
@@ -153,6 +165,11 @@ created two distinct dated files in a temporary macOS folder, including a
 repeat export after reloading the page with the original folder choice retained.
 Both files were checked against the expected JSON and the test directory was
 removed. No actual website repository was used for that proof.
+
+The export drawer verifier also checks the clickable save confirmation,
+newest-first listing, exact existing-file downloads, switching between
+different destinations with the same folder name, permission denial and
+unlinking without touching the saved files.
 
 On 20 December, the image verifier additionally checked interior panning at
 ordinary and zoomed fits, unchanged frame bounds, one history operation per

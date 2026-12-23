@@ -1,4 +1,6 @@
 (function launchDevsigner(options = {}) {
+  const exitHoldDuration = 2000;
+  const exitHoldSeconds = exitHoldDuration / 1000;
   function restoreCanvasCursor(canvas) {
     if (!canvas) return;
     const id = 'devsigner-cursor-policy';
@@ -77,6 +79,7 @@
       .export-json{margin-left:auto;min-height:28px;padding:0 8px;border:1px solid #888;font-size:9px;white-space:nowrap}
       .export-json:last-child{border-right:1px solid #888}
       .export-actions{display:flex;gap:5px;margin-left:auto;flex:0 0 auto}.export-actions button,.project-export-settings button{min-height:28px;padding:0 7px;border:1px solid #888;font-size:9px;white-space:nowrap}.export-actions button:last-child,.project-export-settings button:last-child{border-right:1px solid #888}.export-actions [hidden],.project-export-settings[hidden],.project-export-settings [hidden]{display:none}.project-export-settings{display:flex;align-items:center;gap:6px;justify-content:space-between;margin-top:6px}.project-export-settings p{min-width:0;margin:0;overflow-wrap:anywhere;color:#666;font:500 9px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+      .project-export-settings .project-export-path{display:block;max-width:100%;min-height:28px;padding:0;border:0;background:transparent;color:#050505;font-weight:500;letter-spacing:0;text-align:left;text-transform:none;text-decoration:underline;text-underline-offset:2px;white-space:normal;overflow-wrap:anywhere}.project-export-settings .project-export-path:hover:not(:disabled){color:#555}.project-export-settings .project-export-path[hidden]{display:none}.project-export-status-text:not(:empty){display:block}.project-export-path:not([hidden])+.project-export-status-text:not(:empty){margin-top:4px}.project-export-drawer{margin-top:6px;padding:6px 0 0;border-top:1px solid #bbb}.project-export-drawer[hidden]{display:none}.export-drawer-heading{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:10px}.export-drawer-heading button,.export-file-row button,.notice-action{min-height:26px;padding:0 7px;border:1px solid #888;font-size:9px;white-space:nowrap}.export-drawer-heading button:last-child,.export-file-row button:last-child,.notice-action:last-child{border-right:1px solid #888}.export-drawer-location,.export-drawer-status{margin:5px 0;color:#666;font-size:9px;line-height:1.4;overflow-wrap:anywhere}.export-drawer-status:empty{display:none}.export-drawer-status[data-error]{color:#9b211a}.export-file-rows{max-height:180px;overflow:auto;overscroll-behavior:contain}.export-file-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #ddd}.export-file-row span{min-width:0;font:500 9px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}.notice .notice-action{margin-top:8px;display:block;pointer-events:auto}
       .draft-actions{display:flex;align-items:center;gap:6px;margin-top:8px}.draft-actions button,.draft-list button{min-height:28px;padding:0 7px;border:1px solid #888;font-size:9px;white-space:nowrap}.draft-actions button:last-child,.draft-list button:last-child{border-right:1px solid #888}.draft-actions .drafts-open{flex:1;text-align:left}.draft-summary,.capture-summary,.draft-message{margin:6px 0 0;font:500 9px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#666;overflow-wrap:anywhere}.draft-summary:empty,.capture-summary:empty,.draft-message:empty{display:none}.draft-message[data-error]{color:#9b211a}.draft-list{margin-top:6px;border-top:1px solid #bbb;padding-top:5px}.draft-list[hidden],.draft-list [hidden]{display:none}.draft-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-bottom:1px solid #ddd}.draft-row div{min-width:0;font:600 10px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}.draft-row small{display:block;margin-top:2px;color:#666;font-size:9px;font-weight:500}.draft-row span{font-size:9px;color:#666;white-space:nowrap}.draft-return{margin-top:6px;width:100%}
       .extra-controls{display:flex;flex:0 0 auto;align-items:stretch;border-left:1px solid #050505}
       .extra-controls[hidden]{display:none}
@@ -96,7 +99,9 @@
       /* The shared perimeter is drawn in the container's one-pixel padding.
          Exit recolours those same pixels without adding a second stroke. */
       .exit,.ui-exit{position:relative;touch-action:none;user-select:none}.exit::after,.ui-exit::after{content:"";position:absolute;inset:-1px;border:1px solid transparent;pointer-events:none}.exit[data-holding],.ui-exit[data-holding]{background:#b42318;color:#fff}.exit[data-holding]::after,.ui-exit[data-holding]::after{border-color:#b42318}
-      .exit-hint{position:fixed;z-index:32;width:228px;max-width:calc(100vw - 24px);padding:10px 12px;border:1px solid #b42318;background:#fefefe;color:#050505;box-shadow:0 7px 22px #05050518;font:600 11px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;pointer-events:none}.exit-hint[hidden]{display:none}.exit-hint-text{display:block;line-height:1.35}.exit-hold-track{--segment:8.333333%;height:12px;margin-top:8px;overflow:hidden;background:repeating-linear-gradient(to right,#dedbd8 0 calc(var(--segment) - 2px),transparent calc(var(--segment) - 2px) var(--segment))}.exit-hold-track[hidden]{display:none}.exit-hold-progress{height:100%;background:repeating-linear-gradient(to right,#b42318 0 calc(var(--segment) - 2px),transparent calc(var(--segment) - 2px) var(--segment));clip-path:inset(0 100% 0 0)}.exit-hint[data-holding] .exit-hold-progress{animation:devsigner-exit-hold var(--hold-duration,2400ms) steps(12,end) forwards}@keyframes devsigner-exit-hold{to{clip-path:inset(0 0 0 0)}}
+      .exit-hint{position:fixed;z-index:32;width:228px;max-width:calc(100vw - 24px);padding:10px 12px;border:1px solid #b42318;background:#fefefe;color:#050505;box-shadow:0 7px 22px #05050518;font:600 11px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;pointer-events:none}.exit-hint[hidden]{display:none}.exit-hint-text{display:block;line-height:1.35}.exit-hold-track{--segment:8.333333%;height:12px;margin-top:8px;overflow:hidden;background:repeating-linear-gradient(to right,#dedbd8 0 calc(var(--segment) - 2px),transparent calc(var(--segment) - 2px) var(--segment))}.exit-hold-track[hidden]{display:none}.exit-hold-progress{height:100%;background:repeating-linear-gradient(to right,#b42318 0 calc(var(--segment) - 2px),transparent calc(var(--segment) - 2px) var(--segment));clip-path:inset(0 100% 0 0)}.exit-hint[data-holding] .exit-hold-progress{animation:devsigner-exit-hold var(--hold-duration,${exitHoldDuration}ms) steps(12,end) forwards}@keyframes devsigner-exit-hold{92%,100%{clip-path:inset(0 0 0 0)}}
+      .section-toggle,.drafts-open{display:flex;align-items:center;justify-content:space-between;gap:8px}.section-toggle{width:100%;min-height:24px;margin:0 0 6px;padding:0 3px;border:0;background:transparent;color:#666;text-align:left;font-size:9px;letter-spacing:.08em}.section-toggle:hover{background:#eee;color:#050505}.section-toggle[aria-expanded="false"]{margin-bottom:0}.section-toggle::after,.drafts-open::after{content:"";display:block;flex:0 0 auto;width:6px;height:6px;margin-right:3px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(-45deg)}.section-toggle[aria-expanded="true"]::after,.drafts-open[aria-expanded="true"]::after{transform:rotate(45deg);margin-top:-3px}.section-toggle[hidden],.section-content[hidden]{display:none}.declarations-toggle{margin-top:8px;padding-top:4px;border-top:1px solid #ddd}.draft-rows{max-height:180px;overflow:auto;overscroll-behavior:contain}.css-declarations{max-height:220px;overflow:auto;overscroll-behavior:contain}.css-declarations[hidden]{display:none}
+      .session-controls{margin-top:6px}.session-toggle .session-count{margin-left:auto;font-weight:500;letter-spacing:0;text-transform:none}.session-toggle[aria-expanded="true"] .session-count,.session-count:empty{display:none}
       .editing-original .selection{opacity:.45}.editing-original .inspector{opacity:.7}
       .selection[hidden]{display:none}
       @media(max-width:760px){:host{--panel-edge:12px}.brand{display:none}}
@@ -110,38 +115,47 @@
       <div class="brand">Devsigner Beta 2<small>Frozen canvas proof</small></div>
       <div class="topbar-group"><button class="view-original" type="button" aria-pressed="false">Original</button><button class="view-experiment" type="button" aria-pressed="true">Experiment</button></div>
       <div class="topbar-group"><button class="toggle-controls" type="button" aria-controls="devsigner-inspector" aria-expanded="true">Hide controls</button><button class="hide-toolbar" type="button">Hide toolbar</button><button class="hide-ui" type="button">Hide both</button></div>
-      <div class="topbar-group topbar-group--end"><button class="reset" type="button" disabled>Reset</button><button class="exit" type="button" title="Hold for 2.4 seconds to exit" aria-describedby="devsigner-exit-description">Exit</button></div>
+      <div class="topbar-group topbar-group--end"><button class="reset" type="button" disabled>Reset</button><button class="exit" type="button" title="Hold for ${exitHoldSeconds} seconds to exit" aria-describedby="devsigner-exit-description">Exit</button></div>
       <div class="extra-controls" id="devsigner-extra-controls" role="group" aria-label="History and layer count" hidden>
         <div class="topbar-group"><button class="undo" type="button" disabled>Undo</button><button class="redo" type="button" disabled>Redo</button></div>
         <span class="layer-count">Freezing…</span>
       </div>
     </header>
-    <div class="ui-recovery" role="group" aria-label="Devsigner hidden controls" hidden><button class="ui-reveal" type="button">Show UI</button><button class="ui-exit" type="button" title="Hold for 2.4 seconds to exit" aria-describedby="devsigner-exit-description" hidden>Exit</button></div>
-    <span id="devsigner-exit-description" hidden>Press and hold for 2.4 seconds to exit. Your saved draft is retained.</span>
+    <div class="ui-recovery" role="group" aria-label="Devsigner hidden controls" hidden><button class="ui-reveal" type="button">Show UI</button><button class="ui-exit" type="button" title="Hold for ${exitHoldSeconds} seconds to exit" aria-describedby="devsigner-exit-description" hidden>Exit</button></div>
+    <span id="devsigner-exit-description" hidden>Press and hold for ${exitHoldSeconds} seconds to exit. Your saved draft is retained.</span>
     <div class="exit-hint" role="status" hidden><span class="exit-hint-text"></span><div class="exit-hold-track" aria-hidden="true" hidden><div class="exit-hold-progress"></div></div></div>
     <p class="save-warning" role="alert"></p>
     <aside id="devsigner-inspector" class="inspector" data-empty="true" aria-label="Selected layer controls">
       <div class="inspector-header"><h2 class="layer-name">Select a layer</h2><button class="hide-controls" type="button">Hide</button></div>
+      <section class="session-controls" aria-label="Experiments and export">
+      <button class="section-toggle session-toggle" data-section="session" type="button" aria-expanded="true" aria-controls="devsigner-session-content"><span>Experiments &amp; export</span><span class="session-count"></span></button>
+      <div class="section-content" id="devsigner-session-content">
       <div class="experiment-actions">
         <p class="save-status" role="status"></p>
         <div class="export-actions"><button class="download-json" type="button" hidden disabled>Download</button><button class="export-json" type="button" disabled>Export JSON</button></div>
       </div>
-      <div class="project-export-settings" hidden><p class="project-export-status" role="status"></p><button class="choose-project-folder" type="button">Choose folder</button><button class="forget-project-folder" type="button" hidden>Unlink</button></div>
+      <div class="project-export-settings" hidden><p class="project-export-status"><button class="project-export-path" type="button" aria-controls="devsigner-project-exports" aria-expanded="false" title="Browse saved exports. Chrome provides a relative folder label, not an absolute path." hidden></button><span class="project-export-status-text" role="status"></span></p><button class="choose-project-folder" type="button">Choose folder</button><button class="forget-project-folder" type="button" hidden>Unlink</button></div>
+      <section class="project-export-drawer" id="devsigner-project-exports" aria-label="Saved project exports" hidden><div class="export-drawer-heading"><strong>Saved exports</strong><button class="export-drawer-close" type="button">Close</button></div><p class="export-drawer-location"></p><p class="export-drawer-status" role="status"></p><div class="export-file-rows"></div></section>
       <div class="draft-actions"><button class="drafts-open" type="button" aria-expanded="false" aria-controls="devsigner-drafts" disabled>Experiments</button><button class="import-json" type="button" disabled>Open JSON</button><input class="import-file" type="file" accept=".json,application/json" hidden></div>
       <p class="capture-summary"></p><p class="draft-summary" role="status"></p><p class="draft-message" role="status"></p>
       <section id="devsigner-drafts" class="draft-list" aria-label="Saved experiments" hidden><div class="draft-rows"></div><button class="draft-return" type="button" hidden>Use current viewport</button></section>
+      </div>
+      </section>
       <p class="inspector-empty">Click a rendered element to inspect geometry, typography and inline CSS.</p>
       <div class="inspector-body" hidden>
         <div class="geometry"><div class="metric"><span>X</span><output data-metric="x">0</output></div><div class="metric"><span>Y</span><output data-metric="y">0</output></div><div class="metric"><span>W</span><output data-metric="width">0</output></div><div class="metric"><span>H</span><output data-metric="height">0</output></div></div>
         <section class="text-controls" hidden aria-label="Text formatting">
-          <strong class="text-controls-title">Text formatting</strong>
+          <button class="section-toggle" type="button" data-section="text" aria-expanded="true" aria-controls="devsigner-text-content">Text formatting</button>
+          <div class="section-content" id="devsigner-text-content">
           <div class="text-measures"><label class="text-field">Size<input class="font-size" type="number" min="1" max="1200" step="0.1"></label><label class="text-field">Leading<input class="line-height" type="number" min="1" max="1600" step="0.1"></label><label class="text-field">Tracking<input class="letter-spacing" type="number" min="-100" max="300" step="0.1"></label></div>
           <div class="text-size-actions" aria-label="Font size adjustments"><button type="button" data-size-delta="-8">−8</button><button type="button" data-size-delta="-2">−2</button><button type="button" data-size-delta="2">+2</button><button type="button" data-size-delta="8">+8</button></div>
           <div class="text-selects"><label class="text-field">Case<select class="text-transform"><option value="none">None</option><option value="uppercase">Uppercase</option><option value="lowercase">Lowercase</option><option value="capitalize">Capitalize</option></select></label><label class="text-field">Align<select class="text-align"><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option><option value="justify">Justify</option></select></label></div>
           <div class="text-format-actions"><button class="format-bold" type="button" aria-pressed="false">Bold</button><button class="format-italic" type="button" aria-pressed="false">Italic</button><button class="format-underline" type="button" aria-pressed="false">Underline</button><button class="format-strike" type="button" aria-pressed="false">Strike</button></div>
+          </div>
         </section>
         <section class="image-controls" hidden aria-label="Image controls">
-          <strong class="text-controls-title">Image</strong>
+          <button class="section-toggle" type="button" data-section="image" aria-expanded="true" aria-controls="devsigner-image-content">Image</button>
+          <div class="section-content" id="devsigner-image-content">
           <p class="image-source"></p>
           <button class="replace-image" type="button">Replace image</button>
           <input class="image-file" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/bmp" hidden>
@@ -155,13 +169,17 @@
             <label class="image-filter-range"><span>Contrast</span><output class="image-contrast-value" aria-hidden="true">100%</output><input class="image-contrast" type="range" min="0" max="200" step="1" value="100"></label>
           </div>
           <p class="image-error" role="alert"></p>
+          </div>
         </section>
         <section class="css-controls" aria-label="Inline CSS">
-          <strong class="css-controls-title">Inline CSS</strong>
+          <button class="section-toggle" type="button" data-section="css" aria-expanded="true" aria-controls="devsigner-css-content">Inline CSS</button>
+          <div class="section-content" id="devsigner-css-content">
           <form class="css-form"><input class="css-property" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="devsigner-css-suggestions" autocomplete="off" spellcheck="false" placeholder="property" aria-label="CSS property"><input class="css-value" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="devsigner-css-suggestions" autocomplete="off" spellcheck="false" placeholder="value" aria-label="CSS value"><button class="apply-css" type="submit">Apply</button><div id="devsigner-css-suggestions" class="css-suggestions" role="listbox" aria-label="CSS suggestions" hidden></div></form>
           <button class="css-read" type="button">Read computed value</button>
           <p class="css-error" role="alert"></p>
-          <div class="css-declarations" aria-label="Inline declarations"></div>
+          <button class="section-toggle declarations-toggle" data-section="declarations" type="button" aria-expanded="true" aria-controls="devsigner-css-declarations" hidden>Declarations</button>
+          <div id="devsigner-css-declarations" class="css-declarations" aria-label="Inline declarations"></div>
+          </div>
         </section>
         <div class="inspector-actions"><button class="edit-copy" type="button">Edit copy</button><button class="select-parent" type="button">Parent</button><button class="revert-layer" type="button">Revert layer</button></div>
         <p class="inspector-note">Drag the object or its label to move it. Use the handles to resize. Double-click simple text to edit it.</p>
@@ -179,7 +197,13 @@
   const exportButton = root.querySelector('.export-json');
   const downloadButton = root.querySelector('.download-json');
   const projectExportSettings = root.querySelector('.project-export-settings');
-  const projectExportStatus = root.querySelector('.project-export-status');
+  const projectExportPath = root.querySelector('.project-export-path');
+  const projectExportStatus = root.querySelector('.project-export-status-text');
+  const projectExportDrawer = root.querySelector('.project-export-drawer');
+  const projectExportDrawerClose = root.querySelector('.export-drawer-close');
+  const projectExportDrawerLocation = root.querySelector('.export-drawer-location');
+  const projectExportDrawerStatus = root.querySelector('.export-drawer-status');
+  const projectExportRows = root.querySelector('.export-file-rows');
   const chooseProjectFolderButton = root.querySelector('.choose-project-folder');
   const forgetProjectFolderButton = root.querySelector('.forget-project-folder');
   const saveStatus = root.querySelector('.save-status');
@@ -191,6 +215,9 @@
   const captureSummary = root.querySelector('.capture-summary');
   const draftMessage = root.querySelector('.draft-message');
   const draftReturn = root.querySelector('.draft-return');
+  const sessionCount = root.querySelector('.session-count');
+  const sectionToggles = [...root.querySelectorAll('.section-toggle')];
+  const declarationsToggle = root.querySelector('.declarations-toggle');
   const importButton = root.querySelector('.import-json');
   const importFile = root.querySelector('.import-file');
   const inspector = root.querySelector('.inspector');
@@ -229,7 +256,6 @@
   const exitHint = root.querySelector('.exit-hint');
   const exitHintText = root.querySelector('.exit-hint-text');
   const exitHoldTrack = root.querySelector('.exit-hold-track');
-  const exitHoldDuration = 2400;
   const cssForm = root.querySelector('.css-form');
   const cssPropertyInput = root.querySelector('.css-property');
   const cssValueInput = root.querySelector('.css-value');
@@ -261,11 +287,13 @@
   const projectExportSupported = window.isSecureContext && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
     && typeof window.showDirectoryPicker === 'function';
   const draftPrefix = 'devsigner:experiment:v1:';
+  const inspectorPreferencesKey = 'devsigner:inspector-sections:v1';
   const viewport = options.viewport || { width: innerWidth, height: innerHeight, devicePixelRatio };
   const defaultDraftKey = (capture) => `${draftPrefix}${capture.width}x${capture.height}@${capture.devicePixelRatio}:${pageUrl}`;
   const storageKey = options.storageKey || defaultDraftKey(viewport);
   const fixedCapture = Boolean(options.viewport);
   const runtimeEvents = new AbortController();
+  const sectionPreferences = readSectionPreferences();
   let frameScale = 1;
   let draftBusy = false;
   let draftLabel = options.imported?.label || '';
@@ -306,6 +334,7 @@
   let projectFolderBusy = false;
   let exportBusy = false;
   let projectFolderMessage = '';
+  let projectExportDrawerRequest = 0;
   let cssContextLayer = null;
   let cssContextProperty = '';
   let cssValueDirty = false;
@@ -316,11 +345,29 @@
 
   const textBlockSelector = 'h1,h2,h3,h4,h5,h6,p,a,button,label,summary,figcaption,dt,dd,blockquote,pre,code,li';
 
-  function showNotice(message, duration = 2600) {
+  function showNotice(message, duration = 2600, action = null) {
     if (noticeTimer) clearTimeout(noticeTimer);
     notice.textContent = message;
+    if (action) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'notice-action';
+      button.textContent = action.label;
+      button.addEventListener('click', () => {
+        clearTimeout(noticeTimer);
+        notice.hidden = true;
+        action.run();
+      });
+      notice.append(button);
+    }
     notice.hidden = false;
-    if (duration > 0) noticeTimer = setTimeout(() => { notice.hidden = true; }, duration);
+    if (duration > 0) {
+      const hideWhenIdle = () => {
+        if (!action || (!notice.matches(':hover') && !notice.contains(root.activeElement))) notice.hidden = true;
+        else noticeTimer = setTimeout(hideWhenIdle, 800);
+      };
+      noticeTimer = setTimeout(hideWhenIdle, duration);
+    }
   }
 
   function hideExitHint() {
@@ -371,7 +418,7 @@
     button.removeAttribute('data-holding');
     if (pointerId !== null && button.hasPointerCapture?.(pointerId)) button.releasePointerCapture(pointerId);
     hideExitHint();
-    if (showInstruction) showExitHint(button, 'Hold Exit for 2.4 seconds.');
+    if (showInstruction) showExitHint(button, `Hold Exit for ${exitHoldSeconds} seconds.`);
   }
 
   function beginExitHold(button, { pointerId = null, key = null } = {}) {
@@ -477,9 +524,32 @@
     draftMessage.toggleAttribute('data-error', error);
   }
 
-  function setDraftPanel(open) {
+  function readSectionPreferences() {
+    try {
+      const value = JSON.parse(localStorage.getItem(inspectorPreferencesKey) || '{}');
+      return Object.fromEntries(['session', 'experiments', 'text', 'image', 'css', 'declarations']
+        .filter((key) => typeof value?.[key] === 'boolean').map((key) => [key, value[key]]));
+    } catch { return {}; }
+  }
+
+  function rememberSection(key, open) {
+    sectionPreferences[key] = open;
+    try { localStorage.setItem(inspectorPreferencesKey, JSON.stringify({ ...readSectionPreferences(), [key]: open })); }
+    catch { /* A blocked preference store must not prevent collapsing. */ }
+  }
+
+  function setSectionOpen(toggle, open, remember = false) {
+    const content = root.getElementById(toggle.getAttribute('aria-controls'));
+    toggle.setAttribute('aria-expanded', String(open));
+    content.hidden = !open;
+    if (!open && toggle.dataset.section === 'css') closeCssSuggestions();
+    if (remember) rememberSection(toggle.dataset.section, open);
+  }
+
+  function setDraftPanel(open, remember = false) {
     draftList.hidden = !open;
     draftsOpen.setAttribute('aria-expanded', String(open));
+    if (remember) rememberSection('experiments', open);
     if (open) renderDrafts();
   }
 
@@ -491,6 +561,7 @@
       drafts = [];
     }
     draftsOpen.textContent = drafts.length ? `Experiments (${drafts.length})` : 'Experiments';
+    sessionCount.textContent = drafts.length ? `${drafts.length} saved` : '';
     draftsOpen.disabled = restoring || draftBusy;
     importButton.disabled = restoring || draftBusy;
     draftReturn.hidden = !fixedCapture && storageKey === defaultDraftKey(viewport);
@@ -498,6 +569,7 @@
     const others = drafts.filter((draft) => draft.key !== storageKey);
     draftSummary.textContent = storageUnavailable ? 'Local drafts unavailable in this browser.'
       : others.length ? `${others.length} other saved experiment${others.length === 1 ? '' : 's'} for this page.` : '';
+    const previousScroll = draftRows.scrollTop;
     draftRows.replaceChildren();
     if (!drafts.length) {
       const empty = document.createElement('p');
@@ -527,6 +599,7 @@
       }
       draftRows.append(row);
     }
+    draftRows.scrollTop = previousScroll;
   }
 
   function canSwitchDraft() {
@@ -722,6 +795,81 @@
     return projectFolder ? `${projectFolder.projectName}/.devsigner/exports` : '';
   }
 
+  function setExportDrawerStatus(message, error = false) {
+    projectExportDrawerStatus.textContent = message;
+    projectExportDrawerStatus.toggleAttribute('data-error', error);
+  }
+
+  function closeProjectExports({ focus = false } = {}) {
+    projectExportDrawerRequest += 1;
+    projectExportDrawer.hidden = true;
+    projectExportPath.setAttribute('aria-expanded', 'false');
+    projectExportRows.replaceChildren();
+    if (focus && !projectExportPath.hidden) projectExportPath.focus();
+  }
+
+  async function refreshProjectExports({ interactive = false } = {}) {
+    const destination = projectFolder;
+    if (!destination || projectExportDrawer.hidden) return;
+    const request = ++projectExportDrawerRequest;
+    const isCurrent = () => host.isConnected && request === projectExportDrawerRequest
+      && destination === projectFolder && !projectExportDrawer.hidden;
+    projectExportDrawerLocation.textContent = `${projectFolderPath()} · relative folder label`;
+    projectExportRows.replaceChildren();
+    setExportDrawerStatus('Reading saved exports…');
+    try {
+      const permission = { mode: 'read' };
+      if (await destination.handle.queryPermission(permission) !== 'granted'
+        && (!interactive || await destination.handle.requestPermission(permission) !== 'granted')) {
+        if (isCurrent()) setExportDrawerStatus('Folder access was not granted. Close and reopen, or choose the folder again.', true);
+        return;
+      }
+      const entries = [];
+      for await (const [name, handle] of destination.handle.entries()) {
+        if (!isCurrent()) return;
+        if (handle.kind === 'file' && /^devsigner-\d{4}-\d{2}-\d{2}_\d{6}-\d{3}-.+\.json$/.test(name)) entries.push({ name, handle });
+      }
+      if (!isCurrent()) return;
+      entries.sort((a, b) => b.name.localeCompare(a.name));
+      for (const { name, handle } of entries) {
+        const row = document.createElement('div');
+        row.className = 'export-file-row';
+        const filename = document.createElement('span');
+        filename.textContent = name;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = 'Download';
+        button.setAttribute('aria-label', `Download ${name}`);
+        button.addEventListener('click', async () => {
+          button.disabled = true;
+          try {
+            const file = await handle.getFile();
+            if (isCurrent()) downloadExportBlob(file, name);
+          } catch {
+            if (isCurrent()) setExportDrawerStatus('Could not read that saved file. Close and reopen to refresh the list.', true);
+          } finally { button.disabled = false; }
+        });
+        row.append(filename, button);
+        projectExportRows.append(row);
+      }
+      setExportDrawerStatus(entries.length ? `${entries.length} ${entries.length === 1 ? 'export' : 'exports'} · newest first` : 'No saved exports in this folder yet.');
+    } catch {
+      if (isCurrent()) setExportDrawerStatus('Could not read the linked folder. Choose it again or use Download.', true);
+    }
+  }
+
+  function openProjectExports({ focus = false } = {}) {
+    if (!projectFolder || projectFolderBusy || exportBusy) return;
+    if (!controlsVisible) setUiVisibility({ controls: true });
+    setSectionOpen(sectionToggles.find(toggle => toggle.dataset.section === 'session'), true);
+    projectExportDrawer.hidden = false;
+    projectExportPath.setAttribute('aria-expanded', 'true');
+    if (focus) projectExportDrawerClose.focus();
+    refreshProjectExports({ interactive: true });
+  }
+
+  const viewExportsAction = { label: 'View exports', run: () => openProjectExports({ focus: true }) };
+
   async function restoreProjectFolder() {
     if (!projectExportSupported) return;
     try {
@@ -752,7 +900,8 @@
       // Retain only the dedicated output subfolder; never remember the root.
       await projectFolderTransaction('readwrite', (store) => store.put(destination, 'destination'));
       projectFolder = destination;
-      showNotice(`Project export folder: ${projectFolderPath()}`);
+      closeProjectExports();
+      showNotice(`Linked export folder: ${projectFolderPath()}`, 5000, viewExportsAction);
     } catch (error) {
       if (error?.name !== 'AbortError') {
         projectFolderMessage = 'Could not link the folder. The previous destination is unchanged.';
@@ -771,6 +920,7 @@
     try {
       await projectFolderTransaction('readwrite', (store) => store.delete('destination'));
       projectFolder = null;
+      closeProjectExports();
       projectFolderMessage = '';
       showNotice('Project folder unlinked. Existing files were not changed.');
     } catch {
@@ -849,8 +999,11 @@
     downloadButton.hidden = !projectFolder;
     downloadButton.disabled = !hasDraft || restoring || exportBusy || projectFolderBusy;
     projectExportSettings.hidden = !projectExportSupported;
+    projectExportPath.hidden = !projectFolder;
+    projectExportPath.textContent = projectFolderPath();
+    projectExportPath.disabled = restoring || !projectFolderReady || exportBusy || projectFolderBusy;
     projectExportStatus.textContent = projectFolderMessage || (projectFolderBusy ? 'Selecting export folder…'
-      : projectFolder ? projectFolderPath() : 'Export to Downloads unless a project folder is linked.');
+      : projectFolder ? '' : 'Export to Downloads unless a project folder is linked.');
     chooseProjectFolderButton.textContent = projectFolder ? 'Change folder' : 'Choose folder';
     chooseProjectFolderButton.disabled = restoring || !projectFolderReady || exportBusy || projectFolderBusy;
     forgetProjectFolderButton.hidden = !projectFolder;
@@ -1160,7 +1313,11 @@
   }
 
   function downloadExperiment(text, filename) {
-    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    downloadExportBlob(new Blob([text], { type: 'application/json' }), filename);
+  }
+
+  function downloadExportBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
     link.download = filename;
@@ -1226,7 +1383,8 @@
       const { text, warning } = await serializeExperimentExport(record, rawSavedRecord, blobs);
       if (destination) {
         const filename = await writeDatedExport(destination.handle, text, date);
-        showNotice(`Saved JSON to ${destination.projectName}/.devsigner/exports/${filename}${warning ? ` · ${warning}` : ''}`, 5000);
+        showNotice(`Saved JSON to ${destination.projectName}/.devsigner/exports/${filename}${warning ? ` · ${warning}` : ''}`, 8000, viewExportsAction);
+        if (!projectExportDrawer.hidden) refreshProjectExports();
       } else {
         downloadExperiment(text, datedExportFilename(date));
         if (warning) showNotice(warning, 5000);
@@ -1389,7 +1547,9 @@
   }
 
   function updateCssDeclarations() {
+    const previousScroll = cssDeclarations.scrollTop;
     cssDeclarations.replaceChildren();
+    declarationsToggle.hidden = true;
     if (!selected) return;
     const properties = Array.from({ length: selected.style.length }, (_, index) => selected.style.item(index)).reverse();
     // Display the most recently changed declarations first, without changing
@@ -1414,6 +1574,8 @@
       }
     }
     ordered.push(...remaining);
+    declarationsToggle.hidden = ordered.length === 0;
+    declarationsToggle.textContent = `Declarations (${ordered.length})`;
     for (const property of ordered) {
       const row = document.createElement('div');
       row.className = 'css-declaration';
@@ -1428,6 +1590,7 @@
       row.append(declaration, remove);
       cssDeclarations.append(row);
     }
+    cssDeclarations.scrollTop = previousScroll;
   }
 
   // CSSOM provides the actual property names and computed values, but not a
@@ -2510,7 +2673,8 @@
     restoring = false;
     if (!host.isConnected) return;
     renderDrafts();
-    if (options.showDrafts || (!lastStored && draftSummary.textContent.includes('other saved experiment'))) setDraftPanel(true);
+    const autoOpenDrafts = options.showDrafts || (!lastStored && draftSummary.textContent.includes('other saved experiment'));
+    setDraftPanel(options.showDrafts || (sectionPreferences.experiments ?? autoOpenDrafts));
 
     frameDocument.addEventListener('input', (event) => {
       if (activeTextEdit?.element.contains(event.target)) {
@@ -2768,7 +2932,13 @@
   downloadButton.addEventListener('click', () => exportExperiment({ download: true }));
   chooseProjectFolderButton.addEventListener('click', chooseProjectFolder);
   forgetProjectFolderButton.addEventListener('click', forgetProjectFolder);
-  draftsOpen.addEventListener('click', () => setDraftPanel(draftList.hidden));
+  projectExportPath.addEventListener('click', () => projectExportDrawer.hidden ? openProjectExports() : closeProjectExports());
+  projectExportDrawerClose.addEventListener('click', () => closeProjectExports({ focus: true }));
+  draftsOpen.addEventListener('click', () => setDraftPanel(draftList.hidden, true));
+  for (const toggle of sectionToggles) {
+    setSectionOpen(toggle, toggle.dataset.section === 'session' && options.showDrafts ? true : (sectionPreferences[toggle.dataset.section] ?? true));
+    toggle.addEventListener('click', () => setSectionOpen(toggle, toggle.getAttribute('aria-expanded') !== 'true', true));
+  }
   draftReturn.addEventListener('click', () => {
     if (!canSwitchDraft()) return;
     exitDevsigner();

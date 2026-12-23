@@ -87,7 +87,7 @@ try {
   const exported = await downloadRecord();
   assert.deepEqual(Buffer.from(exported.assets[0].dataUrl.split(',')[1], 'base64'), replacement);
   assert.equal(exported.assets[0].id, originalAsset);
-  await controls('.exit').click({ delay: 2500 });
+  await controls('.exit').click({ delay: 2100 });
   await page.waitForFunction(() => !window.__devsigner);
 
   // A new browser viewport must discover, not silently replace, the older draft.
@@ -179,11 +179,80 @@ try {
   assert.equal((await image()).assetId, originalAsset);
   assert.ok(Math.abs((await image()).width - 520) < 1);
   assert.equal((await state()).history.length, 3);
-  await controls('.exit').click({ delay: 2500 });
+  // Disclosure is an inspector preference, not an experiment operation.
+  const toggle = (section) => controls(`.section-toggle[data-section="${section}"]`);
+  await hero().click();
+  const beforeDisclosure = await records();
+  await toggle('image').click();
+  assert.equal(await toggle('image').getAttribute('aria-expanded'), 'false');
+  assert.equal(await controls('.image-zoom').isVisible(), false);
+  await toggle('css').click();
+  assert.equal(await controls('.css-property').isVisible(), false);
+  await toggle('css').click();
+  assert.ok(await controls('.css-property').isVisible());
+  await toggle('declarations').click();
+  assert.equal(await controls('.css-declarations').isVisible(), false);
+  assert.ok(await controls('.css-property').isVisible());
+  await frame().locator('h1').click();
+  await toggle('text').click();
+  assert.equal(await controls('.font-size').isVisible(), false);
+  await hero().click();
+  assert.equal(await controls('.image-zoom').isVisible(), false);
+  assert.equal(await controls('.css-declarations').isVisible(), false);
+  assert.deepEqual(await records(), beforeDisclosure);
+
+  // Numerous captures remain inside a bounded, independently scrollable list.
+  await controls('.drafts-open').click();
+  await page.evaluate((record) => {
+    for (let n = 0; n < 12; n++) localStorage.setItem(`devsigner:experiment:v1:imported:test-${n}:${record.sourceUrl}`,
+      JSON.stringify({ ...record, draftLabel: `Test capture ${n + 1}` }));
+  }, updatedOriginal);
+  await controls('.drafts-open').click();
+  assert.equal(await controls('.draft-row').count(), 13);
+  const listBounds = await controls('.draft-rows').evaluate((el) => ({ height: el.clientHeight, scrollHeight: el.scrollHeight }));
+  assert.ok(listBounds.height <= 180 && listBounds.scrollHeight > listBounds.height);
+  const manyDrafts = await records();
+  await controls('.drafts-open').click();
+  assert.equal(await controls('.draft-list').isVisible(), false);
+  assert.match(await controls('.drafts-open').textContent(), /13/);
+  assert.deepEqual(await records(), manyDrafts);
+  await controls('.drafts-open').click();
+  assert.ok(await controls('.draft-list').isVisible());
+  await toggle('session').click();
+  assert.equal(await toggle('session').getAttribute('aria-expanded'), 'false');
+  for (const selector of ['.export-json', '.project-export-settings', '.drafts-open', '.import-json', '.capture-summary', '.draft-list']) {
+    assert.equal(await controls(selector).isVisible(), false);
+  }
+  assert.equal(await controls('.drafts-open').getAttribute('aria-expanded'), 'true');
+  assert.equal(await controls('.session-count').textContent(), '13 saved');
+  assert.ok(await controls('.session-count').isVisible());
+  assert.deepEqual(await records(), manyDrafts);
+  await toggle('session').click();
+  assert.ok(await controls('.draft-list').isVisible());
+  await controls('.drafts-open').click();
+  await toggle('session').click();
+  await controls('.exit').click({ delay: 2100 });
+  await page.waitForFunction(() => !window.__devsigner);
+  await page.addScriptTag({ url: `${origin}/devsigner.js` });
+  await ready();
+  assert.equal(await toggle('session').getAttribute('aria-expanded'), 'false');
+  assert.ok(await controls('.session-count').isVisible());
+  assert.equal(await controls('.export-json').isVisible(), false);
+  await toggle('session').click();
+  assert.equal(await controls('.draft-list').isVisible(), false);
+  assert.match(await controls('.draft-summary').textContent(), /13 other saved experiments/);
+  await hero().click();
+  assert.equal(await toggle('image').getAttribute('aria-expanded'), 'false');
+  assert.equal(await controls('.image-zoom').isVisible(), false);
+  assert.equal(await toggle('css').getAttribute('aria-expanded'), 'true');
+  await frame().locator('h1').click();
+  assert.equal(await toggle('text').getAttribute('aria-expanded'), 'false');
+  assert.deepEqual(await records(), manyDrafts);
+  await controls('.exit').click({ delay: 2100 });
   await page.waitForFunction(() => !window.__devsigner);
   assert.equal(await page.locator('main').evaluate((el) => el.outerHTML), live);
   assert.deepEqual(errors, []);
-  console.log('PASS: other-viewport draft discovery, exact capture reopening at fitted scale, scaled selection and resize, separate JSON import with fresh image assets, re-export, isolated reset, wrong-URL and baseline mismatch recovery, original draft retained and live page unchanged.');
+  console.log('PASS: other-viewport draft discovery, exact capture reopening at fitted scale, scaled selection and resize, separate JSON import with fresh image assets, re-export, isolated reset, wrong-URL and baseline mismatch recovery, collapsible inspector, experiment and export controls, bounded nested experiment list, persistent section preferences, original draft retained and live page unchanged.');
 } finally {
   await browser.close();
   await new Promise((resolve) => fixture.close(resolve));

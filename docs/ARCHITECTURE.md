@@ -44,6 +44,11 @@ controls within the same inspector. Explicit image crop mode separates interior
 panning from frame movement; grayscale, brightness and contrast edit the image's
 computed CSS filter chain with reversible before/after style operations.
 
+Inspector disclosure preferences live separately in the origin's
+`devsigner:inspector-sections:v1` localStorage entry. Collapsing sections does
+not change the selected layer, the saved draft or operation history. Experiments
+and declarations have bounded scroll areas when expanded.
+
 ## Current state
 
 ```text
@@ -88,8 +93,11 @@ inspector to `.devsigner/exports/` inside a trusted local website's project.
 The browser remembers only that subfolder handle, per origin, in a separate
 IndexedDB settings store. A request to export writes a unique dated JSON file
 there when permission is granted, otherwise the independent download option is
-available. The loopback server neither stores the draft nor receives filesystem
-paths or writes exports.
+available. The export drawer enumerates only dated Devsigner files within the
+linked output handle and can download a selected file without reserializing it.
+The folder label and save confirmation open the same drawer; neither exposes or
+assumes an absolute filesystem path. The loopback server neither stores the
+draft nor receives filesystem paths or writes exports.
 
 ## Layer selection
 
