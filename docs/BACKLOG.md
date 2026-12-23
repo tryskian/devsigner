@@ -1,10 +1,22 @@
 # Devsigner backlog
 
-Updated: 22 December 2026
+Updated: 23 December 2026
 
 These are unimplemented UI directions from the 22 December working review.
 The original annotated review remains in the private DevNotes notebook. Note
 numbers below are navigation references, not public copies of private notes.
+
+## Working order
+
+Prioritize feature implementation before inspector polish:
+
+1. Integrate the isolated background-removal proof into the reversible image workflow.
+2. Explore a design-handoff record of final rendered geometry and computed values alongside the operation history.
+3. Explore individual DevNotes annotation capabilities through explicit handoffs, preserving the tool ownership boundary.
+4. Refine the inspector around the implemented capabilities.
+
+The feature directions still require their own scoped implementation decisions;
+the queued inspector refinements below remain deferred until then.
 
 ## Inspector refinement — queued
 
