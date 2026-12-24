@@ -1,6 +1,6 @@
 # Layer noties — implementation kernel
 
-23 December 2026 · local experiment annotation trial
+23 December 2026 · local experiment annotation
 
 - [x] Integrate a small note action into the selected-layer header, with the
   familiar direct note card, numbered layer markers and compact discovery.
@@ -54,7 +54,7 @@ The record uses experiment schema version 3 when notes or their numbering state
 are present. Existing version 1/2 records retain their meaning; ordinary drafts
 without notes continue using version 2. Notes are separate from the reversible
 operation log, so even a note-only draft saves, recovers and exports. Notes keep
-the exact selected layer state, including any referenced Image asset, reachable
+the exact selected layer state, including any referenced image asset, reachable
 even after the corresponding operation is removed from history. Export includes
 that asset's bytes, and independent import remaps them as it does other image
 assets. Kept notes don't require a modified layer and aren't implicitly deleted
@@ -78,6 +78,6 @@ profile, an isolated portfolio capture opened the card directly from its
 masthead, kept a demonstration note, showed numbered marker 01, and reported
 Saved locally. No existing user experiment was changed.
 
-This is a first local Devsigner note capability, awaiting visual/product review.
+Included in [Beta 3](../BETA-3.md) through PR #9, after the material controls.
 DevNotes' native live-page notebook, replies, drawing tools, multi-region
 selections, snapshots, and cross-tool handoff remain separate future kernels.

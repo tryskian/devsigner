@@ -6,7 +6,7 @@ Devsigner starts with a rendered page and a change someone wants to try. The
 reviewer can move a headline, change its copy, or try another image in the same
 frame before deciding whether any of that should go into code. The working
 surface is a frozen viewport with editable layers. The current workflow is
-[Beta 2](../BETA-2.md); the [founding record](DEVSIGNER_FOUNDING_WORKFLOW.md)
+[Beta 3 · DevToolkit](../BETA-3.md); the [founding record](DEVSIGNER_FOUNDING_WORKFLOW.md)
 explains why it is separate from DevNotes.
 
 ```mermaid
@@ -62,9 +62,19 @@ flowchart TD
    than silently overwriting a mismatched draft or a draft changed by another tab.
    Replacement files are saved separately from the JSON operations in local
    IndexedDB. Export JSON contains the viewport, layer count, affected-layer
-   baselines, operations, history cursor and referenced replacement image data.
+   baselines, operations, history cursor, kept notes and referenced image data.
    A user-chosen directory can retain dated export files for the project's
    collaborators; the loopback server stores neither drafts nor export files.
+
+## Type and observations
+
+Select a block or a phrase in text editing mode. Try a declared weight or
+style and compare it with Original. A weight slider previews the change
+before release. See [font-aware typography](DEVSIGNER_FONT_AWARE_TYPOGRAPHY.md).
+
+Use **+ Note** on a layer in either view, then **Keep**. The marker follows
+the layer; the note holds the earlier observation even if the design changes.
+A note alone can start a draft. See [layer notes](DEVSIGNER_LAYER_NOTIES.md).
 
 ## Image-layer workflow
 
@@ -84,6 +94,10 @@ The reviewer can thus compare different visual material within an existing
 composition, or test the same material with a different crop and geometry.
 CSS background-image replacement is not yet part of this workflow.
 
+On a supported Mac, **Remove background** opens local authorization, then
+previews the cutout in the frame. Keep the PNG as one operation or cancel.
+See [background removal](DEVSIGNER_BACKGROUND_REMOVAL_IMPLEMENTATION.md).
+
 ## Keep, hand off or discard
 
 **Saved locally** confirms that there is a browser draft. Hold **Exit** for
@@ -94,7 +108,8 @@ creates `.devsigner/exports/`. Subsequent exports save new files there across
 that site's pages, subject to browser permission. **Download** remains available
 independently; the user can change or unlink a destination without deleting its
 existing files. Saving to the project is not acceptance or source implementation.
-**Reset** discards the experiment and clears its saved draft. It doesn't reset
+**Reset** discards the experiment and clears its saved draft after confirming
+any note deletion. It doesn't reset
 the site. DevNotes annotations and notebook snapshots are separate records.
 
 **Open JSON** opens a compatible exported experiment as an independent draft.

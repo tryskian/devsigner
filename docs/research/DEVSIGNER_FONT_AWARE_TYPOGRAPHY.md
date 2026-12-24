@@ -1,6 +1,6 @@
 # Font-aware typography — implementation kernel
 
-23 December 2026 · Beta 2 local extension
+23 December 2026 · Implemented on the Beta 2 baseline
 
 ## Scope
 
@@ -72,6 +72,6 @@ and [explicit variation settings](https://developer.mozilla.org/en-US/docs/Web/C
   inspector, and Reset restored 500 with no trial saved. Existing drafts were
   left alone.
 
-Implementation is ready for product review. Exact installed-face inventories,
+Included in [Beta 3](../BETA-3.md) through PR #8. Exact installed-face inventories,
 per-glyph resolved font identity, custom variation-axis controls, and discovery
 of fonts dynamically registered by removed page scripts remain out of scope.

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { createCutoutService } from './src/background-removal.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
+const { version } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 const runtimePath = join(root, 'public', 'devsigner.js');
 const port = Number.parseInt(process.env.DEVSIGNER_PORT || '4349', 10);
 const host = '127.0.0.1';
@@ -30,7 +31,7 @@ function dashboard() {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Devsigner</title>
+  <title>DEVsigner · Beta 3: DevToolkit</title>
   <style>
     :root{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#050505;background:#fefefe}
     *{box-sizing:border-box}body{margin:0;min-height:100svh;padding:clamp(1.25rem,5vw,4rem);display:grid;align-content:space-between;gap:5rem}
@@ -42,15 +43,15 @@ function dashboard() {
   </style>
 </head>
 <body>
-  <header><span>Devsigner Beta 2</span><span>Frozen canvas proof</span></header>
+  <header><span>DEVsigner Beta 3</span><span>DevToolkit</span></header>
   <main>
-    <h1>Try the shape before code.</h1>
-    <p class="lede">Freeze a rendered page into a layered overlay. Move, resize and format captured elements, or replace and crop images, then compare with the untouched original. Devsigner saves your draft in this browser and exports the exact changes as JSON.</p>
-    <section class="origin" aria-labelledby="origin-title"><strong id="origin-title">Origin</strong><p>Devsigner emerged from the DevNotes Beta 3 frozen-canvas experiment on 8 October 2026. DevNotes remains the markup notebook; Devsigner becomes the separate direct-manipulation instrument.</p></section>
+    <h1>Try it on the page.</h1>
+    <p class="lede">Select a layer on a frozen copy of your page. Try another font weight, reframe an image or remove its background on a supported Mac. Compare with Original and leave a note about what you noticed. DEVsigner saves your experiment locally. Export a copy as JSON when you want to share it.</p>
+    <section class="origin" aria-labelledby="origin-title"><strong id="origin-title">Origin</strong><p>Devsigner emerged from the DevNotes Beta 3 frozen-canvas experiment on 8 October 2026. DevNotes holds observations about the live page. DEVsigner keeps notes with the experiment.</p></section>
     <div class="actions"><a href="${bookmarklet}">Load Devsigner</a><button id="copy" type="button">Copy loader</button><a href="http://127.0.0.1:4331/">Open local portfolio</a></div>
     <p class="status" id="status" role="status"></p>
   </main>
-  <footer>Private loopback service · 127.0.0.1:${port} · provisional working name</footer>
+  <footer>Private loopback service · 127.0.0.1:${port} · DevTools × designer</footer>
   <script>
     const status=document.querySelector('#status');
     document.querySelector('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(${JSON.stringify(bookmarklet)});status.textContent='Devsigner loader copied.';}catch(error){status.textContent='Could not copy loader: '+error.message;}});
@@ -80,7 +81,7 @@ const server = createServer(async (request, response) => {
       return;
     }
     if (request.method === 'GET' && url.pathname === '/health') {
-      json(response, 200, { ok: true, service: 'devsigner', version: '0.0.0-beta.2' });
+      json(response, 200, { ok: true, service: 'devsigner', version });
       return;
     }
     if (request.method === 'GET' && url.pathname === '/') {

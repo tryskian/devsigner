@@ -1,105 +1,18 @@
-# Devsigner
+# DEVsigner
 
-**Try the shape before code.**
+**Beta 3 · DevToolkit** — `0.0.0-beta.3`
 
-Devsigner freezes a rendered page into a reversible layered overlay. It lets a
-person move, resize and format captured elements, replace images and explore
-their crops in context, then compare an immutable Original with an Experiment.
-Reset or exit without changing the live page or its application source.
+What if the headline were a little lighter? Would the image sit better on the
+page without its background? With DEVsigner, you can try both on the page
+you’re looking at, compare the results and leave a note about what worked.
 
-`Devsigner` is a provisional working name.
+The name pairs **DevTools** with **designer**. The inspector starts with the
+page’s actual elements and CSS. Instead of working out a code change for every
+idea, you can work directly with the type, images and spacing. DEVsigner freezes
+one rendered viewport into an editable copy. The live page and its source stay
+untouched.
 
-## Origin
-
-Devsigner emerged from the DevNotes Beta 3 frozen-canvas experiment on
-8 October 2026.
-
-Krystian wanted to manipulate a real rendered interface before asking a coding
-agent to implement each small visual experiment. The concept became precise
-through a sequence of corrections:
-
-1. not a more elaborate annotation system;
-2. not live DOM authoring;
-3. not a lasso-first mapping tool;
-4. a frozen overlay of the current page whose meaningful rendered elements
-   remain independently editable;
-5. direct movement, resizing, text formatting and reversible comparison before
-   implementation;
-6. an accepted target that can eventually be handed to a coding agent and
-   verified by Binareyes.
-
-DevNotes remains the live markup notebook. Devsigner becomes the separate
-direct-manipulation instrument.
-
-The incubation proof is preserved in `tryskian/devnotes`:
-
-| Commit | Incubation step |
-| --- | --- |
-| [`c354db5`](https://github.com/tryskian/devnotes/commit/c354db5) | Frozen canvas, layers, movement, resizing, Original and Experiment |
-| [`304876a`](https://github.com/tryskian/devnotes/commit/304876a) | Whole text blocks, typography controls and alignment guides |
-| [`f8c21fa`](https://github.com/tryskian/devnotes/commit/f8c21fa) | Inline word and phrase formatting |
-
-See [`docs/PROVENANCE.md`](docs/PROVENANCE.md) for the extraction and release
-lineage, and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the current
-product boundary.
-
-## Research notes
-
-- [Founding workflow](docs/research/DEVSIGNER_FOUNDING_WORKFLOW.md): the
-  correction that led to the frozen layered overlay and the split from DevNotes.
-- [End-to-end workflow](docs/research/DEVSIGNER_END_TO_END_WORKFLOW.md): how a
-  Beta 2 experiment goes from a rendered page to comparison, local save or export.
-- [System design](docs/research/DEVSIGNER_SYSTEM_DESIGN.md): the capture, layer
-  identity, replay and persistence model, with its tested and open boundaries.
-
-## Beta 2
-
-Beta 2 extends Beta 1's frozen-canvas workflow with image replacement, crop
-controls and persistent replacement assets. The current local milestone supports:
-
-- one frozen viewport;
-- script-free layered page cloning;
-- whole authored text blocks;
-- object selection and Parent traversal;
-- movement through the object or its layer label;
-- alignment guides and snapping;
-- width and height resizing;
-- a draggable toolbar and inspector that can each be hidden and restored;
-- independent collapsible inspector sections, with remembered preferences and
-  bounded experiment and declaration lists;
-- Exit controls in the toolbar and alongside the reveal action whenever the
-  toolbar is hidden, with a deliberate 2-second hold to close;
-- font size, line height and letter spacing;
-- font-aware weight and style selection from the frozen page's declared faces,
-  with live variable-weight preview and precise CSS fallback;
-- small and large font-size steps;
-- alignment and case transforms;
-- whole-block and inline-range text formatting;
-- experiment-local layer notes with a direct Keep/Cancel card, numbered
-  markers and observed layer context;
-- whole-block copy editing;
-- local image replacement, fit, position, crop zoom, direct crop panning and
-  proportion-constrained resizing on rendered image layers;
-- grayscale, brightness and contrast controls with reversible live preview;
-- computed CSS property and value suggestions, and applying or removing inline
-  declarations;
-- a native pointer inside frozen pages that hide the browser cursor;
-- Undo and Redo;
-- per-layer revert;
-- immutable Original and editable Experiment views;
-- browser-local experiment autosave and JSON export;
-- discovery and reopening of saved experiments at their original capture size,
-  plus opening exported JSON as an independent draft;
-- complete Reset and Exit;
-- source-page preservation verification.
-
-[Beta 0](docs/BETA-0.md) preserves the initial extracted proof.
-[Beta 1](docs/BETA-1.md) preserves the standalone visual editing and persistence
-checkpoint. See [Beta 2](docs/BETA-2.md) for the active image-layer milestone and
-its boundaries. The [backlog](docs/BACKLOG.md) tracks queued refinements and
-separate feasibility investigations.
-
-## Run
+## Try it
 
 ```sh
 npm ci
@@ -109,43 +22,57 @@ npm run dev
 The server binds only to loopback. On macOS, use
 `./scripts/devsigner-server.sh` instead to start or reuse a background server.
 
-Open `http://127.0.0.1:4349/`, then use **Load Devsigner** on a local page or
-copy its bookmarklet into Google Chrome. To resume a draft, reopen the same
-page in the same browser profile and viewport, then click **Load Devsigner**.
-Select an image to reveal the **Image** controls; **Replace image** accepts a
-local raster file and retains the current frame. Replacement files are saved
-locally alongside the experiment's operation history.
-Double-click an image (or choose **Reposition image**) to drag its contents
-inside the frame; press Escape or click another layer to finish. Use **Zoom**
-if the image fits the frame exactly. Changing zoom preserves the visible
-focal point where the source bounds allow it. Grayscale, Brightness and Contrast apply
-non-destructive filters, including a live preview while dragging the sliders.
+Open the [local dashboard](http://127.0.0.1:4349/) and drag **Load Devsigner**
+to the Chrome bookmarks bar. Open a trusted local page and click the bookmark.
+To resume a draft, reopen the same page in the same browser profile and
+viewport, then click **Load Devsigner**.
 
-The Mac-local **Remove background** trial lets you authorize a foreground mask
-of the selected raster, review the transparent PNG inside its existing frame,
-and explicitly Keep or Cancel it. It is feature-detected on loopback websites;
-the first implementation requires Apple Vision and Swift on macOS 14 or newer.
-No image is sent to an external service. The trial remains subject to review.
+Click an element to inspect its position and size. Drag it or its label to move
+it, or resize it with the handles. Alignment guides snap to nearby layers and
+the viewport. Switch between **Original** and **Experiment** to compare.
+**Undo** and **Redo** use ⌘Z and ⇧⌘Z (Ctrl on other platforms). **Revert layer**
+removes that layer’s edits without clearing the rest of the experiment.
 
-Select a text layer (or a word/phrase while editing copy) to use the **Text
-formatting** controls. Declared discrete weights appear as choices; a declared
-weight range also gets a live slider and precise numeric input. Style changes
-use the available declared faces, preserving weight where possible. If the
-browser cannot expose face metadata, the control identifies the CSS-only fallback
-instead of claiming the exact installed face. The operation remains reversible.
+## What’s in DevToolkit
 
-Select any captured layer and choose **+ Note** beside its heading to write a
-thought in context. **Keep** attaches a numbered marker to that layer. The
-compact **Notes** disclosure finds notes even when their layers are offscreen;
-the markers can be hidden without deleting them. A note preserves the layer's
-observed state and can be edited without changing the design history. Notes
-stay with the saved experiment and its JSON export, not the separate DevNotes
-live-page notebook. Reset confirms before deleting kept notes.
+**Type.** Double-click text to edit the copy. Select a phrase to format it
+independently, or work on the whole block. The inspector shows the CSS family,
+weight and style. A declared weight range gives you a live slider and numeric
+input; discrete weights give you a list. Switching to Italic keeps the weight
+where available, otherwise it selects the nearest declared weight and tells you.
+If the browser can’t verify the available faces, DEVsigner labels the CSS
+fallback. Size, leading, tracking, case, alignment, underline and strike-through
+remain available.
 
-Use **Export JSON** in the inspector to download the operations and any
-referenced replacement image data for handoff, or call
-`window.__devsigner.exportJSON()`. Hold **Exit** for 2 seconds to close and
-keep the saved draft; **Reset** clears it.
+**Images.** Replace a raster image without changing its frame. Double-click to
+reposition the contents, then zoom around the visible focal point where the
+source bounds allow. Fit, position, grayscale, brightness and contrast are
+reversible. Lock proportions or hold Shift when resizing the frame.
+
+**Cutouts.** On a loopback page with macOS 14 or newer and Swift available,
+choose **Remove background** and authorize local Apple Vision processing.
+If the browser can’t read the image, choose a local copy. Review the transparent
+PNG in the same frame with the same crop and filters. **Keep cutout** adds one
+undoable edit; **Cancel** leaves the previous image intact. Check detached
+details and translucent edges before keeping the result.
+
+**Notes.** Choose **+ Note** beside a layer heading and write what you noticed.
+**Keep** adds a numbered marker that follows the layer. The note remembers the
+state you saw when you opened the card. A dashed marker signals an earlier
+state. Find offscreen notes or hide markers in **Notes**. Design Undo and Redo
+leave notes intact, and you can save an experiment with only notes.
+
+**Inspector.** Move or hide the toolbar and inspector independently. Collapse
+the sections you don’t need. **Inline CSS** suggests properties and shows
+computed values. Clear the value field for suggestions, or type your own
+declaration. Only **Apply** commits a suggestion. Remove a declaration from
+the newest-first list to try the layer without it.
+
+## Save, reopen and share
+
+Hold **Exit** for two seconds to close the overlay and retain your draft. Exit
+remains available when the toolbar is hidden. **Reset** clears the active
+experiment and asks before deleting kept notes.
 
 **Experiments** lists saved drafts for this page, including drafts from other
 viewport sizes. Choose **Resume** to reopen the original viewport fitted to the
@@ -153,17 +80,47 @@ available window, or **Use current viewport** to return. **Open JSON** validates
 an exported experiment against its original page and capture, then opens a
 separate local draft with its own replacement image assets. Neither action
 overwrites another draft. The browser pixel ratio must match the capture.
+Open only trusted exports (up to 128 MB). If a page has changed, DEVsigner
+warns instead of overwriting a mismatched draft.
+
+**Export JSON** (or `window.__devsigner.exportJSON()`) includes the history,
+its current position, kept notes and referenced image bytes, including images
+kept only by a note. Exporting does not approve a design for implementation
+or remove the draft.
 
 For a trusted local website, use **Choose folder** once to select its project
-root. Devsigner creates `.devsigner/exports/` and remembers the destination for
+root. DEVsigner creates `.devsigner/exports/` and remembers the destination for
 the same site origin. Subsequent **Export JSON** actions save uniquely dated
 files there; **Download** remains available separately. Chrome may ask for
 folder permission again. Click the linked folder label or **View exports** in
 the save confirmation to browse the actual saved JSON files, newest first, and
 download an exact existing file. The label is not an absolute filesystem path.
-Unlinking a folder leaves its export files intact;
-the files may contain replacement image data, so review them before committing
-or sharing them.
+Unlinking a folder leaves its export files intact. Review them for private
+notes and image data before committing or sharing them.
+
+## Origin and milestones
+
+DEVsigner grew out of the DevNotes Beta 3 frozen-canvas experiment on 8 October
+2026. Krystian wanted to move a real headline, change its copy and go back to
+what she had before without asking a coding collaborator to implement each
+trial. The [founding record](docs/research/DEVSIGNER_FOUNDING_WORKFLOW.md)
+traces that decision. [Provenance](docs/PROVENANCE.md) preserves the original
+DevNotes commits and the standalone extraction.
+
+| Milestone | What changed |
+| --- | --- |
+| [Beta 0](docs/BETA-0.md) | Freeze and manipulate a rendered page. |
+| [Beta 1](docs/BETA-1.md) | Save, recover and export reversible experiments. |
+| [Beta 2](docs/BETA-2.md) | Work with image material, framing and appearance. |
+| [Beta 3 · DevToolkit](docs/BETA-3.md) | Remove backgrounds and work with declared font weights and styles. Layer notes followed. |
+
+DevNotes remains the live-page notebook. DEVsigner is a standalone design tool
+with its own local service and experiment history. The public repository’s
+package, `@toolinko/devsigner`, is private and unpublished. A shared launcher,
+a formal implementation handoff and Binareyes verification remain open
+directions. See the [workflow](docs/research/DEVSIGNER_END_TO_END_WORKFLOW.md),
+[architecture](docs/ARCHITECTURE.md), [system design](docs/research/DEVSIGNER_SYSTEM_DESIGN.md)
+and [backlog](docs/BACKLOG.md).
 
 ## Verify
 
@@ -172,7 +129,7 @@ npm run check
 npm test
 ```
 
-For the browser interaction check, start Devsigner and the portfolio test
+For the browser interaction check, start DEVsigner and the portfolio test
 page, then run `npm run verify`. The verifier defaults to
 `http://127.0.0.1:4331/`; set `DEVSIGNER_TARGET` to point it at a compatible
 test page. It can use a local Codex Chromium helper, installed Google Chrome,
@@ -185,10 +142,10 @@ confirms the live `<main>` stayed byte-identical. The verifier also checks
 CSS edits, JSON export, and restoring a draft and its redo history after
 closing the experiment tab.
 
-With the Devsigner service running, `npm run verify:images` uses an isolated
+With the DEVsigner service running, `npm run verify:images` uses an isolated
 local fixture to check linked and responsive image replacement, preserved frame
-geometry, fit, position, zoom, direct panning, filter controls, proportion lock, history, asset persistence and
-export, mismatched drafts, and the unchanged live page.
+geometry, fit, position, zoom, direct panning, filter controls, proportion lock,
+history, asset persistence and export, mismatched drafts, and the unchanged live page.
 
 `npm run verify:css` checks computed values, property-specific suggestions,
 keyboard and pointer selection, explicit Apply, Original/Experiment, free-form
@@ -218,27 +175,3 @@ without editing the live source. No font files are bundled.
 `npm run verify:noties` checks experiment-local note creation and cancellation,
 moving markers, earlier-state context, independent design history, note-only
 drafts and export, retained note image evidence, import, recovery and Reset.
-
-## Package boundary
-
-The provisional package identity is:
-
-```text
-@toolinko/devsigner
-```
-
-The source repository is public. The npm package is marked private and remains
-unpublished during incubation. In the eventual
-Toolinko SDK, Devsigner can remain independently versioned while exposing a
-small import and handoff surface.
-
-## Product family
-
-```text
-DevNotes    observe and communicate
-Devsigner   manipulate and discover
-Beable      implement the accepted target
-Binareyes   verify that it landed
-```
-
-No automatic source-code mutation is part of the current product boundary.

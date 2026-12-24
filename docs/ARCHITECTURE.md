@@ -1,7 +1,7 @@
 # Architecture
 
-Date: 19 December 2026
-Status: Devsigner Beta 2 frozen-canvas proof
+Updated: 24 December 2026
+Status: [DEVsigner Beta 3 · DevToolkit](BETA-3.md)
 
 For the engineering rationale, state transitions and evidence limits, see the
 [system design](research/DEVSIGNER_SYSTEM_DESIGN.md).
@@ -86,11 +86,11 @@ Experiment
 Every operation records complete before and after layer state. Original replays
 zero operations. Experiment replays operations through the history cursor.
 Devsigner serializes the history, cursor, and affected-layer baselines to a
-version 2 JSON record in the page origin's `localStorage`, keyed by URL and
+versioned JSON record in the page origin's `localStorage`, keyed by URL and
 capture viewport. Replacement image files live in an origin-local IndexedDB
 store; operations reference their asset IDs rather than temporary blob URLs.
 Version 1 records can still be read when their captured layers match.
-Drafts containing notes use version 3 with a separate note collection and
+Drafts with notes or their numbering state use version 3 with a separate note collection and
 monotonic note numbering; existing version 1/2 records remain readable. A note
 references its captured layer baseline, its original observed layer state and
 geometry, view, scroll and history position. Notes do not consume Undo/Redo
@@ -119,7 +119,7 @@ images before replay. An incompatible draft or missing replacement is preserved
 with a warning. A tab that detects a draft changed elsewhere stops autosaving
 rather than overwriting the observed change. **Export JSON** in the inspector
 and `window.__devsigner.exportJSON()` include available replacement image bytes
-alongside the operation record. An explicit folder selection can connect the
+alongside operations and kept notes. An explicit folder selection can connect the
 inspector to `.devsigner/exports/` inside a trusted local website's project.
 The browser remembers only that subfolder handle, per origin, in a separate
 IndexedDB settings store. A request to export writes a unique dated JSON file
@@ -162,10 +162,11 @@ start with a live-page observation, switch to a reversible frozen experiment,
 then attach a deliberately selected experiment to the original note for a
 separate implementation handoff. A saved trial or exported file is not an
 acceptance decision. Shared launching, mode switching and note-to-experiment
-references remain research directions, not Beta 2 features.
+references remain research directions, not Beta 3 features.
 
 ## Future package surface
 
+DEVsigner runs independently. Its private package name is not an SDK dependency.
 The package may eventually expose:
 
 ```ts
