@@ -44,7 +44,7 @@ Keep the inspector familiar and compact. These changes are not prerequisites
 for the background-removal feasibility investigation and are not approved for
 implementation in the current kernel.
 
-## Background removal — isolated feasibility verified
+## Background removal — integrated local trial, pending review
 
 Note 09 asks whether background removal can be available for the selected image.
 This is a material transformation, unlike CSS brightness/contrast or framing.
@@ -53,3 +53,5 @@ explicitly accepted. Start with an inspectable transparent raster derivative,
 not changes to the live page, source file or capture geometry.
 
 See [background-removal feasibility](research/DEVSIGNER_BACKGROUND_REMOVAL_EXPLORATION.md).
+The [implementation record](research/DEVSIGNER_BACKGROUND_REMOVAL_IMPLEMENTATION.md)
+tracks the integrated, tested local trial; acceptance remains separate.

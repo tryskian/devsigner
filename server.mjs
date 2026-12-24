@@ -2,11 +2,13 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createCutoutService } from './src/background-removal.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const runtimePath = join(root, 'public', 'devsigner.js');
 const port = Number.parseInt(process.env.DEVSIGNER_PORT || '4349', 10);
 const host = '127.0.0.1';
+const cutoutService = createCutoutService({ origin: `http://${host}:${port}` });
 
 const headers = {
   'Access-Control-Allow-Origin': '*',
@@ -60,6 +62,18 @@ function dashboard() {
 const server = createServer(async (request, response) => {
   try {
     const url = new URL(request.url || '/', `http://${host}:${port}`);
+    // Processing routes have their own permission policy; never inherit the
+    // cross-origin read-only loader's general CORS headers.
+    if (url.pathname === '/cutout' || url.pathname.startsWith('/cutout/')) {
+      try { await cutoutService(request, response, url); }
+      catch {
+        if (!response.headersSent && !response.destroyed) {
+          response.writeHead(500, { 'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8' });
+          response.end(JSON.stringify({ error: 'processing_failed' }));
+        }
+      }
+      return;
+    }
     if (request.method === 'OPTIONS') {
       response.writeHead(204, headers);
       response.end();

@@ -117,6 +117,12 @@ if the image fits the frame exactly. Changing zoom preserves the visible
 focal point where the source bounds allow it. Grayscale, Brightness and Contrast apply
 non-destructive filters, including a live preview while dragging the sliders.
 
+The Mac-local **Remove background** trial lets you authorize a foreground mask
+of the selected raster, review the transparent PNG inside its existing frame,
+and explicitly Keep or Cancel it. It is feature-detected on loopback websites;
+the first implementation requires Apple Vision and Swift on macOS 14 or newer.
+No image is sent to an external service. The trial remains subject to review.
+
 Use **Export JSON** in the inspector to download the operations and any
 referenced replacement image data for handoff, or call
 `window.__devsigner.exportJSON()`. Hold **Exit** for 2 seconds to close and
@@ -177,6 +183,12 @@ isolated browser filesystem handles.
 `npm run verify:recovery` checks draft discovery across viewports, fitting and
 editing a recovered canvas, importing and re-exporting image data independently,
 isolated reset and safe rejection of mismatched captures.
+
+`DEVSIGNER_CUTOUT_FIXTURE=/path/to/subject.png npm run verify:cutout` exercises
+the actual local processor, permission window, selected-source acquisition and
+file fallback, provisional preview, cancellation, one kept operation, history,
+PNG export and independent import on a supported Mac. Supply a single-subject
+opaque raster you have access to; no private test artwork is bundled.
 
 ## Package boundary
 

@@ -4,6 +4,10 @@ Date: 22 December 2026
 
 Status: verified isolated proof; not integrated or accepted as a Beta 2 feature
 
+23 December follow-up: the first local integration is recorded separately in
+[the implementation record](DEVSIGNER_BACKGROUND_REMOVAL_IMPLEMENTATION.md).
+This document retains the original proof and its historical boundaries.
+
 ## Question
 
 Can a designer remove the background of the selected image while continuing to

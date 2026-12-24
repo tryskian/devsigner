@@ -31,6 +31,17 @@ The loopback server exposes:
 - `/health`: service identity;
 - `/devsigner.js`: injected frozen-canvas runtime.
 
+On supported macOS hosts the separate `/cutout` surface offers local raster
+foreground removal for loopback development pages. The `/cutout/capability`
+GET is cross-origin readable; the local permission window and one-use token
+are not. A confirmed, same-origin POST accepts bounded raster bytes and calls
+a local Vision worker through stdin/stdout. The service does not accept source
+URLs, filesystem paths, arbitrary commands or cloud uploads. A temporary PNG
+preview is not part of history; Keep commits one `remove-background` operation
+using the existing replacement asset store, while cancellation or a state
+change restores the preceding material. Other environments retain normal image
+replacement.
+
 The runtime clones the current document into a script-free same-origin iframe,
 pauses CSS animation and transitions, indexes meaningful visible elements and
 places all controls outside the frozen frame in a Shadow DOM overlay. The
