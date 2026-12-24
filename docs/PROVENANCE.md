@@ -40,7 +40,7 @@ Extraction changes:
 DevNotes owns live-page annotations, notes, replies, notebook snapshots and
 visual receipts.
 
-Devsigner owns frozen frames, editable layers, experimental operations and the
+Devsigner owns frozen frames, editable layers, experiment notes, operations and the
 eventual accepted-target artifact.
 
 The two tools may later exchange explicit handoff records. Neither tool should
@@ -74,3 +74,19 @@ public-facing implementation boundary is recorded in [Beta 2](BETA-2.md) and
 the [system design](research/DEVSIGNER_SYSTEM_DESIGN.md). The preceding
 [Beta 1](BETA-1.md) checkpoint remains recorded separately. Beta 2 is a source
 milestone for the locally run tool; the npm package remains unpublished.
+
+## Beta 3 · DevToolkit
+
+On 23 December 2026, [PR #8](https://github.com/tryskian/devsigner/pull/8)
+(`0a4481c`) brought local cutouts and font-aware formatting into the inspector.
+These material-aware controls define Beta 3. Krystian tried the cutout on
+fluted glass and the SoundStudio device. The typography review used the
+portfolio masthead’s declared Libre Franklin weights.
+
+[PR #9](https://github.com/tryskian/devsigner/pull/9) (`6bd70dd`) followed
+with notes on selected layers. The familiar DevNotes card interaction now
+works inside an experiment without moving the live notebook into DEVsigner.
+
+On 24 December the [Beta 3 record](BETA-3.md), package and local interface
+were aligned with the milestone. DevToolkit names this edition of DEVsigner.
+The DevNotes Beta 3 incubation proof remains a separate historical record.

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import test from 'node:test';
+import { readFile } from 'node:fs/promises';
 
 const port = 4350;
 const origin = `http://127.0.0.1:${port}`;
@@ -25,11 +26,17 @@ test('serves the Devsigner dashboard, loader, health identity and CORS preflight
   context.after(() => child.kill());
   await waitForServer();
 
+  const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  const lock = JSON.parse(await readFile(new URL('../package-lock.json', import.meta.url), 'utf8'));
+  assert.equal(manifest.version, '0.0.0-beta.3');
+  assert.equal(lock.version, manifest.version);
+  assert.equal(lock.packages[''].version, manifest.version);
   const health = await (await fetch(`${origin}/health`)).json();
-  assert.deepEqual(health, { ok: true, service: 'devsigner', version: '0.0.0-beta.2' });
+  assert.deepEqual(health, { ok: true, service: 'devsigner', version: manifest.version });
 
   const dashboard = await (await fetch(`${origin}/`)).text();
-  assert.match(dashboard, /Devsigner Beta 2/);
+  assert.match(dashboard, /DEVsigner Beta 3/);
+  assert.match(dashboard, /DevToolkit/);
   assert.match(dashboard, /Devsigner emerged from the DevNotes Beta 3/);
   assert.match(dashboard, /Load Devsigner/);
 
@@ -38,7 +45,8 @@ test('serves the Devsigner dashboard, loader, health identity and CORS preflight
   assert.match(runtimeResponse.headers.get('content-type') || '', /text\/javascript/);
   const runtime = await runtimeResponse.text();
   assert.match(runtime, /window\.__devsigner/);
-  assert.match(runtime, /DEVSIGNER BETA 2/i);
+  assert.match(runtime, /DEVSIGNER BETA 3/i);
+  assert.match(runtime, /DevToolkit/);
   assert.match(runtime, /Hide controls/);
   assert.match(runtime, /Inline CSS/);
   assert.match(runtime, /Export JSON/);

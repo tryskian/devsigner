@@ -1,6 +1,6 @@
 # Background removal — implementation kernel
 
-23 December 2026 · Beta 2 local extension
+23 December 2026 · Implemented on the Beta 2 baseline
 
 ## Scope
 
@@ -50,5 +50,5 @@ are guarded; selecting another layer, changing view/history or exiting discards 
   The refreshed bookmarklet loaded in the ordinary Chrome profile; the cutout trial
   itself was verified in an isolated Chrome session to avoid editing existing drafts.
 
-Scope accepted for engineering review: Mac-local reversible raster cutouts. Product
-acceptance and visual quality across a broader range of artwork are still open.
+Included in [Beta 3](../BETA-3.md) through PR #8. Krystian reviewed cutouts
+on fluted glass and the SoundStudio device. Broader mask quality remains open.

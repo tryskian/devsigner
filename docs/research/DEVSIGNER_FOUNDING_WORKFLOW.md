@@ -69,6 +69,9 @@ and verified proof, not the private conversation locator.
 | [Beta 1](../BETA-1.md) | The standalone version adds local persistence and export. It is not DevNotes Beta 3. |
 | [Beta 2](../BETA-2.md) | The 19 December image-layer trial extends the same interaction to image material and presentation. |
 
+The [Beta 3 record](../BETA-3.md) follows that lineage through material-aware
+controls and experiment-local notes.
+
 The founding discussion proposed an accepted target for implementation and
 later Binareyes verification. Those are design directions, not results of the
 first proof or capabilities of the current export. See the

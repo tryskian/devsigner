@@ -124,7 +124,7 @@
     </div>
     <div class="selection" aria-hidden="true"><span class="selection-label"></span><span class="handle handle-e" data-direction="e"></span><span class="handle handle-s" data-direction="s"></span><span class="handle handle-se" data-direction="se"></span></div><div class="note-pins" role="group" aria-label="Layer note markers" hidden></div>
     <header class="topbar" aria-label="Devsigner frozen canvas controls">
-      <div class="brand">Devsigner Beta 2<small>Frozen canvas proof</small></div>
+      <div class="brand">DEVsigner Beta 3<small>DevToolkit</small></div>
       <div class="topbar-group"><button class="view-original" type="button" aria-pressed="false">Original</button><button class="view-experiment" type="button" aria-pressed="true">Experiment</button></div>
       <div class="topbar-group"><button class="toggle-controls" type="button" aria-controls="devsigner-inspector" aria-expanded="true">Hide controls</button><button class="hide-toolbar" type="button">Hide toolbar</button><button class="hide-ui" type="button">Hide both</button></div>
       <div class="topbar-group topbar-group--end"><button class="reset" type="button" disabled>Reset</button><button class="exit" type="button" title="Hold for ${exitHoldSeconds} seconds to exit" aria-describedby="devsigner-exit-description">Exit</button></div>
