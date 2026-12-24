@@ -101,6 +101,8 @@
       .cutout-controls{margin-top:6px}.cutout-controls[hidden],.cutout-review[hidden],.remove-background[hidden],.keep-cutout[hidden]{display:none}.remove-background{width:100%;min-height:30px;border:1px solid #050505}.cutout-review{border:1px solid #050505;padding:8px}.cutout-status{margin:0 0 8px;font-size:9px;line-height:1.45;color:#555}.cutout-actions{display:flex;gap:6px}.cutout-actions button{flex:1;min-height:30px;border:1px solid #050505}.keep-cutout{background:#050505;color:#fff}.keep-cutout:hover{background:#333;color:#fff}
       .image-crop-mode{width:100%;margin-top:6px;min-height:30px;border:1px solid #050505}.image-hint{margin:5px 0 0;color:#666;font-size:9px;line-height:1.4}.image-filters{display:grid;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid #bbb}.image-filter-toggle{display:flex;align-items:center;gap:6px;color:#666;font-size:9px;text-transform:uppercase;cursor:pointer}.image-filter-toggle input{accent-color:#050505;margin:0}.image-filter-range{display:grid;grid-template-columns:1fr auto;gap:4px;color:#666;font-size:9px;text-transform:uppercase}.image-filter-range input{grid-column:1/-1;width:100%;height:18px;margin:0;accent-color:#050505;cursor:ew-resize}.image-filter-range output{color:#050505;font-variant-numeric:tabular-nums;text-transform:none}.selection[data-cropping] .handle{display:none}
       .font-controls{display:grid;gap:5px;margin-bottom:9px}.font-identity{margin:0;overflow-wrap:anywhere;font:600 11px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#050505}.font-status{margin:0;color:#666;font:500 9px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.font-fields{display:grid;grid-template-columns:1fr 1fr;gap:6px}.font-weight-range{width:100%;height:19px;margin:0;accent-color:#050505;cursor:ew-resize}.font-controls [hidden]{display:none!important}
+      .inspector-header-actions{display:flex;align-items:center;gap:5px;flex:0 0 auto}.inspector-header-actions button[hidden],.layer-notes[hidden],.note-index[hidden],.note-pins[hidden],.note-card[hidden],.note-pin[hidden],.note-delete[hidden]{display:none!important}.add-note{white-space:nowrap}.layer-notes{margin:7px 0 0}.note-index{max-height:160px;overflow:auto;border-bottom:1px solid #bbb;padding-bottom:5px}.note-index-tools{display:flex;justify-content:space-between;align-items:center;gap:6px;color:#666;font-size:9px}.note-markers-toggle{min-height:24px;padding:0 5px;font-size:8px;border:1px solid #888}.note-row{display:flex;align-items:start;gap:7px;width:100%;min-height:30px;padding:7px 3px;text-transform:none;text-align:left;letter-spacing:0;border:0;border-bottom:1px solid #ddd;font-size:10px;line-height:1.4;white-space:normal}.note-row .note-number{flex:0 0 auto;color:#555}.note-row .note-row-text{min-width:0;overflow-wrap:anywhere}.note-row small{display:block;color:#777;font-size:9px}.note-row:hover small,.note-row:hover .note-number{color:#fefefe}
+      .note-pins{position:fixed;inset:0;z-index:20;pointer-events:none}.note-pin{position:absolute;display:grid;place-items:center;min-width:25px;min-height:25px;padding:0 4px;pointer-events:auto;border:1px solid #050505!important;background:#e9f9a7;color:#050505;box-shadow:0 1px 0 #050505;font:700 10px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:0}.note-pin[data-earlier]{background:#fefefe;border-style:dashed!important}.note-pin:hover,.note-pin[aria-pressed="true"]{background:#050505;color:#e9f9a7}.note-card{position:fixed;z-index:29;width:min(310px,calc(100vw - 24px));max-height:calc(100svh - 24px);overflow:auto;padding:12px;border:1px solid #050505;background:#fefefe;box-shadow:0 8px 22px #05050523;font:500 11px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#050505}.note-card-header{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:move;user-select:none}.note-card-title{margin:0;font-size:12px}.note-card-header button{min-height:25px;padding:0 7px;font-size:12px;border:1px solid #aaa}.note-context{margin:6px 0 9px;color:#666;font-size:9px;overflow-wrap:anywhere}.note-text{display:block;width:100%;min-height:92px;max-height:38svh;padding:8px 9px;resize:vertical;border:1px solid #aaa;border-radius:0;background:#fefefe;color:#050505;font:500 12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.note-text:focus-visible{outline:2px solid ${selectionInk};outline-offset:2px}.note-card-actions{display:flex;align-items:center;gap:6px;margin-top:9px}.note-card-actions button{min-height:30px;padding:0 8px;font-size:9px;border:1px solid #888}.note-card-actions .note-keep{margin-left:auto;background:#050505;color:#fff;border-color:#050505}.note-card-actions .note-keep:disabled{opacity:.35}.note-card-actions .note-keep:hover:not(:disabled){background:#333}.note-card-actions .note-delete[data-confirm]{color:#b42318;border-color:#b42318}.note-card-status{margin:6px 0 0;color:#666;font-size:9px}.note-card-status:empty{display:none}
       .css-suggestions{grid-column:1/-1;max-height:190px;overflow:auto;overscroll-behavior:contain;border:1px solid #050505;background:#fefefe;box-shadow:0 3px 8px #05050512;font:500 10px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.css-suggestions[hidden]{display:none}.css-suggestion{display:flex;align-items:baseline;gap:8px;justify-content:space-between;padding:5px 7px;cursor:pointer;min-width:0}.css-suggestion:hover,.css-suggestion[aria-selected="true"]{background:#eaeaea}.css-suggestion-name{min-width:0;overflow-wrap:anywhere}.css-suggestion-computed{color:#777;min-width:0;max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
       .selection{position:fixed;z-index:19;display:none;border:2px solid ${selectionInk};pointer-events:none}.selection.visible{display:block}.selection-label{position:absolute;left:-2px;top:-22px;max-width:260px;padding:4px 6px;background:${selectionInk};color:#fff;font:600 9px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;cursor:move}.handle{position:absolute;width:12px;height:12px;border:2px solid ${selectionInk};background:#fefefe;pointer-events:auto}.handle-e{right:-7px;top:50%;transform:translateY(-50%);cursor:ew-resize}.handle-s{bottom:-7px;left:50%;transform:translateX(-50%);cursor:ns-resize}.handle-se{right:-7px;bottom:-7px;cursor:nwse-resize}
       .guide{position:fixed;z-index:11;background:${guideInk};pointer-events:none}.guide[hidden]{display:none}.guide-v{top:0;bottom:0;width:1px}.guide-h{left:0;right:0;height:1px}
@@ -120,7 +122,7 @@
       <iframe class="frame" title="Frozen page experiment" sandbox="allow-same-origin"></iframe>
       <div class="guide guide-v" hidden></div><div class="guide guide-h" hidden></div>
     </div>
-    <div class="selection" aria-hidden="true"><span class="selection-label"></span><span class="handle handle-e" data-direction="e"></span><span class="handle handle-s" data-direction="s"></span><span class="handle handle-se" data-direction="se"></span></div>
+    <div class="selection" aria-hidden="true"><span class="selection-label"></span><span class="handle handle-e" data-direction="e"></span><span class="handle handle-s" data-direction="s"></span><span class="handle handle-se" data-direction="se"></span></div><div class="note-pins" role="group" aria-label="Layer note markers" hidden></div>
     <header class="topbar" aria-label="Devsigner frozen canvas controls">
       <div class="brand">Devsigner Beta 2<small>Frozen canvas proof</small></div>
       <div class="topbar-group"><button class="view-original" type="button" aria-pressed="false">Original</button><button class="view-experiment" type="button" aria-pressed="true">Experiment</button></div>
@@ -136,7 +138,8 @@
     <div class="exit-hint" role="status" hidden><span class="exit-hint-text"></span><div class="exit-hold-track" aria-hidden="true" hidden><div class="exit-hold-progress"></div></div></div>
     <p class="save-warning" role="alert"></p>
     <aside id="devsigner-inspector" class="inspector" data-empty="true" aria-label="Selected layer controls">
-      <div class="inspector-header"><h2 class="layer-name">Select a layer</h2><button class="hide-controls" type="button">Hide</button></div>
+      <div class="inspector-header"><h2 class="layer-name">Select a layer</h2><div class="inspector-header-actions"><button class="add-note" type="button" hidden>+ Note</button><button class="hide-controls" type="button">Hide</button></div></div>
+      <section class="layer-notes" aria-label="Experiment layer notes" hidden><button class="section-toggle note-index-toggle" type="button" aria-controls="devsigner-note-index" aria-expanded="false">Notes</button><div id="devsigner-note-index" class="note-index" hidden><div class="note-index-tools"><span>On this experiment</span><button class="note-markers-toggle" type="button" aria-pressed="true">Hide markers</button></div><div class="note-rows"></div></div></section>
       <section class="session-controls" aria-label="Experiments and export">
       <button class="section-toggle session-toggle" data-section="session" type="button" aria-expanded="true" aria-controls="devsigner-session-content"><span>Experiments &amp; export</span><span class="session-count"></span></button>
       <div class="section-content" id="devsigner-session-content">
@@ -200,6 +203,7 @@
         <p class="inspector-note">Drag the object or its label to move it. Use the handles to resize. Double-click simple text to edit it.</p>
       </div>
     </aside>
+    <section class="note-card" aria-label="Layer note" hidden><div class="note-card-header"><h2 class="note-card-title">A little note</h2><button class="note-close" type="button" aria-label="Close note">×</button></div><p class="note-context"></p><textarea class="note-text" aria-label="Note text" maxlength="20000" placeholder="What do you notice?"></textarea><p class="note-card-status" role="status"></p><div class="note-card-actions"><button class="note-delete" type="button" hidden>Delete</button><button class="note-cancel" type="button">Cancel</button><button class="note-keep" type="button" disabled>Keep</button></div></section>
     <p class="notice" role="status">Freezing the current viewport…</p>
   `;
 
@@ -231,7 +235,7 @@
   const draftMessage = root.querySelector('.draft-message');
   const draftReturn = root.querySelector('.draft-return');
   const sessionCount = root.querySelector('.session-count');
-  const sectionToggles = [...root.querySelectorAll('.section-toggle')];
+  const sectionToggles = [...root.querySelectorAll('.section-toggle[data-section]')];
   const declarationsToggle = root.querySelector('.declarations-toggle');
   const importButton = root.querySelector('.import-json');
   const importFile = root.querySelector('.import-file');
@@ -239,6 +243,22 @@
   const inspectorBody = root.querySelector('.inspector-body');
   const inspectorEmpty = root.querySelector('.inspector-empty');
   const layerName = root.querySelector('.layer-name');
+  const addNoteButton = root.querySelector('.add-note');
+  const layerNotesSection = root.querySelector('.layer-notes');
+  const noteIndexToggle = root.querySelector('.note-index-toggle');
+  const noteIndex = root.querySelector('.note-index');
+  const noteRows = root.querySelector('.note-rows');
+  const noteMarkersToggle = root.querySelector('.note-markers-toggle');
+  const notePins = root.querySelector('.note-pins');
+  const noteCard = root.querySelector('.note-card');
+  const noteCardTitle = root.querySelector('.note-card-title');
+  const noteContextLabel = root.querySelector('.note-context');
+  const noteText = root.querySelector('.note-text');
+  const noteStatus = root.querySelector('.note-card-status');
+  const noteKeep = root.querySelector('.note-keep');
+  const noteDelete = root.querySelector('.note-delete');
+  const noteClose = root.querySelector('.note-close');
+  const noteCancel = root.querySelector('.note-cancel');
   const layerCount = root.querySelector('.layer-count');
   const notice = root.querySelector('.notice');
   const originalButton = root.querySelector('.view-original');
@@ -330,6 +350,12 @@
   let updatedAt = null;
   const layers = new Map();
   const history = [];
+  const notes = [];
+  const notePinElements = new Map();
+  const maxLayerNotes = 256;
+  let nextNoteNumber = 1;
+  let noteEditorState = null;
+  let noteMarkersVisible = true;
   let historyCursor = 0;
   let frameDocument = null;
   let selected = null;
@@ -544,9 +570,9 @@
       try {
         const record = JSON.parse(localStorage.getItem(key));
         if (record?.schema !== 'devsigner.experiment' || record.sourceUrl !== pageUrl
-          || !validCapture(record.viewport) || !Array.isArray(record.operations) || !record.operations.length) continue;
+          || !validCapture(record.viewport) || !Array.isArray(record.operations) || !recordHasContent(record)) continue;
         records.push({ key, viewport: record.viewport, label: typeof record.draftLabel === 'string' ? record.draftLabel : '',
-          updatedAt: record.updatedAt, count: record.operations.length, cursor: record.historyCursor });
+          updatedAt: record.updatedAt, count: record.operations.length, cursor: record.historyCursor, noteCount: recordNotes(record).length });
       } catch { /* Leave an unreadable draft in storage. */ }
     }
     return records.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
@@ -618,7 +644,7 @@
       description.textContent = `${draft.label ? `${draft.label} · ` : ''}${draft.viewport.width} × ${draft.viewport.height}`;
       const detail = document.createElement('small');
       const date = new Date(draft.updatedAt);
-      detail.textContent = `${Number.isNaN(date.getTime()) ? 'Saved draft' : date.toLocaleString()} · ${draft.cursor ?? draft.count}/${draft.count} changes`;
+      detail.textContent = `${Number.isNaN(date.getTime()) ? 'Saved draft' : date.toLocaleString()} · ${draft.cursor ?? draft.count}/${draft.count} changes${draft.noteCount ? ` · ${draft.noteCount} note${draft.noteCount === 1 ? '' : 's'}` : ''}`;
       description.append(detail);
       row.append(description);
       if (draft.key === storageKey) {
@@ -637,6 +663,7 @@
   }
 
   function canSwitchDraft() {
+    if (!canLeaveNote()) return false;
     if (cutout) cancelCutout('Background removal cancelled.');
     if (restoring || imageBusy || exportBusy || projectFolderBusy || drag || resize || cropDrag) {
       setDraftMessage('Finish the active operation before opening an experiment.', true);
@@ -644,7 +671,7 @@
     }
     finishImageFilter();
     finishTextEdit();
-    if (history.length && (!canAutosave || !lastStored || saveWarning.textContent)) {
+    if ((history.length || notes.length) && (!canAutosave || !lastStored || saveWarning.textContent)) {
       setDraftMessage('The current experiment is not saved. Export it before exiting.', true);
       return false;
     }
@@ -967,8 +994,37 @@
     }
   }
 
-  function imageAssetReferences(operations) {
-    return new Set(operations.flatMap((operation) => [operation.before?.image?.assetId, operation.after?.image?.assetId]).filter(Boolean));
+  function recordNotes(record) {
+    return record?.version === 3 && Array.isArray(record.notes) ? record.notes : [];
+  }
+
+  function recordHasContent(record) {
+    return Boolean(record?.operations?.length || recordNotes(record).length);
+  }
+
+  function validNoteCollection(record) {
+    if (record.version !== 3) return record.notes === undefined && record.nextNoteNumber === undefined;
+    if (!Array.isArray(record.notes) || record.notes.length > maxLayerNotes || !Number.isSafeInteger(record.nextNoteNumber) || record.nextNoteNumber < 1) return false;
+    const ids = new Set(), numbers = new Set();
+    for (const note of record.notes) {
+      if (!note || typeof note.id !== 'string' || !/^[a-f0-9]{32}$/.test(note.id) || ids.has(note.id)
+        || !Number.isSafeInteger(note.number) || note.number < 1 || note.number >= record.nextNoteNumber || numbers.has(note.number)
+        || typeof note.layerId !== 'string' || typeof note.text !== 'string' || !note.text.trim() || note.text.length > 20000
+        || typeof note.createdAt !== 'string' || !Number.isFinite(Date.parse(note.createdAt))
+        || typeof note.updatedAt !== 'string' || !Number.isFinite(Date.parse(note.updatedAt))
+        || !note.context || !['original', 'experiment'].includes(note.context.view)
+        || !Number.isSafeInteger(note.context.historyCursor) || note.context.historyCursor < 0
+        || !note.context.state || ![note.context.geometry?.x, note.context.geometry?.y, note.context.geometry?.width, note.context.geometry?.height,
+          note.context.scroll?.x, note.context.scroll?.y].every(Number.isFinite)
+        || note.context.geometry.width < 0 || note.context.geometry.height < 0) return false;
+      ids.add(note.id); numbers.add(note.number);
+    }
+    return true;
+  }
+
+  function imageAssetReferences(operations, layerNotes = []) {
+    return new Set([...operations.flatMap((operation) => [operation.before?.image?.assetId, operation.after?.image?.assetId]),
+      ...layerNotes.map(note => note?.context?.state?.image?.assetId)].filter(Boolean));
   }
 
   function registerImageAsset(asset) {
@@ -979,8 +1035,8 @@
     return entry;
   }
 
-  async function loadImageAssets(operations) {
-    for (const id of imageAssetReferences(operations)) {
+  async function loadImageAssets(operations, layerNotes = []) {
+    for (const id of imageAssetReferences(operations, layerNotes)) {
       if (imageAssets.has(id)) continue;
       const asset = await assetTransaction('readonly', (store) => store.get(id));
       if (!asset || !(asset.blob instanceof Blob) || asset.id !== id) throw new Error('Saved replacement image is unavailable');
@@ -990,7 +1046,7 @@
   }
 
   function discardUnusedImages(operations) {
-    const referenced = imageAssetReferences(operations);
+    const referenced = imageAssetReferences(operations, [...notes, ...(noteEditorState ? [noteEditorState.note] : [])]);
     // Other captures and imported drafts have independent histories. Never
     // dispose a binary that remains reachable from any saved experiment.
     try {
@@ -998,7 +1054,7 @@
         if (!key.startsWith(draftPrefix)) continue;
         const record = JSON.parse(localStorage.getItem(key));
         if (!Array.isArray(record?.operations)) return;
-        for (const id of imageAssetReferences(record.operations)) referenced.add(id);
+        for (const id of imageAssetReferences(record.operations, recordNotes(record))) referenced.add(id);
       }
     } catch { return; }
     for (const [id, asset] of imageAssets) {
@@ -1011,8 +1067,8 @@
     }
   }
 
-  function imageAssetMetadata(operations) {
-    return [...imageAssetReferences(operations)].map((id) => {
+  function imageAssetMetadata(operations, layerNotes = []) {
+    return [...imageAssetReferences(operations, layerNotes)].map((id) => {
       const { name, blob, width, height } = imageAssets.get(id);
       return { id, name, mimeType: blob.type, byteLength: blob.size, width, height };
     });
@@ -1028,7 +1084,7 @@
   }
 
   function updateExportAvailability() {
-    const hasDraft = history.length > 0 || unmatchedRecord !== null || Boolean(pendingCopyOperation());
+    const hasDraft = history.length > 0 || notes.length > 0 || unmatchedRecord !== null || Boolean(pendingCopyOperation());
     exportButton.disabled = !hasDraft || restoring || exportBusy || projectFolderBusy || !projectFolderReady || Boolean(cutout);
     exportButton.title = projectFolder ? `Export dated JSON to ${projectFolderPath()}` : 'Download dated JSON';
     downloadButton.hidden = !projectFolder;
@@ -1049,14 +1105,14 @@
     const pending = pendingCopyOperation();
     const operations = pending ? [...history.slice(0, historyCursor), pending] : history;
     const cursor = pending ? operations.length : historyCursor;
-    const changedLayers = [...new Set(operations.map(({ layerId }) => layerId))]
+    const changedLayers = [...new Set([...operations.map(({ layerId }) => layerId), ...notes.map(({ layerId }) => layerId)])]
       .map((id) => {
         const { identity, path, original } = layers.get(id);
         return { id, identity, path, original };
       });
     return {
       schema: 'devsigner.experiment',
-      version: 2,
+      version: notes.length || nextNoteNumber > 1 ? 3 : 2,
       sourceUrl: pageUrl,
       viewport,
       updatedAt,
@@ -1065,7 +1121,8 @@
       layers: changedLayers,
       historyCursor: cursor,
       operations,
-      assets: imageAssetMetadata(operations),
+      ...(notes.length || nextNoteNumber > 1 ? { notes, nextNoteNumber } : {}),
+      assets: imageAssetMetadata(operations, notes),
     };
   }
 
@@ -1084,7 +1141,7 @@
       }
       updatedAt = new Date().toISOString();
       const record = experimentRecord();
-      if (record.operations.length) {
+      if (recordHasContent(record)) {
         const serialized = JSON.stringify(record);
         localStorage.setItem(storageKey, serialized);
         lastStored = serialized;
@@ -1113,11 +1170,11 @@
         && (value.style === null || typeof value.style === 'string')
         && (value.html === null || typeof value.html === 'string')
         && (baseline.image ? validImage(value.image, baseline.image) : value.image === undefined);
-      if (record?.schema !== 'devsigner.experiment' || ![1, 2].includes(record.version)
+      if (record?.schema !== 'devsigner.experiment' || ![1, 2, 3].includes(record.version)
         || record.sourceUrl !== pageUrl
         || record.viewport?.width !== viewport.width || record.viewport.height !== viewport.height
         || record.viewport.devicePixelRatio !== viewport.devicePixelRatio
-        || !Array.isArray(record.layers) || !Array.isArray(record.operations)
+        || !Array.isArray(record.layers) || !Array.isArray(record.operations) || !validNoteCollection(record)
         || !Number.isInteger(record.historyCursor)
         || record.historyCursor < 0 || record.historyCursor > record.operations.length) {
         throw new Error('unrecognised experiment');
@@ -1143,14 +1200,20 @@
         op.after = migrateState(op.after, baseline);
         if (!validState(op.before, baseline) || !validState(op.after, baseline)) throw new Error('invalid operation');
       }
+      for (const note of recordNotes(record)) {
+        if (!matched.has(note.layerId) || !validState(note.context.state, layers.get(note.layerId).original)) throw new Error('invalid note anchor');
+      }
   }
 
   function installExperiment(record) {
     for (const op of record.operations) history.push(op);
     historyCursor = record.historyCursor;
+    notes.splice(0, notes.length, ...recordNotes(record));
+    nextNoteNumber = record.version === 3 ? record.nextNoteNumber : 1;
     updatedAt = record.updatedAt;
     draftLabel = typeof record.draftLabel === 'string' ? record.draftLabel : draftLabel;
     applyHistory(historyCursor);
+    renderNoteIndex();
     fitCapture();
   }
 
@@ -1172,7 +1235,7 @@
     try {
       const record = JSON.parse(lastStored);
       validateExperiment(record);
-      await loadImageAssets(record.operations);
+      await loadImageAssets(record.operations, recordNotes(record));
       if (!host.isConnected) return;
       installExperiment(record);
       setSaveStatus('Saved locally');
@@ -1194,16 +1257,16 @@
     if (file.size > 128 * 1024 * 1024) throw new Error('This experiment file exceeds 128 MB.');
     let record;
     try { record = JSON.parse(await file.text()); } catch { throw new Error('Choose a valid Devsigner JSON export.'); }
-    if (record?.schema !== 'devsigner.experiment' || ![1, 2].includes(record.version)
+    if (record?.schema !== 'devsigner.experiment' || ![1, 2, 3].includes(record.version)
       || !validCapture(record.viewport) || !Array.isArray(record.layers) || !Array.isArray(record.operations)
-      || !record.operations.length || !Number.isInteger(record.historyCursor)
+      || !validNoteCollection(record) || !recordHasContent(record) || !Number.isInteger(record.historyCursor)
       || record.historyCursor < 0 || record.historyCursor > record.operations.length
       || record.operations.some((op) => !op || typeof op.layerId !== 'string' || !op.before || !op.after)) {
       throw new Error('This JSON is not a supported Devsigner experiment.');
     }
     if (record.sourceUrl !== pageUrl) throw new Error(`Open the original page before importing: ${String(record.sourceUrl).slice(0, 180)}`);
     if (record.viewport.devicePixelRatio !== devicePixelRatio) throw new Error(`This file was captured at pixel ratio ${record.viewport.devicePixelRatio}. Return to its browser zoom or display first.`);
-    const references = imageAssetReferences(record.operations);
+    const references = imageAssetReferences(record.operations, recordNotes(record));
     const exportedAssets = record.assets || [];
     if (!Array.isArray(exportedAssets) || references.size !== exportedAssets.length) throw new Error('The export is missing replacement image data.');
     const assetMap = new Map();
@@ -1237,6 +1300,7 @@
     };
     for (const layer of record.layers) remapState(layer.original);
     for (const op of record.operations) { remapState(op.before); remapState(op.after); }
+    for (const note of recordNotes(record)) remapState(note.context.state);
     record.assets = assets.map(({ id, name, blob, width, height }) => ({ id, name, mimeType: blob.type, byteLength: blob.size, width, height }));
     const label = `Imported · ${file.name.replace(/\.json$/i, '').slice(0, 100)}`;
     record.draftLabel = label;
@@ -1257,7 +1321,7 @@
         storedAssets = true;
       }
       if (!host.isConnected) throw new Error('Import cancelled.');
-      await loadImageAssets(record.operations);
+      await loadImageAssets(record.operations, recordNotes(record));
       if (!host.isConnected) throw new Error('Import cancelled.');
       installExperiment(record);
       // Commit only after validating and replaying the correct capture. Each
@@ -1273,7 +1337,8 @@
       canAutosave = false;
       if (host.isConnected) {
         try { resetAllLayers(); } catch {}
-        history.splice(0); historyCursor = 0;
+        history.splice(0); historyCursor = 0; notes.splice(0); nextNoteNumber = 1;
+        renderNoteIndex();
         setSaveStatus('Import not saved · The original JSON is unchanged', true);
         setDraftMessage('Could not open this capture safely. The original JSON and other drafts remain intact. Use current viewport to return.', true);
         updateSelection();
@@ -1307,16 +1372,16 @@
   }
 
   async function serializeExperimentExport(record, rawSavedRecord, blobs) {
-    let exportingUnmatched = !record.operations.length;
+    let exportingUnmatched = !recordHasContent(record) && rawSavedRecord !== null;
     let warning = '';
     if (exportingUnmatched) {
       // A baseline mismatch need not make the stored image files inaccessible.
       // Preserve the raw saved record if its shape or assets can't be recovered.
       try {
         const saved = JSON.parse(rawSavedRecord);
-        if (saved.version === 2 && Array.isArray(saved.operations) && imageAssetReferences(saved.operations).size) {
-          await loadImageAssets(saved.operations);
-          record = { ...saved, assets: imageAssetMetadata(saved.operations) };
+        if ([2, 3].includes(saved.version) && Array.isArray(saved.operations) && imageAssetReferences(saved.operations, recordNotes(saved)).size) {
+          await loadImageAssets(saved.operations, recordNotes(saved));
+          record = { ...saved, assets: imageAssetMetadata(saved.operations, recordNotes(saved)) };
           blobs = new Map(record.assets.map(({ id }) => [id, imageAssets.get(id).blob]));
           exportingUnmatched = false;
         }
@@ -1398,12 +1463,12 @@
   }
 
   async function exportExperiment({ download = false } = {}) {
-    if (exportBusy || projectFolderBusy || restoring || !projectFolderReady || cutout) return;
+    if (exportBusy || projectFolderBusy || restoring || !projectFolderReady || cutout || !canLeaveNote()) return;
     finishImageFilter();
     finishFontDraft();
     const record = structuredClone(experimentRecord());
     const rawSavedRecord = unmatchedRecord;
-    if (!record.operations.length && rawSavedRecord === null) return;
+    if (!recordHasContent(record) && rawSavedRecord === null) return;
     const blobs = new Map(record.assets.map(({ id }) => [id, imageAssets.get(id).blob]));
     const destination = download ? null : projectFolder;
     const date = new Date();
@@ -1509,6 +1574,7 @@
       updateSelection();
     }
     updateUiVisibility();
+    updateNoteControls();
     if (toolbarVisible) clampFloatingPanel(topbar, toolbarAnchor);
   }
 
@@ -2062,6 +2128,7 @@
     }
     imageBusy = true;
     updateImageControls();
+    updateNoteControls();
     let id = null;
     let url = null;
     let stored = false;
@@ -2107,7 +2174,7 @@
         assetTransaction('readwrite', (store) => store.delete(id)).catch(() => {});
       }
       imageBusy = false;
-      if (host.isConnected) updateImageControls();
+      if (host.isConnected) { updateImageControls(); updateNoteControls(); }
     }
   }
 
@@ -2453,6 +2520,218 @@
     strikeButton.setAttribute('aria-pressed', String(decorations.has('line-through')));
   }
 
+  const noteNumberLabel = number => String(number).padStart(2, '0');
+
+  function observeNoteLayer(element) {
+    const { x, y, width, height } = element.getBoundingClientRect();
+    const { scrollX, scrollY } = frame.contentWindow;
+    return { view: viewMode, historyCursor: viewMode === 'experiment' ? historyCursor : 0,
+      state: snapshotState(element), geometry: { x, y, width, height }, scroll: { x: scrollX, y: scrollY } };
+  }
+
+  function noteMatchesView(note, current) {
+    if (!current || note.context.view !== current.view || !sameState(note.context.state, current.state)) return false;
+    const a = note.context, b = current;
+    return Math.abs(a.geometry.x + a.scroll.x - b.geometry.x - b.scroll.x) < 1
+      && Math.abs(a.geometry.y + a.scroll.y - b.geometry.y - b.scroll.y) < 1
+      && Math.abs(a.geometry.width - b.geometry.width) < 1 && Math.abs(a.geometry.height - b.geometry.height) < 1;
+  }
+
+  function noteIsDirty() {
+    return Boolean(noteEditorState && noteText.value.trim() !== noteEditorState.note.text);
+  }
+
+  function canLeaveNote() {
+    if (!noteIsDirty()) return true;
+    if (!controlsVisible) setUiVisibility({ controls: true });
+    noteStatus.textContent = 'Keep or cancel this note before continuing.';
+    noteText.focus({ preventScroll: true });
+    return false;
+  }
+
+  function closeNoteEditor({ focus = false } = {}) {
+    const previous = noteEditorState;
+    noteEditorState = null;
+    noteCard.hidden = true;
+    noteText.value = '';
+    noteStatus.textContent = '';
+    noteDelete.removeAttribute('data-confirm');
+    noteDelete.textContent = 'Delete';
+    if (canAutosave) {
+      try { if (localStorage.getItem(storageKey) === lastStored) discardUnusedImages(history); } catch {}
+    }
+    if (focus) (previous && notePinElements.get(previous.note.id) || (!addNoteButton.hidden ? addNoteButton : noteIndexToggle)).focus({ preventScroll: true });
+    updateNoteControls();
+  }
+
+  function placeNoteCard() {
+    const inspectorRect = inspector.getBoundingClientRect();
+    const rect = noteCard.getBoundingClientRect();
+    const element = layers.get(noteEditorState?.note.layerId)?.element;
+    const canvas = frame.getBoundingClientRect();
+    const layerRect = element?.isConnected ? element.getBoundingClientRect() : null;
+    const target = layerRect ? { left: canvas.left + layerRect.left * frameScale, top: canvas.top + layerRect.top * frameScale,
+      right: canvas.left + layerRect.right * frameScale, bottom: canvas.top + layerRect.bottom * frameScale } : null;
+    const gap = 12;
+    const candidates = target ? [[target.right + gap, target.top], [target.left - rect.width - gap, target.top],
+      [target.left, target.bottom + gap], [target.right - rect.width, target.bottom + gap],
+      [target.left, target.top - rect.height - gap], [target.right - rect.width, target.top - rect.height - gap]] : [];
+    candidates.push([inspectorRect.right + gap, inspectorRect.top], [inspectorRect.left - rect.width - gap, inspectorRect.top],
+      [innerWidth - rect.width - panelInset, panelInset]);
+    const travel = panelTravel(rect);
+    const overlap = (box, other) => !other ? 0 : Math.max(0, Math.min(box.right, other.right) - Math.max(box.left, other.left))
+      * Math.max(0, Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top));
+    // Prefer space beside the annotated layer; avoid making the user move the
+    // very note they just opened in order to see their subject.
+    const toolbarRect = toolbarVisible ? topbar.getBoundingClientRect() : null;
+    const ranked = candidates.map(([x, y]) => {
+      const left = keepInRange(x, panelInset, panelInset + travel.x), top = keepInRange(y, panelInset, panelInset + travel.y);
+      const box = { left, top, right: left + rect.width, bottom: top + rect.height };
+      return { left, top, score: 3 * overlap(box, target) + 2 * overlap(box, inspectorRect) + 2 * overlap(box, toolbarRect) };
+    }).sort((a, b) => a.score - b.score);
+    noteCard.style.left = `${ranked[0].left}px`;
+    noteCard.style.top = `${ranked[0].top}px`;
+  }
+
+  function renderNoteEditor() {
+    if (!noteEditorState) return;
+    const { note, isNew } = noteEditorState;
+    const layer = layers.get(note.layerId);
+    noteCardTitle.textContent = isNew ? 'A little note' : `Note ${noteNumberLabel(note.number)}`;
+    const current = layer?.element.isConnected ? observeNoteLayer(layer.element) : null;
+    const source = note.context.view === 'original' ? 'Original' : `Experiment · step ${note.context.historyCursor}`;
+    noteContextLabel.textContent = `${layer?.identity || note.layerId} · ${source} · ${noteMatchesView(note, current) ? 'Current state' : 'Earlier state'}`;
+    noteKeep.disabled = !noteText.value.trim() || !noteIsDirty() || restoring || Boolean(cutout);
+    noteDelete.hidden = isNew;
+  }
+
+  function showNoteEditor(note, isNew) {
+    if (!canLeaveNote()) return;
+    noteEditorState = { note, isNew };
+    noteText.value = note.text;
+    noteStatus.textContent = '';
+    noteDelete.removeAttribute('data-confirm'); noteDelete.textContent = 'Delete';
+    noteCard.hidden = !controlsVisible;
+    renderNoteEditor();
+    placeNoteCard();
+    noteText.focus({ preventScroll: true });
+    updateNoteControls();
+  }
+
+  function beginLayerNote() {
+    if (!selected || !canLeaveNote() || restoring || cutout || imageBusy || drag || resize || cropDrag) return;
+    if (notes.length >= maxLayerNotes) { showNotice(`This experiment has ${maxLayerNotes} notes. Delete one before adding another.`); return; }
+    finishImageFilter(); finishTextEdit(); leaveCrop();
+    const layer = layers.get(selected.dataset.devsignerLayer);
+    if (!layer || !layer.element.isConnected) return;
+    const now = new Date().toISOString();
+    const note = { id: randomDraftId(), number: nextNoteNumber, layerId: layer.id, text: '',
+      createdAt: now, updatedAt: now, context: observeNoteLayer(layer.element) };
+    showNoteEditor(note, true);
+  }
+
+  function openLayerNote(id, fromIndex = false) {
+    if (noteEditorState?.note.id === id) {
+      if (!controlsVisible) setUiVisibility({ controls: true });
+      noteCard.hidden = false; noteText.focus({ preventScroll: true }); return;
+    }
+    if (!canLeaveNote() || restoring || cutout || drag || resize || cropDrag) return;
+    const note = notes.find(item => item.id === id);
+    if (!note) return;
+    finishImageFilter(); finishTextEdit(); leaveCrop();
+    const element = layers.get(note.layerId)?.element;
+    if (element?.isConnected && meaningfulElement(element)) {
+      if (fromIndex) element.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+      selectLayer(element);
+    }
+    showNoteEditor(note, false);
+  }
+
+  function keepLayerNote() {
+    const editor = noteEditorState, text = noteText.value.trim();
+    if (!editor || !text || !noteIsDirty() || restoring || cutout) return;
+    const note = { ...editor.note, text, updatedAt: new Date().toISOString() };
+    if (editor.isNew) { notes.push(note); nextNoteNumber++; }
+    else { const index = notes.findIndex(item => item.id === note.id); if (index < 0) return; notes[index] = note; }
+    closeNoteEditor();
+    saveExperiment();
+    renderNoteIndex();
+    updateControls();
+    notePinElements.get(note.id)?.focus({ preventScroll: true });
+    showNotice(saveWarning.textContent ? 'Note kept in this tab · export to preserve it.' : `Note ${noteNumberLabel(note.number)} kept.`);
+  }
+
+  function deleteLayerNote() {
+    if (!noteEditorState || noteEditorState.isNew || restoring || cutout) return;
+    if (!noteDelete.hasAttribute('data-confirm')) {
+      noteDelete.setAttribute('data-confirm', ''); noteDelete.textContent = 'Delete note?';
+      noteStatus.textContent = 'Click Delete note? again to remove this note. Cancel keeps it.'; return;
+    }
+    const index = notes.findIndex(note => note.id === noteEditorState.note.id);
+    if (index < 0) return;
+    const number = notes[index].number;
+    notes.splice(index, 1); closeNoteEditor(); saveExperiment(); renderNoteIndex(); updateControls();
+    showNotice(`Note ${noteNumberLabel(number)} removed.`);
+  }
+
+  function renderNoteIndex() {
+    const scrollTop = noteIndex.scrollTop;
+    noteRows.replaceChildren();
+    for (const note of notes) {
+      const row = document.createElement('button'); row.type = 'button'; row.className = 'note-row';
+      const number = document.createElement('span'); number.className = 'note-number'; number.textContent = noteNumberLabel(note.number);
+      const text = document.createElement('span'); text.className = 'note-row-text'; text.textContent = note.text.slice(0, 120) + (note.text.length > 120 ? '…' : '');
+      const source = document.createElement('small'); source.textContent = `${layers.get(note.layerId)?.identity || note.layerId} · ${note.context.view === 'original' ? 'Original' : `Step ${note.context.historyCursor}`}`;
+      text.append(source); row.append(number, text); row.addEventListener('click', () => openLayerNote(note.id, true)); noteRows.append(row);
+    }
+    noteIndex.scrollTop = scrollTop;
+    if (!notes.length) { noteIndex.hidden = true; noteIndexToggle.setAttribute('aria-expanded', 'false'); }
+  }
+
+  function updateNoteControls() {
+    addNoteButton.hidden = !selected || !layers.has(selected.dataset.devsignerLayer);
+    addNoteButton.disabled = restoring || Boolean(cutout) || imageBusy || Boolean(drag || resize || cropDrag);
+    layerNotesSection.hidden = notes.length === 0;
+    noteIndexToggle.textContent = `Notes (${notes.length})`;
+    noteMarkersToggle.textContent = noteMarkersVisible ? 'Hide markers' : 'Show markers';
+    noteMarkersToggle.setAttribute('aria-pressed', String(noteMarkersVisible));
+    notePins.hidden = !controlsVisible || !noteMarkersVisible || !notes.length;
+    noteCard.hidden = !controlsVisible || !noteEditorState;
+    const activeIds = new Set(notes.map(note => note.id));
+    for (const [id, pin] of notePinElements) if (!activeIds.has(id)) { pin.remove(); notePinElements.delete(id); }
+    if (!notePins.hidden && frameDocument) {
+      const canvas = frame.getBoundingClientRect();
+      const grouped = new Map();
+      for (const note of notes) {
+        const layer = layers.get(note.layerId);
+        let group = grouped.get(note.layerId);
+        if (!group) {
+          const current = layer?.element.isConnected && meaningfulElement(layer.element) ? observeNoteLayer(layer.element) : null;
+          group = { current, count: 0 }; grouped.set(note.layerId, group);
+        }
+        let pin = notePinElements.get(note.id);
+        if (!pin) {
+          pin = document.createElement('button'); pin.type = 'button'; pin.className = 'note-pin';
+          pin.addEventListener('click', () => openLayerNote(note.id)); notePins.append(pin); notePinElements.set(note.id, pin);
+        }
+        pin.textContent = noteNumberLabel(note.number);
+        pin.setAttribute('aria-label', `Note ${noteNumberLabel(note.number)} on ${layer?.identity || note.layerId}`);
+        pin.title = note.text.slice(0, 120);
+        pin.setAttribute('aria-pressed', String(noteEditorState?.note.id === note.id));
+        pin.toggleAttribute('data-earlier', !noteMatchesView(note, group.current));
+        const rect = group.current?.geometry;
+        if (!rect || rect.x + rect.width < 0 || rect.y + rect.height < 0 || rect.x > frame.contentWindow.innerWidth || rect.y > frame.contentWindow.innerHeight) { pin.hidden = true; continue; }
+        pin.hidden = false;
+        const index = group.count++, right = Math.min(innerWidth - 2, canvas.right, canvas.left + (rect.x + rect.width) * frameScale);
+        const left = Math.max(0, canvas.left, canvas.left + rect.x * frameScale);
+        const columns = Math.max(1, Math.floor((right - left) / 29));
+        pin.style.left = `${Math.max(left, right - 27 - (index % columns) * 29)}px`;
+        pin.style.top = `${Math.max(canvas.top, 0, Math.min(innerHeight - 26, canvas.top + rect.y * frameScale - 10 + Math.floor(index / columns) * 29))}px`;
+      }
+    }
+    if (noteEditorState) renderNoteEditor();
+  }
+
   function updateControls() {
     const experiment = viewMode === 'experiment';
     const editable = experiment && !cutout;
@@ -2462,7 +2741,7 @@
     experimentButton.setAttribute('aria-pressed', String(experiment));
     undoButton.disabled = !experiment || historyCursor === 0;
     redoButton.disabled = !experiment || historyCursor >= history.length;
-    resetButton.disabled = !experiment || (history.length === 0 && unmatchedRecord === null && !cutout);
+    resetButton.disabled = !experiment || (history.length === 0 && !notes.length && unmatchedRecord === null && !cutout);
     updateExportAvailability();
     draftsOpen.disabled = restoring || draftBusy;
     importButton.disabled = restoring || draftBusy;
@@ -2480,6 +2759,7 @@
     syncCssComputedValue();
     updateCssDeclarations();
     updateUiVisibility();
+    updateNoteControls();
   }
 
   function metric(name, value) {
@@ -3171,7 +3451,9 @@
   }
 
   function resetExperiment() {
+    if (!canLeaveNote()) return;
     cancelCutout();
+    if (notes.length && !window.confirm(`Reset this experiment and delete its ${notes.length} kept note${notes.length === 1 ? '' : 's'}? Export it first to preserve them.`)) return;
     if (unmatchedRecord !== null) {
       if (!window.confirm('Discard the saved experiment that no longer matches this page? Export it first if you want to keep its JSON.')) return;
       try {
@@ -3193,6 +3475,7 @@
     clearGuides();
     history.splice(0);
     historyCursor = 0;
+    closeNoteEditor(); notes.splice(0); nextNoteNumber = 1; renderNoteIndex();
     viewMode = 'experiment';
     applyHistory(0);
     saveExperiment();
@@ -3200,9 +3483,11 @@
   }
 
   function exitDevsigner() {
-    cancelCutout('', { update: false });
     cancelExitHold();
     hideExitHint();
+    if (!canLeaveNote()) return;
+    if (notes.length && saveWarning.textContent && !window.confirm('Some notes have not been saved locally. Exit anyway? Export first to preserve them.')) return;
+    cancelCutout('', { update: false });
     removeEventListener('blur', cancelExitOnBlur);
     document.removeEventListener('visibilitychange', cancelExitWhenHidden);
     finishImageFilter();
@@ -3339,6 +3624,20 @@
     handle.addEventListener('pointerup', finishResize);
     handle.addEventListener('pointercancel', finishResize);
   });
+
+  addNoteButton.addEventListener('click', beginLayerNote);
+  noteIndexToggle.addEventListener('click', () => {
+    noteIndex.hidden = !noteIndex.hidden;
+    noteIndexToggle.setAttribute('aria-expanded', String(!noteIndex.hidden));
+    if (!noteIndex.hidden) renderNoteIndex();
+  });
+  noteMarkersToggle.addEventListener('click', () => { noteMarkersVisible = !noteMarkersVisible; updateNoteControls(); });
+  noteText.addEventListener('input', () => { noteStatus.textContent = noteIsDirty() ? 'Unsaved · Keep to save' : ''; renderNoteEditor(); });
+  for (const event of ['keydown', 'keyup', 'keypress']) noteCard.addEventListener(event, keyEvent => keyEvent.stopPropagation());
+  noteKeep.addEventListener('click', keepLayerNote);
+  noteDelete.addEventListener('click', deleteLayerNote);
+  noteClose.addEventListener('click', () => closeNoteEditor({ focus: true }));
+  noteCancel.addEventListener('click', () => closeNoteEditor({ focus: true }));
 
   selectionLabel.addEventListener('pointerdown', (event) => {
     if (selected) beginMove(event, selected, selectionLabel);
@@ -3504,6 +3803,8 @@
   document.addEventListener('visibilitychange', cancelExitWhenHidden);
   makeFloatingPanelDraggable(topbar, root.querySelector('.brand'), rememberToolbarPosition);
   makeFloatingPanelDraggable(inspector, root.querySelector('.inspector-header'));
+  makeFloatingPanelDraggable(noteCard, root.querySelector('.note-card-header'));
+  root.querySelector('.note-card-header').addEventListener('dblclick', event => { if (!event.target.closest('button')) placeNoteCard(); });
 
   originalButton.addEventListener('click', () => setViewMode('original'));
   experimentButton.addEventListener('click', () => setViewMode('experiment'));
@@ -3540,6 +3841,7 @@
   addEventListener('resize', () => {
     clampFloatingPanel(topbar, toolbarAnchor);
     clampFloatingPanel(inspector);
+    clampFloatingPanel(noteCard);
     fitCapture();
     updateSelection();
     positionExitHint();
@@ -3547,6 +3849,14 @@
   topbar.addEventListener('scroll', positionExitHint, { passive: true });
   addEventListener('keydown', (event) => {
     if (!host.isConnected) return;
+    if (event.composedPath().includes(noteCard)) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        if (noteDelete.hasAttribute('data-confirm')) { noteDelete.removeAttribute('data-confirm'); noteDelete.textContent = 'Delete'; noteStatus.textContent = ''; }
+        else closeNoteEditor({ focus: true });
+      } else if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && event.composedPath().includes(noteText)) { event.preventDefault(); keepLayerNote(); }
+      return;
+    }
     if (event.key === 'Escape' && cutout) {
       event.preventDefault(); cancelCutout('Background removal cancelled.');
     } else if (event.key === 'Escape' && exitHold) {
@@ -3588,6 +3898,7 @@
       draftLabel,
       history: history.map(({ layerId, type }) => ({ layerId, type })),
       historyCursor,
+      notes: notes.map(({ id, number, layerId }) => ({ id, number, layerId })),
       viewMode,
       selectedLayer: selected?.dataset.devsignerLayer || null,
       ui: { toolbarVisible, controlsVisible },

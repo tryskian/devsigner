@@ -80,6 +80,7 @@ Experiment
     history cursor
     referenced replacement image assets
     selected layer
+    independent layer notes and their observed context
 ```
 
 Every operation records complete before and after layer state. Original replays
@@ -89,6 +90,16 @@ version 2 JSON record in the page origin's `localStorage`, keyed by URL and
 capture viewport. Replacement image files live in an origin-local IndexedDB
 store; operations reference their asset IDs rather than temporary blob URLs.
 Version 1 records can still be read when their captured layers match.
+Drafts containing notes use version 3 with a separate note collection and
+monotonic note numbering; existing version 1/2 records remain readable. A note
+references its captured layer baseline, its original observed layer state and
+geometry, view, scroll and history position. Notes do not consume Undo/Redo
+slots. The pin follows the current layer, while the recorded context and image
+asset remain immutable; the UI distinguishes earlier observations. A note-only
+experiment is a valid saved draft and export. Assets referenced by either
+history or note context are preserved, including after a history branch or
+per-layer revert. This is a local experiment annotation, not a direct change
+to the DevNotes notebook or a full-frame historical receipt.
 
 The Experiments panel discovers other records for the exact page URL without
 changing them. Explicit recovery opens a fixed-size iframe at the recorded

@@ -75,6 +75,8 @@ controls and persistent replacement assets. The current local milestone supports
 - small and large font-size steps;
 - alignment and case transforms;
 - whole-block and inline-range text formatting;
+- experiment-local layer notes with a direct Keep/Cancel card, numbered
+  markers and observed layer context;
 - whole-block copy editing;
 - local image replacement, fit, position, crop zoom, direct crop panning and
   proportion-constrained resizing on rendered image layers;
@@ -131,6 +133,14 @@ weight range also gets a live slider and precise numeric input. Style changes
 use the available declared faces, preserving weight where possible. If the
 browser cannot expose face metadata, the control identifies the CSS-only fallback
 instead of claiming the exact installed face. The operation remains reversible.
+
+Select any captured layer and choose **+ Note** beside its heading to write a
+thought in context. **Keep** attaches a numbered marker to that layer. The
+compact **Notes** disclosure finds notes even when their layers are offscreen;
+the markers can be hidden without deleting them. A note preserves the layer's
+observed state and can be edited without changing the design history. Notes
+stay with the saved experiment and its JSON export, not the separate DevNotes
+live-page notebook. Reset confirms before deleting kept notes.
 
 Use **Export JSON** in the inspector to download the operations and any
 referenced replacement image data for handoff, or call
@@ -204,6 +214,10 @@ the font inspector against a local variable WOFF2 with a declared 100–900 weig
 range and locally available Arial faces. It verifies block and selected-range
 formatting, font loading, style matching, reversible preview, and JSON recovery
 without editing the live source. No font files are bundled.
+
+`npm run verify:noties` checks experiment-local note creation and cancellation,
+moving markers, earlier-state context, independent design history, note-only
+drafts and export, retained note image evidence, import, recovery and Reset.
 
 ## Package boundary
 

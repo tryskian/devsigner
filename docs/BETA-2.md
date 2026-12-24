@@ -122,6 +122,19 @@ selection. Font values and scoped spans use the existing history and JSON format
 See [font-aware typography](research/DEVSIGNER_FONT_AWARE_TYPOGRAPHY.md) for the
 verified scope and limitations. The trial awaits user review.
 
+### Layer notes trial (23 December)
+
+**+ Note** on a selected layer opens a small floating note card with the familiar
+Keep/Cancel interaction. Kept notes have numbered markers that follow the layer;
+the Notes disclosure finds offscreen notes and can hide marker chrome. Each note
+retains the observed layer state and geometry, distinguishing earlier context
+when the layer changes. Notes are separate from the design operation history
+and do not change the DevNotes notebook. Note-only drafts can be saved, exported
+and independently imported. Version 3 of the experiment record stores the note
+collection and keeps referenced replacement image data even after a layer revert.
+Earlier version 1/2 drafts remain compatible. Reset confirms before deleting
+notes. See [layer noties](research/DEVSIGNER_LAYER_NOTIES.md) for the local trial.
+
 ## Storage and compatibility
 
 The version 2 experiment JSON references replacement image IDs and metadata.
