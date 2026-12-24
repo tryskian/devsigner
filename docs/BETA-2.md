@@ -104,6 +104,24 @@ operation/export history remain unchanged.
 This is a browser-driven property list with curated value suggestions, not an
 exhaustive enumeration of the CSS grammar.
 
+### Font-aware typography trial (23 December)
+
+The text inspector now identifies the current CSS family, numeric weight and
+style of a block or selected text range. A declared weight range receives a
+live slider and numeric input; declared discrete weights receive a selector.
+Available style choices reflect the frozen document's font declarations. The
+current weight is retained on a style change when available, or adjusted to the
+nearest declared weight with a notice. For families without usable descriptors,
+the controls accept CSS weight and style values and label availability unverified.
+
+Weight changes stay compatible with an explicit `wght` setting while preserving
+unrelated variation axes. A selected inline range receives precise formatting
+without rewriting the surrounding text or its markup. A completed slider gesture
+is one reversible operation; cancellation restores the previous state and
+selection. Font values and scoped spans use the existing history and JSON format.
+See [font-aware typography](research/DEVSIGNER_FONT_AWARE_TYPOGRAPHY.md) for the
+verified scope and limitations. The trial awaits user review.
+
 ## Storage and compatibility
 
 The version 2 experiment JSON references replacement image IDs and metadata.

@@ -100,6 +100,7 @@
       .image-controls{margin:0 0 11px;padding:10px 0;border-top:1px solid #bbb;border-bottom:1px solid #bbb}.image-controls[hidden],.image-zoom-field[hidden]{display:none}.image-source{margin:0 0 8px;color:#666;font-size:9px;line-height:1.35;overflow-wrap:anywhere}.replace-image{width:100%;min-height:30px;border:1px solid #050505}.replace-image:last-child{border-right:1px solid #050505}.image-fields{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.image-lock-field{display:flex;align-items:center;gap:5px;color:#666;font-size:8px;text-transform:uppercase;cursor:pointer}.image-lock-field input{margin:0;accent-color:#050505}.image-error{margin:6px 0 0;color:#9b211a;font-size:9px;line-height:1.4}.image-error:empty{display:none}
       .cutout-controls{margin-top:6px}.cutout-controls[hidden],.cutout-review[hidden],.remove-background[hidden],.keep-cutout[hidden]{display:none}.remove-background{width:100%;min-height:30px;border:1px solid #050505}.cutout-review{border:1px solid #050505;padding:8px}.cutout-status{margin:0 0 8px;font-size:9px;line-height:1.45;color:#555}.cutout-actions{display:flex;gap:6px}.cutout-actions button{flex:1;min-height:30px;border:1px solid #050505}.keep-cutout{background:#050505;color:#fff}.keep-cutout:hover{background:#333;color:#fff}
       .image-crop-mode{width:100%;margin-top:6px;min-height:30px;border:1px solid #050505}.image-hint{margin:5px 0 0;color:#666;font-size:9px;line-height:1.4}.image-filters{display:grid;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid #bbb}.image-filter-toggle{display:flex;align-items:center;gap:6px;color:#666;font-size:9px;text-transform:uppercase;cursor:pointer}.image-filter-toggle input{accent-color:#050505;margin:0}.image-filter-range{display:grid;grid-template-columns:1fr auto;gap:4px;color:#666;font-size:9px;text-transform:uppercase}.image-filter-range input{grid-column:1/-1;width:100%;height:18px;margin:0;accent-color:#050505;cursor:ew-resize}.image-filter-range output{color:#050505;font-variant-numeric:tabular-nums;text-transform:none}.selection[data-cropping] .handle{display:none}
+      .font-controls{display:grid;gap:5px;margin-bottom:9px}.font-identity{margin:0;overflow-wrap:anywhere;font:600 11px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#050505}.font-status{margin:0;color:#666;font:500 9px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.font-fields{display:grid;grid-template-columns:1fr 1fr;gap:6px}.font-weight-range{width:100%;height:19px;margin:0;accent-color:#050505;cursor:ew-resize}.font-controls [hidden]{display:none!important}
       .css-suggestions{grid-column:1/-1;max-height:190px;overflow:auto;overscroll-behavior:contain;border:1px solid #050505;background:#fefefe;box-shadow:0 3px 8px #05050512;font:500 10px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.css-suggestions[hidden]{display:none}.css-suggestion{display:flex;align-items:baseline;gap:8px;justify-content:space-between;padding:5px 7px;cursor:pointer;min-width:0}.css-suggestion:hover,.css-suggestion[aria-selected="true"]{background:#eaeaea}.css-suggestion-name{min-width:0;overflow-wrap:anywhere}.css-suggestion-computed{color:#777;min-width:0;max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
       .selection{position:fixed;z-index:19;display:none;border:2px solid ${selectionInk};pointer-events:none}.selection.visible{display:block}.selection-label{position:absolute;left:-2px;top:-22px;max-width:260px;padding:4px 6px;background:${selectionInk};color:#fff;font:600 9px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;cursor:move}.handle{position:absolute;width:12px;height:12px;border:2px solid ${selectionInk};background:#fefefe;pointer-events:auto}.handle-e{right:-7px;top:50%;transform:translateY(-50%);cursor:ew-resize}.handle-s{bottom:-7px;left:50%;transform:translateX(-50%);cursor:ns-resize}.handle-se{right:-7px;bottom:-7px;cursor:nwse-resize}
       .guide{position:fixed;z-index:11;background:${guideInk};pointer-events:none}.guide[hidden]{display:none}.guide-v{top:0;bottom:0;width:1px}.guide-h{left:0;right:0;height:1px}
@@ -156,6 +157,7 @@
         <section class="text-controls" hidden aria-label="Text formatting">
           <button class="section-toggle" type="button" data-section="text" aria-expanded="true" aria-controls="devsigner-text-content">Text formatting</button>
           <div class="section-content" id="devsigner-text-content">
+          <div class="font-controls" aria-label="Typeface and weight"><p class="font-identity"></p><p class="font-status"></p><div class="font-fields"><label class="text-field font-weight-input-field">Weight<input class="font-weight-input" type="number" min="1" max="1000" step="any" aria-label="Font weight"></label><label class="text-field font-weight-select-field" hidden>Weight<select class="font-weight-select" aria-label="Font weight"></select></label><label class="text-field">Style<select class="font-style-select" aria-label="Font style"></select></label></div><input class="font-weight-range" type="range" min="1" max="1000" step="any" aria-label="Font weight slider" hidden></div>
           <div class="text-measures"><label class="text-field">Size<input class="font-size" type="number" min="1" max="1200" step="0.1"></label><label class="text-field">Leading<input class="line-height" type="number" min="1" max="1600" step="0.1"></label><label class="text-field">Tracking<input class="letter-spacing" type="number" min="-100" max="300" step="0.1"></label></div>
           <div class="text-size-actions" aria-label="Font size adjustments"><button type="button" data-size-delta="-8">−8</button><button type="button" data-size-delta="-2">−2</button><button type="button" data-size-delta="2">+2</button><button type="button" data-size-delta="8">+8</button></div>
           <div class="text-selects"><label class="text-field">Case<select class="text-transform"><option value="none">None</option><option value="uppercase">Uppercase</option><option value="lowercase">Lowercase</option><option value="capitalize">Capitalize</option></select></label><label class="text-field">Align<select class="text-align"><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option><option value="justify">Justify</option></select></label></div>
@@ -248,6 +250,12 @@
   const parentButton = root.querySelector('.select-parent');
   const revertLayerButton = root.querySelector('.revert-layer');
   const textControls = root.querySelector('.text-controls');
+  const fontIdentity = root.querySelector('.font-identity');
+  const fontStatus = root.querySelector('.font-status');
+  const fontWeightInput = root.querySelector('.font-weight-input');
+  const fontWeightSelect = root.querySelector('.font-weight-select');
+  const fontWeightRange = root.querySelector('.font-weight-range');
+  const fontStyleSelect = root.querySelector('.font-style-select');
   const fontSizeInput = root.querySelector('.font-size');
   const lineHeightInput = root.querySelector('.line-height');
   const letterSpacingInput = root.querySelector('.letter-spacing');
@@ -332,6 +340,7 @@
   let cropMode = null;
   let cropDrag = null;
   let filterDraft = null;
+  let fontDraft = null;
   let noticeTimer = null;
   let exitHold = null;
   let exitHintTimer = null;
@@ -567,6 +576,7 @@
     toggle.setAttribute('aria-expanded', String(open));
     content.hidden = !open;
     if (!open && toggle.dataset.section === 'css') closeCssSuggestions();
+    if (!open && toggle.dataset.section === 'text') finishFontDraft();
     if (remember) rememberSection(toggle.dataset.section, open);
   }
 
@@ -766,7 +776,7 @@
   }
 
   function pendingCopyOperation() {
-    if (!activeTextEdit) return null;
+    if (!activeTextEdit || fontDraft) return null;
     const { element, before } = activeTextEdit;
     const after = snapshotState(element);
     return sameState(before, after) ? null : { layerId: element.dataset.devsignerLayer, type: 'edit-copy', before, after };
@@ -1390,6 +1400,7 @@
   async function exportExperiment({ download = false } = {}) {
     if (exportBusy || projectFolderBusy || restoring || !projectFolderReady || cutout) return;
     finishImageFilter();
+    finishFontDraft();
     const record = structuredClone(experimentRecord());
     const rawSavedRecord = unmatchedRecord;
     if (!record.operations.length && rawSavedRecord === null) return;
@@ -1432,6 +1443,7 @@
   function applyHistory(count) {
     cancelCutout('', { update: false });
     finishImageFilter(true);
+    finishFontDraft(true);
     leaveCrop();
     cssValueDirty = false;
     closeCssSuggestions();
@@ -1489,6 +1501,7 @@
     if (!controlsVisible) {
       cancelCutout('', { update: false });
       finishImageFilter();
+      finishFontDraft();
       leaveCrop();
       clearHover();
       clearGuides();
@@ -2285,6 +2298,140 @@
     else if (data.type === 'devsigner:cutout:error') cancelCutout(typeof data.message === 'string' ? data.message.slice(0, 350) : 'Local processing failed.', { error: true });
   }, { signal: runtimeEvents.signal });
 
+  // FontFaceSet exposes the page's declared faces, not an inventory of the
+  // OS fonts or the physical face used for each rendered glyph.
+  const weightNames = new Map([[100, 'Thin'], [200, 'Extra light'], [300, 'Light'], [400, 'Regular'], [500, 'Medium'], [600, 'Semibold'], [700, 'Bold'], [800, 'Extra bold'], [900, 'Black']]);
+  const weightLabel = value => value === null ? 'Mixed' : `${value}${weightNames.has(value) ? ` · ${weightNames.get(value)}` : ''}`;
+  const styleName = value => value ? value[0].toUpperCase() + value.slice(1) : 'Mixed';
+  function firstFontFamily(value) {
+    return (String(value).match(/^\s*(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[^,]+)/)?.[0] || '').trim().replace(/^(["'])(.*)\1$/, '$2');
+  }
+  function fontStyleKind(value) {
+    return String(value).trim().split(/\s+/)[0];
+  }
+  function fontWeightDescriptor(value) {
+    const values = String(value).trim().split(/\s+/).map(part => part === 'normal' ? 400 : part === 'bold' ? 700 : Number(part));
+    if (!values.length || values.length > 2 || values.some(v => !Number.isFinite(v) || v < 1 || v > 1000)) return null;
+    return [Math.min(...values), Math.max(...values)];
+  }
+  function fontFaces(family) {
+    if (!family || !frameDocument?.fonts) return [];
+    return [...frameDocument.fonts].filter(face => firstFontFamily(face.family).toLowerCase() === family.toLowerCase() && face.status !== 'error')
+      .map(face => ({ kind: fontStyleKind(face.style), weight: fontWeightDescriptor(face.weight) }))
+      .filter(face => face.weight && ['normal', 'italic', 'oblique'].includes(face.kind));
+  }
+  function weightIntervals(faces, kind) {
+    const intervals = faces.filter(face => face.kind === kind).map(face => [...face.weight]).sort((a, b) => a[0] - b[0]);
+    const merged = [];
+    for (const interval of intervals) {
+      const last = merged.at(-1);
+      if (last && interval[0] <= last[1]) last[1] = Math.max(last[1], interval[1]);
+      else merged.push(interval);
+    }
+    return merged;
+  }
+  function nearestFontWeight(value, intervals) {
+    const bounded = keepInRange(value, 1, 1000);
+    return intervals.length ? intervals.map(([min, max]) => keepInRange(bounded, min, max))
+      .reduce((best, next) => Math.abs(next - bounded) < Math.abs(best - bounded) ? next : best) : bounded;
+  }
+  function variationParts(settings) {
+    if (!settings || settings === 'normal') return [];
+    // An axis tag can contain a comma or an escaped quote. Split only the
+    // list separators and retain the other serialized settings verbatim.
+    const parts = [];
+    let start = 0, quote = '', escaped = false;
+    for (let index = 0; index < settings.length; index++) {
+      const char = settings[index];
+      if (escaped) { escaped = false; continue; }
+      if (char === '\\') { escaped = true; continue; }
+      if (quote) { if (char === quote) quote = ''; continue; }
+      if (char === '"' || char === "'") { quote = char; continue; }
+      if (char === ',') { parts.push(settings.slice(start, index).trim()); start = index + 1; }
+    }
+    parts.push(settings.slice(start).trim());
+    return parts;
+  }
+  function variationAxisPattern(axis) {
+    return new RegExp(`^(["'])${axis}\\1\\s+(-?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?)$`);
+  }
+  function variationAxis(settings, axis) {
+    const pattern = variationAxisPattern(axis);
+    const match = variationParts(settings).map(part => part.match(pattern)).filter(Boolean).at(-1);
+    return match ? Number(match[2]) : null;
+  }
+  function computedFontWeight(style) {
+    return variationAxis(style.fontVariationSettings, 'wght') ?? numericStyle(style.fontWeight, 400);
+  }
+  function fontSegments(range, element) {
+    if (!range) return [];
+    const walker = frameDocument.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    const segments = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.length || !range.intersectsNode(node)) continue;
+      const start = range.startContainer === node ? range.startOffset : 0;
+      const end = range.endContainer === node ? range.endOffset : node.length;
+      if (end > start) segments.push({ node, start, end });
+    }
+    return segments;
+  }
+  function fontContext() {
+    const segments = fontSegments(selectedInlineRange(), selected);
+    const targets = segments.length ? segments.map(({ node }) => node.parentElement) : [selected];
+    const styles = targets.map(element => frame.contentWindow.getComputedStyle(element));
+    const unique = values => [...new Set(values)];
+    const families = unique(styles.map(style => firstFontFamily(style.fontFamily)));
+    const kinds = unique(styles.map(style => fontStyleKind(style.fontStyle)));
+    const weights = unique(styles.map(computedFontWeight));
+    const family = families.length === 1 ? families[0] : null;
+    const kind = kinds.length === 1 ? kinds[0] : null;
+    const faces = fontFaces(family);
+    const intervals = weightIntervals(faces, kind);
+    return { segments, family, kind, weight: weights.length === 1 ? weights[0] : null, faces, intervals,
+      customWeight: styles.some(style => variationAxis(style.fontVariationSettings, 'wght') !== null),
+      customStyle: styles.some(style => variationAxis(style.fontVariationSettings, 'ital') !== null || variationAxis(style.fontVariationSettings, 'slnt') !== null) };
+  }
+  function refreshFontControls() {
+    const profile = fontDraft?.profile || fontContext();
+    const { family, kind, intervals, faces, segments, customWeight, customStyle } = profile;
+    const weight = fontDraft?.value ?? profile.weight;
+    const variable = intervals.some(([min, max]) => min !== max);
+    const discrete = intervals.length > 0 && !variable;
+    fontIdentity.textContent = `${family || 'Mixed families'} · ${weightLabel(weight)} · ${styleName(kind)}`;
+    const declared = intervals.length ? intervals.map(([min, max]) => min === max ? min : `${min}–${max}`).join(', ') : '';
+    const unmatched = weight !== null && intervals.length && nearestFontWeight(weight, intervals) !== weight;
+    fontStatus.textContent = `${segments.length ? 'Selected text' : 'Text layer'} · ${declared ? `Declared weights: ${declared}${unmatched ? ' · current weight not declared' : ''}` : faces.length && kind ? 'Style not declared; CSS fallback' : 'Face availability unverified; CSS values'}${customWeight ? ' · wght axis' : ''}${customStyle ? ' · explicit style axis' : ''}`;
+    fontWeightInput.parentElement.hidden = discrete;
+    fontWeightSelect.parentElement.hidden = !discrete;
+    fontWeightRange.hidden = !variable;
+    if (!fontDraft || fontDraft.input !== fontWeightInput) fontWeightInput.value = weight === null ? '' : String(weight);
+    fontWeightInput.placeholder = weight === null ? 'Mixed' : '';
+    if (discrete) {
+      const options = intervals.map(([value]) => new Option(weightLabel(value), String(value)));
+      if (weight === null || unmatched) options.unshift(new Option(weight === null ? 'Mixed' : `${weight} · CSS`, weight === null ? '' : String(weight), true));
+      fontWeightSelect.replaceChildren(...options);
+      fontWeightSelect.value = weight === null ? '' : String(weight);
+    }
+    if (variable) {
+      fontWeightRange.min = String(intervals[0][0]);
+      fontWeightRange.max = String(intervals.at(-1)[1]);
+      if (!fontDraft) fontWeightRange.value = String(nearestFontWeight(weight ?? 400, intervals));
+      fontWeightRange.setAttribute('aria-valuetext', weightLabel(weight));
+    }
+    const styles = faces.length ? ['normal', 'italic', 'oblique'].filter(value => faces.some(face => face.kind === value) || value === kind) : ['normal', 'italic', 'oblique'];
+    const styleOptions = styles.map(value => new Option(styleName(value), value));
+    if (!kind) styleOptions.unshift(new Option('Mixed', ''));
+    fontStyleSelect.replaceChildren(...styleOptions);
+    fontStyleSelect.value = kind || '';
+    boldButton.setAttribute('aria-pressed', String(weight !== null && weight >= 600));
+    italicButton.setAttribute('aria-pressed', String(kind === 'italic' || kind === 'oblique'));
+    const disabled = viewMode !== 'experiment' || Boolean(cutout) || restoring;
+    for (const control of [fontWeightInput, fontWeightRange, fontWeightSelect, fontStyleSelect]) control.disabled = disabled;
+    italicButton.disabled = disabled || (faces.length > 0 && !faces.some(face => face.kind === (kind === 'italic' || kind === 'oblique' ? 'normal' : 'italic')));
+    italicButton.title = faces.length && !faces.some(face => face.kind === 'italic') ? 'Italic face not declared; use Inline CSS to request a fallback.' : 'Switch the selected font style.';
+    boldButton.disabled = disabled || (weight !== null && intervals.length > 0 && nearestFontWeight(weight >= 600 ? 400 : 700, intervals) === weight);
+  }
+
   function updateTextControls() {
     const visible = Boolean(selected && textLayer(selected));
     textControls.hidden = !visible;
@@ -2300,8 +2447,7 @@
     const align = style.textAlign === 'start' ? 'left' : style.textAlign === 'end' ? 'right' : style.textAlign;
     textTransformSelect.value = transform;
     textAlignSelect.value = ['left', 'center', 'right', 'justify'].includes(align) ? align : 'left';
-    boldButton.setAttribute('aria-pressed', String(numericStyle(style.fontWeight, 400) >= 600));
-    italicButton.setAttribute('aria-pressed', String(style.fontStyle === 'italic' || style.fontStyle === 'oblique'));
+    refreshFontControls();
     const decorations = new Set(style.textDecorationLine.split(/\s+/));
     underlineButton.setAttribute('aria-pressed', String(decorations.has('underline')));
     strikeButton.setAttribute('aria-pressed', String(decorations.has('line-through')));
@@ -2383,6 +2529,7 @@
     if (selected !== element) {
       cancelCutout('', { update: false });
       finishImageFilter();
+      finishFontDraft();
       leaveCrop();
       imageError.textContent = '';
       cssError.textContent = '';
@@ -2710,6 +2857,7 @@
   }
 
   function finishTextEdit() {
+    finishFontDraft();
     if (!activeTextEdit) return;
     const { element, before } = activeTextEdit;
     element.contentEditable = 'false';
@@ -2753,6 +2901,187 @@
       ? savedTextRange.commonAncestorContainer
       : savedTextRange.commonAncestorContainer.parentElement;
     return activeTextEdit.element.contains(ancestor) ? savedTextRange : null;
+  }
+
+  function flushPendingCopy() {
+    const pending = pendingCopyOperation();
+    if (!pending) return;
+    const { element } = activeTextEdit;
+    activeTextEdit.before = pending.after;
+    commitOperation(element, pending.before, pending.type);
+  }
+
+  function setFontProperty(element, property, value) {
+    const before = frame.contentWindow.getComputedStyle(element).getPropertyValue(property);
+    element.style.setProperty(property, value, element.style.getPropertyPriority(property));
+    if (value !== before && frame.contentWindow.getComputedStyle(element).getPropertyValue(property) === before) element.style.setProperty(property, value, 'important');
+  }
+
+  function setFontAxis(element, axis, value) {
+    const settings = frame.contentWindow.getComputedStyle(element).fontVariationSettings;
+    if (variationAxis(settings, axis) === null) return;
+    const pattern = variationAxisPattern(axis);
+    const next = variationParts(settings).map(part => pattern.test(part) ? `"${axis}" ${value}` : part).join(', ');
+    if (next !== settings) setFontProperty(element, 'font-variation-settings', next);
+  }
+
+  function releaseExplicitStyleAxes(element) {
+    const settings = frame.contentWindow.getComputedStyle(element).fontVariationSettings;
+    if (variationAxis(settings, 'ital') === null && variationAxis(settings, 'slnt') === null) return;
+    // Let the new CSS style choose its matching face/axis. Preserve the
+    // independently authored weight, optical size and any other axes.
+    const remaining = variationParts(settings).filter(part => !variationAxisPattern('ital').test(part) && !variationAxisPattern('slnt').test(part));
+    setFontProperty(element, 'font-variation-settings', remaining.join(', ') || 'normal');
+  }
+
+  function setTypefaceWeight(element, value) {
+    const style = frame.contentWindow.getComputedStyle(element);
+    if (numericStyle(style.fontWeight, 400) !== value) setFontProperty(element, 'font-weight', String(value));
+    setFontAxis(element, 'wght', value);
+  }
+
+  function setTypefaceStyle(element, kind, weight) {
+    if (fontStyleKind(frame.contentWindow.getComputedStyle(element).fontStyle) !== kind) setFontProperty(element, 'font-style', kind);
+    releaseExplicitStyleAxes(element);
+    if (weight !== null) setTypefaceWeight(element, weight);
+  }
+
+  // Materialize just the selected characters as independently styled spans.
+  // Splitting text nodes preserves surrounding author markup and decorations;
+  // a repeated edit of the same full span need not create another wrapper.
+  function fontTargets(profile) {
+    if (!profile.segments.length) return [selected];
+    const targets = [];
+    const textNodes = [];
+    for (const { node, start, end } of profile.segments) {
+      const parent = node.parentElement;
+      if (start === 0 && end === node.length && parent !== selected && parent.tagName === 'SPAN' && parent.childNodes.length === 1) {
+        targets.push(parent); textNodes.push(node); continue;
+      }
+      if (end < node.length) node.splitText(end);
+      const part = start > 0 ? node.splitText(start) : node;
+      const span = frameDocument.createElement('span');
+      part.replaceWith(span);
+      span.append(part);
+      targets.push(span); textNodes.push(part);
+    }
+    if (textNodes.length) {
+      const range = frameDocument.createRange();
+      range.setStart(textNodes[0], 0);
+      range.setEnd(textNodes.at(-1), textNodes.at(-1).length);
+      savedTextRange = range.cloneRange();
+      if (frameDocument.hasFocus()) {
+        const selection = frame.contentWindow.getSelection();
+        selection.removeAllRanges(); selection.addRange(range);
+      }
+    }
+    return targets;
+  }
+
+  function rememberFontRange(element) {
+    const range = selectedInlineRange();
+    if (!range) return null;
+    const preceding = frameDocument.createRange();
+    preceding.selectNodeContents(element);
+    preceding.setEnd(range.startContainer, range.startOffset);
+    return [preceding.toString().length, preceding.toString().length + range.toString().length];
+  }
+  function restoreFontRange(element, offsets) {
+    if (!offsets || activeTextEdit?.element !== element) return;
+    const walker = frameDocument.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    const range = frameDocument.createRange();
+    let position = 0, hasStart = false;
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const end = position + node.length;
+      if (!hasStart && offsets[0] <= end) { range.setStart(node, offsets[0] - position); hasStart = true; }
+      if (hasStart && offsets[1] <= end) {
+        range.setEnd(node, offsets[1] - position);
+        savedTextRange = range.cloneRange();
+        if (frameDocument.hasFocus()) {
+          const selection = frame.contentWindow.getSelection();
+          selection.removeAllRanges(); selection.addRange(range);
+        }
+        return;
+      }
+      position = end;
+    }
+    savedTextRange = null;
+  }
+
+  function commitFontChange(element, before, inline) {
+    if (activeTextEdit?.element === element) activeTextEdit.before = snapshotState(element);
+    commitOperation(element, before, inline ? 'format-inline-text' : 'format-text');
+  }
+
+  function fontEditable() {
+    return selected && textLayer(selected) && viewMode === 'experiment' && !cutout && !restoring;
+  }
+
+  function applyFontWeight(value) {
+    finishFontDraft();
+    if (!fontEditable() || !Number.isFinite(value)) return;
+    const profile = fontContext();
+    value = nearestFontWeight(value, profile.intervals);
+    if (value === profile.weight) { refreshFontControls(); return; }
+    flushPendingCopy();
+    const element = selected, before = snapshotState(element);
+    for (const target of fontTargets(profile)) setTypefaceWeight(target, value);
+    commitFontChange(element, before, profile.segments.length > 0);
+    updateSelection();
+  }
+
+  function applyFontStyle(kind) {
+    finishFontDraft();
+    if (!fontEditable() || !['normal', 'italic', 'oblique'].includes(kind)) return;
+    const profile = fontContext();
+    if (profile.kind === kind) return;
+    const intervals = weightIntervals(profile.faces, kind);
+    if (profile.faces.length && !intervals.length) { refreshFontControls(); return; }
+    flushPendingCopy();
+    const element = selected, before = snapshotState(element);
+    let adjusted = false;
+    for (const target of fontTargets(profile)) {
+      const starting = computedFontWeight(frame.contentWindow.getComputedStyle(target));
+      const value = nearestFontWeight(starting, intervals);
+      adjusted ||= value !== starting;
+      setTypefaceStyle(target, kind, value);
+    }
+    commitFontChange(element, before, profile.segments.length > 0);
+    updateSelection();
+    if (adjusted) showNotice('Weight adjusted to an available declared style.');
+  }
+
+  function previewFontWeight(input) {
+    if (!fontEditable()) return;
+    const value = Number(input.value);
+    if (!Number.isFinite(value)) return;
+    if (!fontDraft) {
+      const profile = fontContext();
+      if (!profile.intervals.some(([min, max]) => min !== max)) return;
+      flushPendingCopy();
+      const element = selected, before = snapshotState(element);
+      fontDraft = { element, before, profile, input, value: profile.weight, offsets: rememberFontRange(element), targets: null };
+    }
+    const draft = fontDraft;
+    draft.value = nearestFontWeight(Math.round(value * 10) / 10, draft.profile.intervals);
+    input.value = String(draft.value);
+    if (!draft.targets && draft.value === draft.profile.weight) { refreshFontControls(); return; }
+    draft.targets ||= fontTargets(draft.profile);
+    for (const target of draft.targets) setTypefaceWeight(target, draft.value);
+    updateSelection();
+  }
+
+  function finishFontDraft(cancel = false) {
+    if (!fontDraft) return;
+    const draft = fontDraft;
+    fontDraft = null;
+    if (cancel || draft.value === draft.profile.weight) {
+      if (draft.targets) {
+        applyState(draft.element, draft.before);
+        restoreFontRange(draft.element, draft.offsets);
+      }
+    } else if (draft.targets) commitFontChange(draft.element, draft.before, draft.profile.segments.length > 0);
+    updateSelection();
   }
 
   function applyInlineCommand(command) {
@@ -2896,6 +3225,7 @@
   async function connectFrame() {
     frameDocument = frame.contentDocument;
     await frameDocument.fonts?.ready;
+    for (const event of ['loadingdone', 'loadingerror']) frameDocument.fonts?.addEventListener(event, () => { if (host.isConnected && selected && textLayer(selected)) updateSelection(); });
     frame.contentWindow.scrollTo(originalPageScroll.x, originalPageScroll.y);
     restoring = true;
     updateControls();
@@ -2932,6 +3262,7 @@
       const element = event.target.closest?.('[data-devsigner-layer]');
       cancelCutout();
       finishImageFilter();
+      finishFontDraft();
       if (cropMode && cropMode !== element) { leaveCrop(); updateSelection(); }
       if (!element) return;
       if (cropMode === element) { beginCropDrag(event, element); return; }
@@ -2968,14 +3299,14 @@
       else startCopyEdit({ selectAll: false });
     }, true);
     frameDocument.addEventListener('selectionchange', () => {
-      if (!activeTextEdit) return;
+      if (!activeTextEdit || fontDraft || !frameDocument.hasFocus()) return;
       const selection = frame.contentWindow.getSelection();
       if (!selection.rangeCount) return;
       const range = selection.getRangeAt(0);
       const ancestor = range.commonAncestorContainer.nodeType === 1
         ? range.commonAncestorContainer
         : range.commonAncestorContainer.parentElement;
-      if (activeTextEdit.element.contains(ancestor)) savedTextRange = range.cloneRange();
+      if (activeTextEdit.element.contains(ancestor)) { savedTextRange = range.cloneRange(); refreshFontControls(); }
     });
     frameDocument.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && cutout) {
@@ -2984,6 +3315,9 @@
         event.preventDefault();
         if (event.shiftKey) redoButton.click();
         else undoButton.click();
+      } else if (event.key === 'Escape' && fontDraft) {
+        event.preventDefault();
+        finishFontDraft(true);
       } else if (event.key === 'Escape' && cropMode) {
         event.preventDefault();
         leaveCrop();
@@ -3034,8 +3368,18 @@
       });
     });
   });
-  boldButton.addEventListener('click', () => { if (!applyInlineCommand('bold')) applyTextStyle((element, style) => { element.style.fontWeight = numericStyle(style.fontWeight, 400) >= 600 ? '400' : '700'; }); });
-  italicButton.addEventListener('click', () => { if (!applyInlineCommand('italic')) applyTextStyle((element, style) => { element.style.fontStyle = style.fontStyle === 'italic' || style.fontStyle === 'oblique' ? 'normal' : 'italic'; }); });
+  fontWeightInput.addEventListener('change', () => {
+    if (!fontWeightInput.value.trim() || !Number.isFinite(Number(fontWeightInput.value))) { refreshFontControls(); return; }
+    applyFontWeight(Number(fontWeightInput.value));
+  });
+  fontWeightSelect.addEventListener('change', () => { if (fontWeightSelect.value) applyFontWeight(Number(fontWeightSelect.value)); });
+  fontStyleSelect.addEventListener('change', () => applyFontStyle(fontStyleSelect.value));
+  fontWeightRange.addEventListener('input', () => previewFontWeight(fontWeightRange));
+  fontWeightRange.addEventListener('change', () => finishFontDraft());
+  fontWeightRange.addEventListener('blur', () => finishFontDraft());
+  fontWeightRange.addEventListener('pointercancel', () => finishFontDraft(true));
+  boldButton.addEventListener('click', () => { const { weight } = fontContext(); applyFontWeight(weight !== null && weight >= 600 ? 400 : 700); });
+  italicButton.addEventListener('click', () => { const { kind } = fontContext(); applyFontStyle(kind === 'italic' || kind === 'oblique' ? 'normal' : 'italic'); });
   underlineButton.addEventListener('click', () => toggleDecoration('underline'));
   strikeButton.addEventListener('click', () => toggleDecoration('line-through'));
 
@@ -3215,6 +3559,9 @@
     } else if (event.key === 'Escape' && filterDraft) {
       event.preventDefault();
       finishImageFilter(true);
+    } else if (event.key === 'Escape' && fontDraft) {
+      event.preventDefault();
+      finishFontDraft(true);
     } else if (event.key === 'Escape' && cropMode) {
       event.preventDefault();
       leaveCrop();
@@ -3231,7 +3578,7 @@
 
   window.__devsigner = {
     show: () => { host.style.display = ''; clampFloatingPanel(topbar, toolbarAnchor); },
-    hide: () => { cancelCutout(); cancelExitHold(); hideExitHint(); host.style.display = 'none'; },
+    hide: () => { cancelCutout(); cancelExitHold(); finishFontDraft(); hideExitHint(); host.style.display = 'none'; },
     remove: exitDevsigner,
     reset: resetExperiment,
     exportJSON: exportExperiment,

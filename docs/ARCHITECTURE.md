@@ -55,6 +55,15 @@ controls within the same inspector. Explicit image crop mode separates interior
 panning from frame movement; grayscale, brightness and contrast edit the image's
 computed CSS filter chain with reversible before/after style operations.
 
+The typography inspector reads the CSS family, weight and style in context and
+the declared face descriptors exposed by the frozen document's `FontFaceSet`.
+It distinguishes verified declarations from unverified installed-face fallback.
+The range slider holds a provisional before/after text state outside committed
+history; finishing a weight adjustment records one ordinary `format-text` or
+`format-inline-text` operation. Inline formatting remains within the authored
+text layer, including ranges that cross existing inline markup. It does not
+request local font inventory permissions or copy font files into exports.
+
 Inspector disclosure preferences live separately in the origin's
 `devsigner:inspector-sections:v1` localStorage entry. Collapsing sections does
 not change the selected layer, the saved draft or operation history. Experiments
