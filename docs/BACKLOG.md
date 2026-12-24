@@ -18,6 +18,15 @@ Prioritize feature implementation before inspector polish:
 The feature directions still require their own scoped implementation decisions;
 the queued inspector refinements below remain deferred until then.
 
+## Layer notes — integrated local trial, pending review (23 December)
+
+The first DevNotes-inspired capability is a small note card on an already-selected
+layer, with numbered moving markers and a compact discovery drawer. Notes are
+experiment-local and preserve the state that prompted the observation. Grouped
+regions, arrows, whitespace annotations, reply threads, full-frame experiment
+notes and explicit live-notebook handoffs remain separate follow-up kernels.
+See the [implementation record](research/DEVSIGNER_LAYER_NOTIES.md).
+
 ## Font-aware typography — integrated local trial, pending review (23 December)
 
 Make formatting reflect the selected text's actual typeface and available font
