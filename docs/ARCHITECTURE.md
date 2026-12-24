@@ -31,6 +31,17 @@ The loopback server exposes:
 - `/health`: service identity;
 - `/devsigner.js`: injected frozen-canvas runtime.
 
+On supported macOS hosts the separate `/cutout` surface offers local raster
+foreground removal for loopback development pages. The `/cutout/capability`
+GET is cross-origin readable; the local permission window and one-use token
+are not. A confirmed, same-origin POST accepts bounded raster bytes and calls
+a local Vision worker through stdin/stdout. The service does not accept source
+URLs, filesystem paths, arbitrary commands or cloud uploads. A temporary PNG
+preview is not part of history; Keep commits one `remove-background` operation
+using the existing replacement asset store, while cancellation or a state
+change restores the preceding material. Other environments retain normal image
+replacement.
+
 The runtime clones the current document into a script-free same-origin iframe,
 pauses CSS animation and transitions, indexes meaningful visible elements and
 places all controls outside the frozen frame in a Shadow DOM overlay. The
@@ -43,6 +54,15 @@ reversible operations. Selecting an image reveals replacement and presentation
 controls within the same inspector. Explicit image crop mode separates interior
 panning from frame movement; grayscale, brightness and contrast edit the image's
 computed CSS filter chain with reversible before/after style operations.
+
+The typography inspector reads the CSS family, weight and style in context and
+the declared face descriptors exposed by the frozen document's `FontFaceSet`.
+It distinguishes verified declarations from unverified installed-face fallback.
+The range slider holds a provisional before/after text state outside committed
+history; finishing a weight adjustment records one ordinary `format-text` or
+`format-inline-text` operation. Inline formatting remains within the authored
+text layer, including ranges that cross existing inline markup. It does not
+request local font inventory permissions or copy font files into exports.
 
 Inspector disclosure preferences live separately in the origin's
 `devsigner:inspector-sections:v1` localStorage entry. Collapsing sections does

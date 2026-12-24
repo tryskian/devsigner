@@ -70,6 +70,8 @@ controls and persistent replacement assets. The current local milestone supports
 - Exit controls in the toolbar and alongside the reveal action whenever the
   toolbar is hidden, with a deliberate 2-second hold to close;
 - font size, line height and letter spacing;
+- font-aware weight and style selection from the frozen page's declared faces,
+  with live variable-weight preview and precise CSS fallback;
 - small and large font-size steps;
 - alignment and case transforms;
 - whole-block and inline-range text formatting;
@@ -116,6 +118,19 @@ inside the frame; press Escape or click another layer to finish. Use **Zoom**
 if the image fits the frame exactly. Changing zoom preserves the visible
 focal point where the source bounds allow it. Grayscale, Brightness and Contrast apply
 non-destructive filters, including a live preview while dragging the sliders.
+
+The Mac-local **Remove background** trial lets you authorize a foreground mask
+of the selected raster, review the transparent PNG inside its existing frame,
+and explicitly Keep or Cancel it. It is feature-detected on loopback websites;
+the first implementation requires Apple Vision and Swift on macOS 14 or newer.
+No image is sent to an external service. The trial remains subject to review.
+
+Select a text layer (or a word/phrase while editing copy) to use the **Text
+formatting** controls. Declared discrete weights appear as choices; a declared
+weight range also gets a live slider and precise numeric input. Style changes
+use the available declared faces, preserving weight where possible. If the
+browser cannot expose face metadata, the control identifies the CSS-only fallback
+instead of claiming the exact installed face. The operation remains reversible.
 
 Use **Export JSON** in the inspector to download the operations and any
 referenced replacement image data for handoff, or call
@@ -177,6 +192,18 @@ isolated browser filesystem handles.
 `npm run verify:recovery` checks draft discovery across viewports, fitting and
 editing a recovered canvas, importing and re-exporting image data independently,
 isolated reset and safe rejection of mismatched captures.
+
+`DEVSIGNER_CUTOUT_FIXTURE=/path/to/subject.png npm run verify:cutout` exercises
+the actual local processor, permission window, selected-source acquisition and
+file fallback, provisional preview, cancellation, one kept operation, history,
+PNG export and independent import on a supported Mac. Supply a single-subject
+opaque raster you have access to; no private test artwork is bundled.
+
+`DEVSIGNER_FONT_FIXTURE=/path/to/variable.woff2 npm run verify:fonts` tests
+the font inspector against a local variable WOFF2 with a declared 100–900 weight
+range and locally available Arial faces. It verifies block and selected-range
+formatting, font loading, style matching, reversible preview, and JSON recovery
+without editing the live source. No font files are bundled.
 
 ## Package boundary
 

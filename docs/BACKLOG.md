@@ -2,7 +2,7 @@
 
 Updated: 23 December 2026
 
-These are unimplemented UI directions from the 22 December working review.
+This records directions from the 22 December working review and later feature proposals.
 The original annotated review remains in the private DevNotes notebook. Note
 numbers below are navigation references, not public copies of private notes.
 
@@ -17,6 +17,33 @@ Prioritize feature implementation before inspector polish:
 
 The feature directions still require their own scoped implementation decisions;
 the queued inspector refinements below remain deferred until then.
+
+## Font-aware typography — integrated local trial, pending review (23 December)
+
+Make formatting reflect the selected text's actual typeface and available font
+faces, rather than treating Bold and Italic as generic toggles. The current
+whole-block Bold control switches between 400 and 700; extend that ability to
+choose and inspect precise weight values.
+
+- Show the current font family, weight (numeric value and face name where
+  known), and style. Offer a weight slider for a verified variable weight range,
+  or snap to the available styles of a static font family.
+- Selecting Italic should resolve to the authentic italic face or supported
+  variation at the chosen weight where available, updating the displayed font
+  state. Keep weight and style independently adjustable; do not silently claim
+  a synthetic italic or an unavailable face is an actual font variant.
+- Investigate how reliably the frozen page can discover supported faces and
+  variable axes, including unavailable or inaccessible font metadata. Retain
+  free-form CSS and distinguish requested values from resolved font information
+  when the latter cannot be established.
+- Preserve whole-block and selected-word/phrase formatting, reversible live
+  preview, one history operation per completed adjustment, and exact CSS
+  values in saved and exported experiments.
+
+The first feature kernel is implemented and verified locally. See the
+[implementation record](research/DEVSIGNER_FONT_AWARE_TYPOGRAPHY.md) for the
+observed browser behavior and remaining font discovery limits. Design and
+product acceptance remain open; general inspector restyling is still deferred.
 
 ## Inspector refinement — queued
 
@@ -44,7 +71,7 @@ Keep the inspector familiar and compact. These changes are not prerequisites
 for the background-removal feasibility investigation and are not approved for
 implementation in the current kernel.
 
-## Background removal — isolated feasibility verified
+## Background removal — integrated local trial, pending review
 
 Note 09 asks whether background removal can be available for the selected image.
 This is a material transformation, unlike CSS brightness/contrast or framing.
@@ -53,3 +80,5 @@ explicitly accepted. Start with an inspectable transparent raster derivative,
 not changes to the live page, source file or capture geometry.
 
 See [background-removal feasibility](research/DEVSIGNER_BACKGROUND_REMOVAL_EXPLORATION.md).
+The [implementation record](research/DEVSIGNER_BACKGROUND_REMOVAL_IMPLEMENTATION.md)
+tracks the integrated, tested local trial; acceptance remains separate.

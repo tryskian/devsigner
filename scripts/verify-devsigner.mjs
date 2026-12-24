@@ -279,8 +279,8 @@ try {
   });
   await page.locator('#devsigner .format-bold').click();
   const inlineFormatting = await page.locator('#devsigner').evaluate((host) => host.shadowRoot.querySelector('.frame').contentDocument.querySelector('h1').innerHTML);
-  assert.match(inlineFormatting, /<(b|strong)[^>]*>[^<]+<\/(b|strong)>/i);
-  assert.match(inlineFormatting, /<\/(b|strong)>\s*\S/i);
+  assert.match(inlineFormatting, /<span[^>]*style="[^"]*font-weight:\s*\d+[^\"]*"[^>]*>[^<]+<\/span>/i);
+  assert.match(inlineFormatting, /<\/span>\s*\S/i);
   await page.locator('#devsigner .edit-copy').click();
   await page.locator('#devsigner .edit-copy').click();
   await page.keyboard.type('Devsigner proof headline');

@@ -57,6 +57,24 @@ Selecting a rendered `img` reveals **Image** controls in the existing inspector:
 - **Lock proportions**, or Shift held at the start of an image resize,
   constrains the frame's aspect ratio.
 
+### Mac-local background removal trial (23 December)
+
+On a supported Mac, the Image inspector provides **Remove background** on
+loopback development pages. The Devsigner-owned processing window shows the
+selected source and asks for explicit local authorization. If the browser
+cannot read the rendered image, choose a local copy instead. The processor
+accepts a single-frame PNG, JPEG, WebP, AVIF, GIF or BMP (up to 16 MB,
+16 megapixels and 8192px in either dimension). It uses Apple Vision locally,
+returning an uncropped transparent PNG. No image is sent to a cloud service.
+
+The returned image appears in the frozen frame, preserving its dimensions,
+crop and filters. **Keep cutout** persists a new image asset and one reversible
+operation; **Cancel**, selection/view/history changes and Exit discard the
+unaccepted result. Exports contain the kept PNG bytes, not a request to rerun
+the model. This implementation is local and tested, pending Krystian's review;
+mask quality, detached subjects and physically accurate transparent materials
+are not guaranteed. See the [implementation record](research/DEVSIGNER_BACKGROUND_REMOVAL_IMPLEMENTATION.md).
+
 Linked images and responsive `picture` sources remain independently editable.
 Original, Undo, Redo, Revert Layer and Reset recover the relevant source and
 presentation states. Mixed image/text containers retain whole-block styling,
@@ -85,6 +103,24 @@ operation/export history remain unchanged.
 
 This is a browser-driven property list with curated value suggestions, not an
 exhaustive enumeration of the CSS grammar.
+
+### Font-aware typography trial (23 December)
+
+The text inspector now identifies the current CSS family, numeric weight and
+style of a block or selected text range. A declared weight range receives a
+live slider and numeric input; declared discrete weights receive a selector.
+Available style choices reflect the frozen document's font declarations. The
+current weight is retained on a style change when available, or adjusted to the
+nearest declared weight with a notice. For families without usable descriptors,
+the controls accept CSS weight and style values and label availability unverified.
+
+Weight changes stay compatible with an explicit `wght` setting while preserving
+unrelated variation axes. A selected inline range receives precise formatting
+without rewriting the surrounding text or its markup. A completed slider gesture
+is one reversible operation; cancellation restores the previous state and
+selection. Font values and scoped spans use the existing history and JSON format.
+See [font-aware typography](research/DEVSIGNER_FONT_AWARE_TYPOGRAPHY.md) for the
+verified scope and limitations. The trial awaits user review.
 
 ## Storage and compatibility
 
@@ -157,6 +193,13 @@ npm run verify:images
 npm run verify:css
 npm run verify:export
 npm run verify:recovery
+```
+
+On a Vision-capable Mac, run the additional integrated verifier with an opaque,
+single-subject PNG you have access to:
+
+```sh
+DEVSIGNER_CUTOUT_FIXTURE=/path/to/subject.png npm run verify:cutout
 ```
 
 The project-export verifier exercises real browser filesystem handles in an
