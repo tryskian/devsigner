@@ -90,3 +90,12 @@ works inside an experiment without moving the live notebook into DEVsigner.
 On 24 December the [Beta 3 record](BETA-3.md), package and local interface
 were aligned with the milestone. DevToolkit names this edition of DEVsigner.
 The DevNotes Beta 3 incubation proof remains a separate historical record.
+
+## Beta 3 follow-up
+
+The standalone workbench returned to the Devsigner name. On 28 December,
+editing the linked Research label exposed a gap in the frozen canvas: a click
+could open the linked page inside the frame. The editor now blocks navigation
+while preserving caret placement and selection. The same pass added inspector
+resizing, keyboard steps for type measurements and pixel defaults for lengths.
+See the [Beta 3 record](BETA-3.md) and [backlog](BACKLOG.md).

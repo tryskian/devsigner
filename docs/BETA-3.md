@@ -1,4 +1,4 @@
-# DEVsigner · Beta 3: DevToolkit
+# Devsigner · Beta 3
 
 **Milestone:** 23 December 2026 · **Release record:** 24 December 2026
 
@@ -18,7 +18,7 @@ transparent cutout without leaving the composition. Both arrived in
 layer notes. The same selection now gives the designer a place to explain why
 one version worked better than another.
 
-**DevToolkit** names this edition. **DEVsigner** remains the tool: DevTools
+**Devsigner** is the tool: DevTools
 through a designer’s eyes. It runs independently. Its package namespace
 doesn’t require an SDK, and this milestone doesn’t reorganize the wider tool
 family. The version update aligns the package, dashboard, toolbar and health
@@ -94,7 +94,7 @@ A note-only draft is valid. Resume checks the capture and layer baselines.
 Open JSON creates a separate draft with fresh asset IDs. Review exports for
 private notes and image data before sharing.
 
-DevNotes keeps the live-page notebook. DEVsigner keeps the frozen experiment,
+DevNotes keeps the live-page notebook. Devsigner keeps the frozen experiment,
 including its notes. There is no shared store or automatic handoff. Export
 doesn’t approve a design, change source code or verify an implementation.
 See the [workflow](research/DEVSIGNER_END_TO_END_WORKFLOW.md),
@@ -111,3 +111,12 @@ check used the established reference page on port 4331. The newer masthead’s
 separate positioning issue is recorded in the typography notes.
 
 See the [verification commands](../README.md#verify) for fixture requirements.
+
+## Inspector follow-up · 28 December 2026
+
+Clicking a linked label during text editing now places the caret without
+opening the destination inside the frozen frame. Drag the inspector corner
+to resize it, or focus the corner and use the arrow keys. In Size, Leading
+and Tracking, each arrow step is undoable. Bare numbers in Inline CSS mean
+pixels for length properties such as width, but remain unitless for opacity
+and line-height. Multi-selection and icon-only collapse remain in the backlog.
