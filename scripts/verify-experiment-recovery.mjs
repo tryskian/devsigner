@@ -53,7 +53,7 @@ const openJson = (record, name = 'my-experiment.json') => controls('.import-file
 async function waitImage() {
   await page.waitForFunction(() => {
     const img = document.querySelector('#devsigner').shadowRoot.querySelector('iframe').contentDocument.querySelector('#hero');
-    return img.complete && img.naturalWidth === 100;
+    return img?.complete && img.naturalWidth === 100;
   });
 }
 async function downloadRecord() {

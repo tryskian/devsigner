@@ -5,7 +5,7 @@
 | Field | Value |
 | --- | --- |
 | Document type | Technical design document |
-| Status | Research-grounded design record, updated for Beta 3 · DevToolkit, 24 December 2026 |
+| Status | Research-grounded design record, updated for Beta 3, 24 December 2026 |
 | Scope | Rendered-page capture, layer identity, reversible editing, image assets, persistence and handoff |
 | Normative level | Describes current behaviour and identifies candidate invariants; not a new public API contract |
 | Owns | The model that connects a visual experiment to its baseline and its recorded operations |

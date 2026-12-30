@@ -111,6 +111,10 @@ try {
   assert.match(current.currentSrc, /^blob:/);
   assert.match(await controls('.image-source').textContent(), /portrait\.png · 100 × 200/);
   await controls('.image-fit').selectOption('contain');
+  await controls('.image-position').fill('12 -5');
+  await controls('.image-position').press('Tab');
+  assert.equal((await image()).position, '12px -5px');
+  await page.keyboard.press('Control+z');
   await controls('.image-position').fill('25% 75%');
   await controls('.image-position').press('Tab');
   current = await image();

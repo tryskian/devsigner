@@ -115,6 +115,14 @@
       .section-toggle,.drafts-open{display:flex;align-items:center;justify-content:space-between;gap:8px}.section-toggle{width:100%;min-height:24px;margin:0 0 6px;padding:0 3px;border:0;background:transparent;color:#666;text-align:left;font-size:9px;letter-spacing:.08em}.section-toggle:hover{background:#eee;color:#050505}.section-toggle[aria-expanded="false"]{margin-bottom:0}.section-toggle::after,.drafts-open::after{content:"";display:block;flex:0 0 auto;width:6px;height:6px;margin-right:3px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(-45deg)}.section-toggle[aria-expanded="true"]::after,.drafts-open[aria-expanded="true"]::after{transform:rotate(45deg);margin-top:-3px}.section-toggle[hidden],.section-content[hidden]{display:none}.declarations-toggle{margin-top:8px;padding-top:4px;border-top:1px solid #ddd}.draft-rows{max-height:180px;overflow:auto;overscroll-behavior:contain}.css-declarations{max-height:220px;overflow:auto;overscroll-behavior:contain}.css-declarations[hidden]{display:none}
       .session-controls{margin-top:6px}.session-toggle .session-count{margin-left:auto;font-weight:500;letter-spacing:0;text-transform:none}.session-toggle[aria-expanded="true"] .session-count,.session-count:empty{display:none}
       .editing-original .selection{opacity:.45}.editing-original .inspector{opacity:.7}
+      .inspector{display:flex;flex-direction:column;overflow:hidden;padding:0;max-width:calc(100vw - 16px)}
+      .inspector-scroll{overflow:auto;min-height:0;padding:13px 14px 20px}
+      .inspector-resize{position:absolute;bottom:0;right:0;width:20px;height:20px;min-height:0;padding:0;cursor:nwse-resize;touch-action:none;background:#fefefe;color:#666}
+      .inspector-resize::after{content:"";position:absolute;inset:5px 3px 3px 5px;background:repeating-linear-gradient(135deg,transparent 0 2px,currentColor 2px 3px);clip-path:polygon(100% 0,100% 100%,0 100%)}
+      .inspector-resize:focus-visible{outline-offset:-2px}
+      .text-measures{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .font-fields,.image-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .text-measures .text-field{min-width:0}
       .selection[hidden]{display:none}
       @media(max-width:760px){:host{--panel-edge:12px}.brand{display:none}}
     </style>
@@ -124,7 +132,7 @@
     </div>
     <div class="selection" aria-hidden="true"><span class="selection-label"></span><span class="handle handle-e" data-direction="e"></span><span class="handle handle-s" data-direction="s"></span><span class="handle handle-se" data-direction="se"></span></div><div class="note-pins" role="group" aria-label="Layer note markers" hidden></div>
     <header class="topbar" aria-label="Devsigner frozen canvas controls">
-      <div class="brand">DEVsigner Beta 3<small>DevToolkit</small></div>
+      <div class="brand" style="text-transform:none">Devsigner Beta 3<small>Experiments</small></div>
       <div class="topbar-group"><button class="view-original" type="button" aria-pressed="false">Original</button><button class="view-experiment" type="button" aria-pressed="true">Experiment</button></div>
       <div class="topbar-group"><button class="toggle-controls" type="button" aria-controls="devsigner-inspector" aria-expanded="true">Hide controls</button><button class="hide-toolbar" type="button">Hide toolbar</button><button class="hide-ui" type="button">Hide both</button></div>
       <div class="topbar-group topbar-group--end"><button class="reset" type="button" disabled>Reset</button><button class="exit" type="button" title="Hold for ${exitHoldSeconds} seconds to exit" aria-describedby="devsigner-exit-description">Exit</button></div>
@@ -138,6 +146,7 @@
     <div class="exit-hint" role="status" hidden><span class="exit-hint-text"></span><div class="exit-hold-track" aria-hidden="true" hidden><div class="exit-hold-progress"></div></div></div>
     <p class="save-warning" role="alert"></p>
     <aside id="devsigner-inspector" class="inspector" data-empty="true" aria-label="Selected layer controls">
+      <div class="inspector-scroll">
       <div class="inspector-header"><h2 class="layer-name">Select a layer</h2><div class="inspector-header-actions"><button class="add-note" type="button" hidden>+ Note</button><button class="hide-controls" type="button">Hide</button></div></div>
       <section class="layer-notes" aria-label="Experiment layer notes" hidden><button class="section-toggle note-index-toggle" type="button" aria-controls="devsigner-note-index" aria-expanded="false">Notes</button><div id="devsigner-note-index" class="note-index" hidden><div class="note-index-tools"><span>On this experiment</span><button class="note-markers-toggle" type="button" aria-pressed="true">Hide markers</button></div><div class="note-rows"></div></div></section>
       <section class="session-controls" aria-label="Experiments and export">
@@ -161,7 +170,7 @@
           <button class="section-toggle" type="button" data-section="text" aria-expanded="true" aria-controls="devsigner-text-content">Text formatting</button>
           <div class="section-content" id="devsigner-text-content">
           <div class="font-controls" aria-label="Typeface and weight"><p class="font-identity"></p><p class="font-status"></p><div class="font-fields"><label class="text-field font-weight-input-field">Weight<input class="font-weight-input" type="number" min="1" max="1000" step="any" aria-label="Font weight"></label><label class="text-field font-weight-select-field" hidden>Weight<select class="font-weight-select" aria-label="Font weight"></select></label><label class="text-field">Style<select class="font-style-select" aria-label="Font style"></select></label></div><input class="font-weight-range" type="range" min="1" max="1000" step="any" aria-label="Font weight slider" hidden></div>
-          <div class="text-measures"><label class="text-field">Size<input class="font-size" type="number" min="1" max="1200" step="0.1"></label><label class="text-field">Leading<input class="line-height" type="number" min="1" max="1600" step="0.1"></label><label class="text-field">Tracking<input class="letter-spacing" type="number" min="-100" max="300" step="0.1"></label></div>
+          <div class="text-measures"><label class="text-field">Size (px)<input class="font-size" type="number" min="1" max="1200" step="any"></label><label class="text-field">Leading (px)<input class="line-height" type="number" min="1" max="1600" step="any"></label><label class="text-field">Tracking (px)<input class="letter-spacing" type="number" min="-100" max="300" step="any"></label></div>
           <div class="text-size-actions" aria-label="Font size adjustments"><button type="button" data-size-delta="-8">−8</button><button type="button" data-size-delta="-2">−2</button><button type="button" data-size-delta="2">+2</button><button type="button" data-size-delta="8">+8</button></div>
           <div class="text-selects"><label class="text-field">Case<select class="text-transform"><option value="none">None</option><option value="uppercase">Uppercase</option><option value="lowercase">Lowercase</option><option value="capitalize">Capitalize</option></select></label><label class="text-field">Align<select class="text-align"><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option><option value="justify">Justify</option></select></label></div>
           <div class="text-format-actions"><button class="format-bold" type="button" aria-pressed="false">Bold</button><button class="format-italic" type="button" aria-pressed="false">Italic</button><button class="format-underline" type="button" aria-pressed="false">Underline</button><button class="format-strike" type="button" aria-pressed="false">Strike</button></div>
@@ -202,6 +211,8 @@
         <div class="inspector-actions"><button class="edit-copy" type="button">Edit copy</button><button class="select-parent" type="button">Parent</button><button class="revert-layer" type="button">Revert layer</button></div>
         <p class="inspector-note">Drag the object or its label to move it. Use the handles to resize. Double-click simple text to edit it.</p>
       </div>
+      </div>
+      <button class="inspector-resize" type="button" aria-label="Resize inspector" title="Drag or use arrow keys to resize. Double-click or press Enter to restore automatic sizing."></button>
     </aside>
     <section class="note-card" aria-label="Layer note" hidden><div class="note-card-header"><h2 class="note-card-title">A little note</h2><button class="note-close" type="button" aria-label="Close note">×</button></div><p class="note-context"></p><textarea class="note-text" aria-label="Note text" maxlength="20000" placeholder="What do you notice?"></textarea><p class="note-card-status" role="status"></p><div class="note-card-actions"><button class="note-delete" type="button" hidden>Delete</button><button class="note-cancel" type="button">Cancel</button><button class="note-keep" type="button" disabled>Keep</button></div></section>
     <p class="notice" role="status">Freezing the current viewport…</p>
@@ -1655,6 +1666,45 @@
     handle.addEventListener('pointercancel', finishPanelDrag);
   }
 
+  function bindInspectorResize() {
+    const grip = root.querySelector('.inspector-resize');
+    let start;
+    const reset = () => {
+      inspector.style.width = '';
+      inspector.style.height = '';
+      clampFloatingPanel(inspector);
+    };
+    function setSize(width, height) {
+      const { left, top } = inspector.getBoundingClientRect();
+      const maxWidth = innerWidth - left - panelInset;
+      const maxHeight = innerHeight - top - panelInset;
+      inspector.style.width = `${keepInRange(width, Math.min(300, maxWidth), maxWidth)}px`;
+      inspector.style.height = `${keepInRange(height, Math.min(160, maxHeight), maxHeight)}px`;
+    }
+    grip.addEventListener('pointerdown', event => {
+      if (event.button !== 0) return;
+      const { width, height } = inspector.getBoundingClientRect();
+      start = { width, height, x: event.clientX, y: event.clientY, id: event.pointerId };
+      grip.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+    grip.addEventListener('pointermove', event => {
+      if (start?.id !== event.pointerId) return;
+      setSize(start.width + event.clientX - start.x, start.height + event.clientY - start.y);
+    });
+    grip.addEventListener('lostpointercapture', () => { start = null; });
+    grip.addEventListener('dblclick', reset);
+    grip.addEventListener('keydown', event => {
+      const dx = Number(event.key === 'ArrowRight') - Number(event.key === 'ArrowLeft');
+      const dy = Number(event.key === 'ArrowDown') - Number(event.key === 'ArrowUp');
+      if (!dx && !dy && event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      if (!dx && !dy) return reset();
+      const { width, height } = inspector.getBoundingClientRect();
+      setSize(width + dx * 10, height + dy * 10);
+    });
+  }
+
   function updateCssDeclarations() {
     const previousScroll = cssDeclarations.scrollTop;
     cssDeclarations.replaceChildren();
@@ -1769,6 +1819,7 @@
 
   function syncCssComputedValue(force = false) {
     const property = cssPropertyName();
+    cssValueInput.placeholder = pixelProperty(property) ? 'value (px)' : 'value';
     if (force || cssContextLayer !== selected || cssContextProperty !== property) {
       cssContextLayer = selected;
       cssContextProperty = property;
@@ -1902,6 +1953,14 @@
     closeCssSuggestions();
   }
 
+  function pixelProperty(property) {
+    return /^(?:(?:min-|max-)?(?:width|height|inline-size|block-size)|top|right|bottom|left|inset(?:-(?:block|inline)(?:-(?:start|end))?)?|(?:margin|padding)(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?|(?:row-|column-)?gap|font-size|letter-spacing|word-spacing|text-indent|(?:border(?:-(?:top|right|bottom|left))?|outline)-width|border(?:-(?:top|bottom)-(?:left|right))?-radius|outline-offset|perspective|flex-basis)$/.test(property);
+  }
+
+  function pixelValue(value) {
+    return /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(value) ? `${value}px` : value;
+  }
+
   function applyCssDeclaration(event) {
     event?.preventDefault();
     closeCssSuggestions();
@@ -1911,7 +1970,8 @@
       return;
     }
     const property = cssPropertyName();
-    const value = cssValueInput.value.trim();
+    const raw = cssValueInput.value.trim();
+    const value = pixelProperty(property) ? pixelValue(raw) : raw;
     if (!property || !value) {
       cssError.textContent = 'Enter both a property and value.';
       return;
@@ -3398,6 +3458,7 @@
   }
 
   function previewTextMeasure(input, property) {
+    if (!textDrafts.has(input)) beginTextMeasure(input);
     const draft = textDrafts.get(input);
     const value = Number.parseFloat(input.value);
     if (!draft || !Number.isFinite(value)) return;
@@ -3569,6 +3630,9 @@
     frameDocument.addEventListener('lostpointercapture', (event) => { if (cropDrag) finishCropDrag(event, true); }, true);
     frameDocument.addEventListener('dragstart', (event) => { if (cropMode) event.preventDefault(); }, true);
     frameDocument.addEventListener('click', (event) => {
+      // Editable text can itself be inside a link. Keep caret placement and
+      // selection, but never let a click replace the frozen document.
+      if (event.target.closest?.('a[href],area[href]')) event.preventDefault();
       if (activeTextEdit?.element.contains(event.target)) return;
       if (event.target.closest?.('[data-devsigner-layer]')) {
         event.preventDefault();
@@ -3652,6 +3716,15 @@
     [letterSpacingInput, 'letterSpacing'],
   ]) {
     input.addEventListener('focus', () => beginTextMeasure(input));
+    input.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+      event.preventDefault();
+      const delta = (event.key === 'ArrowUp' ? 1 : -1) * (event.shiftKey ? 10 : 1);
+      const next = Math.round((Number(input.value) + delta) * 1000) / 1000;
+      input.value = String(keepInRange(next, Number(input.min), Number(input.max)));
+      previewTextMeasure(input, property);
+      finishTextMeasure(input);
+    });
     input.addEventListener('input', () => previewTextMeasure(input, property));
     input.addEventListener('change', () => finishTextMeasure(input));
     input.addEventListener('blur', () => finishTextMeasure(input));
@@ -3702,6 +3775,17 @@
   for (const input of [cssPropertyInput, cssValueInput]) {
     input.addEventListener('keydown', (event) => {
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        const length = input === cssValueInput && pixelProperty(cssPropertyName())
+          && input.value.trim().match(/^([+-]?(?:\d+\.?\d*|\.\d+))(px)?$/i);
+        if (length && cssSuggestionIndex < 0) {
+          event.preventDefault();
+          const delta = (event.key === 'ArrowUp' ? 1 : -1) * (event.shiftKey ? 10 : 1);
+          input.value = `${Math.round((Number(length[1]) + delta) * 1000) / 1000}px`;
+          cssValueDirty = true;
+          cssError.textContent = '';
+          closeCssSuggestions();
+          return;
+        }
         if (cssSuggestionInput !== input) showCssSuggestions(input);
         if (!cssSuggestionItems.length) return;
         event.preventDefault();
@@ -3758,7 +3842,10 @@
   cancelCutoutButton.addEventListener('click', () => cancelCutout('Background removal cancelled.'));
   keepCutoutButton.addEventListener('click', keepCutout);
   imageFit.addEventListener('change', () => applyImageStyle('object-fit', imageFit.value));
-  imagePosition.addEventListener('change', () => applyImageStyle('object-position', imagePosition.value.trim()));
+  imagePosition.addEventListener('change', () => {
+    const parts = imagePosition.value.trim().split(/\s+/);
+    applyImageStyle('object-position', parts.length <= 2 ? parts.map(pixelValue).join(' ') : imagePosition.value.trim());
+  });
   imageZoom.addEventListener('change', () => {
     const zoom = Number(imageZoom.value);
     if (!Number.isFinite(zoom) || zoom < 100 || zoom > 400) {
@@ -3803,6 +3890,7 @@
   document.addEventListener('visibilitychange', cancelExitWhenHidden);
   makeFloatingPanelDraggable(topbar, root.querySelector('.brand'), rememberToolbarPosition);
   makeFloatingPanelDraggable(inspector, root.querySelector('.inspector-header'));
+  bindInspectorResize();
   makeFloatingPanelDraggable(noteCard, root.querySelector('.note-card-header'));
   root.querySelector('.note-card-header').addEventListener('dblclick', event => { if (!event.target.closest('button')) placeNoteCard(); });
 

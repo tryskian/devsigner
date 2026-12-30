@@ -1,7 +1,7 @@
 # Architecture
 
 Updated: 24 December 2026
-Status: [DEVsigner Beta 3 · DevToolkit](BETA-3.md)
+Status: [Devsigner Beta 3](BETA-3.md)
 
 For the engineering rationale, state transitions and evidence limits, see the
 [system design](research/DEVSIGNER_SYSTEM_DESIGN.md).
@@ -166,7 +166,7 @@ references remain research directions, not Beta 3 features.
 
 ## Future package surface
 
-DEVsigner runs independently. Its private package name is not an SDK dependency.
+Devsigner runs independently. Its private package name is not an SDK dependency.
 The package may eventually expose:
 
 ```ts

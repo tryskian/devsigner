@@ -31,24 +31,24 @@ function dashboard() {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>DEVsigner · Beta 3: DevToolkit</title>
+  <title>Devsigner · Beta 3</title>
   <style>
     :root{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#050505;background:#fefefe}
     *{box-sizing:border-box}body{margin:0;min-height:100svh;padding:clamp(1.25rem,5vw,4rem);display:grid;align-content:space-between;gap:5rem}
-    header,main,footer{width:min(72rem,100%)}header{display:flex;justify-content:space-between;gap:1rem;padding-bottom:1rem;border-bottom:1px solid;text-transform:uppercase;letter-spacing:.08em}
+    header,main,footer{width:min(72rem,100%)}header{display:flex;justify-content:space-between;gap:1rem;padding-bottom:1rem;border-bottom:1px solid;letter-spacing:.08em}
     h1{max-width:13ch;margin:0;font:500 clamp(3.5rem,9vw,8rem)/.9 Georgia,serif;letter-spacing:-.035em}.lede{max-width:58ch;margin:1.5rem 0 0;font-size:clamp(.9rem,1.5vw,1.1rem);line-height:1.65}
-    .origin{display:grid;grid-template-columns:8rem minmax(0,1fr);gap:1rem;margin-top:clamp(3rem,8vw,7rem);padding:1rem 0;border-top:1px solid;border-bottom:1px solid}.origin strong{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em}.origin p{max-width:64ch;margin:0;line-height:1.55}
-    .actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:2rem}a,button{border:1px solid #050505;border-radius:0;padding:.85rem 1rem;background:#fefefe;color:#050505;font:600 .78rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-decoration:none;text-transform:uppercase;letter-spacing:.06em;cursor:pointer}a:hover,button:hover{background:#050505;color:#fefefe}button:focus-visible,a:focus-visible{outline:2px solid #3264ff;outline-offset:3px}.status{min-height:1.5rem;margin-top:1rem;color:#666;font-size:.75rem}footer{padding-top:1rem;border-top:1px solid;color:#666;font-size:.75rem}
+    .origin{display:grid;grid-template-columns:8rem minmax(0,1fr);gap:1rem;margin-top:clamp(3rem,8vw,7rem);padding:1rem 0;border-top:1px solid;border-bottom:1px solid}.origin strong{font-size:.75rem;letter-spacing:.08em}.origin p{max-width:64ch;margin:0;line-height:1.55}
+    .actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:2rem}a,button{border:1px solid #050505;border-radius:0;padding:.85rem 1rem;background:#fefefe;color:#050505;font:600 .78rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-decoration:none;text-transform:uppercase;letter-spacing:.06em;cursor:pointer}.actions a:first-child{text-transform:none}a:hover,button:hover{background:#050505;color:#fefefe}button:focus-visible,a:focus-visible{outline:2px solid #3264ff;outline-offset:3px}.status{min-height:1.5rem;margin-top:1rem;color:#666;font-size:.75rem}footer{padding-top:1rem;border-top:1px solid;color:#666;font-size:.75rem}
     @media(max-width:620px){.origin{grid-template-columns:1fr;gap:.4rem}}
   </style>
 </head>
 <body>
-  <header><span>DEVsigner Beta 3</span><span>DevToolkit</span></header>
+  <header><span>Devsigner</span><span>Beta 3</span></header>
   <main>
-    <h1>Try it on the page.</h1>
-    <p class="lede">Select a layer on a frozen copy of your page. Try another font weight, reframe an image or remove its background on a supported Mac. Compare with Original and leave a note about what you noticed. DEVsigner saves your experiment locally. Export a copy as JSON when you want to share it.</p>
-    <section class="origin" aria-labelledby="origin-title"><strong id="origin-title">Origin</strong><p>Devsigner emerged from the DevNotes Beta 3 frozen-canvas experiment on 8 October 2026. DevNotes holds observations about the live page. DEVsigner keeps notes with the experiment.</p></section>
-    <div class="actions"><a href="${bookmarklet}">Load Devsigner</a><button id="copy" type="button">Copy loader</button><a href="http://127.0.0.1:4331/">Open local portfolio</a></div>
+    <h1>Devsigner</h1>
+    <p class="lede">Select a layer on a frozen copy of your page. Try another font weight, reframe an image or remove its background on a supported Mac. Compare with Original and leave a note about what you noticed. Devsigner saves your experiment locally. Export a copy as JSON when you want to share it.</p>
+    <section class="origin" aria-labelledby="origin-title"><strong id="origin-title">Origin</strong><p>Devsigner emerged from the DevNotes Beta 3 frozen-canvas experiment on 8 October 2026. DevNotes holds observations about the live page. Devsigner keeps notes with the experiment.</p></section>
+    <div class="actions"><a href="${bookmarklet}">Load Devsigner</a><button id="copy" type="button">Copy loader</button><a href="http://127.0.0.1:4342/">Open local portfolio</a></div>
     <p class="status" id="status" role="status"></p>
   </main>
   <footer>Private loopback service · 127.0.0.1:${port} · DevTools × designer</footer>

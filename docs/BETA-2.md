@@ -1,7 +1,7 @@
 # Beta 2
 
 Date: 19 December 2026
-Status: preserved image-layer milestone, superseded by [Beta 3 · DevToolkit](BETA-3.md)
+Status: preserved image-layer milestone, superseded by [Beta 3](BETA-3.md)
 Final Beta 2 checkpoint: `d0452df`
 Package version: `0.0.0-beta.2`
 

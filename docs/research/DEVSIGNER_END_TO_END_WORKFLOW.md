@@ -6,7 +6,7 @@ Devsigner starts with a rendered page and a change someone wants to try. The
 reviewer can move a headline, change its copy, or try another image in the same
 frame before deciding whether any of that should go into code. The working
 surface is a frozen viewport with editable layers. The current workflow is
-[Beta 3 · DevToolkit](../BETA-3.md); the [founding record](DEVSIGNER_FOUNDING_WORKFLOW.md)
+[Beta 3](../BETA-3.md); the [founding record](DEVSIGNER_FOUNDING_WORKFLOW.md)
 explains why it is separate from DevNotes.
 
 ```mermaid

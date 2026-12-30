@@ -35,18 +35,19 @@ test('serves the Devsigner dashboard, loader, health identity and CORS preflight
   assert.deepEqual(health, { ok: true, service: 'devsigner', version: manifest.version });
 
   const dashboard = await (await fetch(`${origin}/`)).text();
-  assert.match(dashboard, /DEVsigner Beta 3/);
-  assert.match(dashboard, /DevToolkit/);
+  assert.match(dashboard, /Devsigner · Beta 3/);
+  assert.doesNotMatch(dashboard, /DevToolkit/);
   assert.match(dashboard, /Devsigner emerged from the DevNotes Beta 3/);
   assert.match(dashboard, /Load Devsigner/);
+  assert.match(dashboard, /<a href="http:\/\/127\.0\.0\.1:4342\/">Open local portfolio<\/a>/);
 
   const runtimeResponse = await fetch(`${origin}/devsigner.js`);
   assert.equal(runtimeResponse.status, 200);
   assert.match(runtimeResponse.headers.get('content-type') || '', /text\/javascript/);
   const runtime = await runtimeResponse.text();
   assert.match(runtime, /window\.__devsigner/);
-  assert.match(runtime, /DEVSIGNER BETA 3/i);
-  assert.match(runtime, /DevToolkit/);
+  assert.match(runtime, /Devsigner Beta 3/);
+  assert.doesNotMatch(runtime, /DevToolkit/);
   assert.match(runtime, /Hide controls/);
   assert.match(runtime, /Inline CSS/);
   assert.match(runtime, /Export JSON/);

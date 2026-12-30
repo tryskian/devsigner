@@ -10,7 +10,7 @@ numbers below are navigation references, not public copies of private notes.
 
 The [Beta 3 milestone](BETA-3.md) records the completed work: background
 removal (Note 09), font-aware typography and experiment-local layer notes.
-The original DevNotes numbering below is independent of DEVsigner’s note markers.
+The original DevNotes numbering below is independent of Devsigner’s note markers.
 
 1. Explore a design handoff that captures final rendered geometry and computed
    values alongside the operation history. A saved experiment is not approval.
@@ -21,7 +21,26 @@ The original DevNotes numbering below is independent of DEVsigner’s note marke
 
 These are directions for review, not implementation commitments.
 
+## Multi-selection — queued
+
+Use **Parent** today when everything inside one container should move together.
+For layers across containers, or just a few siblings, try a temporary selection
+in Experiment. Shift-click adds or removes a layer without creating a wrapper.
+
+1. **Move together.** Drag any selected layer to move the selection, preserving
+   relative spacing. Snap the outer bounds against unselected layers. When both
+   a parent and its child are selected, move the parent only.
+2. **Apply CSS together.** Start with `font-family` on selected text blocks.
+   Show **Mixed** when values differ. Change only the chosen property on Apply,
+   leaving each block’s size, weight and letter spacing intact.
+
+Each drag or Apply should undo and redo in one step. Keep individual layer
+changes identifiable for layer reset and export.
+
 ## Inspector refinement — queued
+
+- Explore an icon-only inspector with accessible labels and a clear way to
+  reopen each section. Keep the current labelled controls as the default.
 
 - Note 01: give the indicated layer/level indicator a hand cursor and
   double-click reset. Confirm the precise control and reset target from the
