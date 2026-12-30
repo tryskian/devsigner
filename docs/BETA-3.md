@@ -111,3 +111,12 @@ check used the established reference page on port 4331. The newer masthead’s
 separate positioning issue is recorded in the typography notes.
 
 See the [verification commands](../README.md#verify) for fixture requirements.
+
+## Inspector follow-up · 28 December 2026
+
+Clicking a linked label during text editing now places the caret without
+opening the destination inside the frozen frame. Drag the inspector corner
+to resize it, or focus the corner and use the arrow keys. In Size, Leading
+and Tracking, each arrow step is undoable. Bare numbers in Inline CSS mean
+pixels for length properties such as width, but remain unitless for opacity
+and line-height. Multi-selection and icon-only collapse remain in the backlog.

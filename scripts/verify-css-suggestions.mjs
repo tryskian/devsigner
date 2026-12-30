@@ -5,7 +5,7 @@ import { chromium } from 'playwright-core';
 const devsigner = process.env.DEVSIGNER_ORIGIN || 'http://127.0.0.1:4349';
 const fixture = createServer((request, response) => {
   if (request.url === '/favicon.ico') { response.writeHead(204).end(); return; }
-  response.writeHead(200, { 'Content-Type': 'text/html' }).end(`<!doctype html><html><head><title>CSS suggestion proof</title><style>body{margin:80px 80px 80px 430px;font:16px system-ui}main{width:620px}#one{box-sizing:content-box;width:240px;padding:10px;color:rgb(10,20,30);--Accent:teal}#two{box-sizing:border-box;width:280px;padding:10px;color:rgb(30,40,50)}.test-layer{background:#ececec;margin-bottom:30px}</style></head><body><main><div id="one" class="test-layer">First layer</div><div id="two" class="test-layer">Second layer</div></main></body></html>`);
+  response.writeHead(200, { 'Content-Type': 'text/html' }).end(`<!doctype html><html><head><title>CSS suggestion proof</title><style>body{margin:80px 80px 80px 430px;font:16px system-ui}main{width:620px}#one{box-sizing:content-box;width:240px;padding:10px;color:rgb(10,20,30);--Accent:teal}#two{box-sizing:border-box;width:280px;padding:10px;color:rgb(30,40,50)}.test-layer{background:#ececec;margin-bottom:30px}</style></head><body><main><div id="one" class="test-layer">First layer</div><div id="two" class="test-layer">Second layer</div><a href="/research"><span id="research">Research</span></a></main></body></html>`);
 });
 await new Promise((resolve) => fixture.listen(0, '127.0.0.1', resolve));
 const browser = await chromium.launch(process.env.DEVSIGNER_BROWSER_EXECUTABLE
@@ -157,6 +157,17 @@ try {
   await property.fill('width');
   await control('.reset').click();
   assert.equal(await value.inputValue(), '240px');
+  // Clicking an editable label inside a link must place the caret, not navigate.
+  const research = frame.locator('#research');
+  const frozenUrl = await research.evaluate(el => el.ownerDocument.URL);
+  await research.click();
+  await research.dblclick();
+  const editable = frame.locator('[contenteditable="true"]');
+  await editable.click();
+  await page.keyboard.type('!');
+  assert.match(await editable.innerText(), /!/);
+  assert.equal(await research.evaluate(el => el.ownerDocument.URL), frozenUrl);
+  assert.equal(new URL(page.url()).pathname, '/');
   assert.equal(await page.locator('main').evaluate((el) => el.outerHTML), live);
   assert.deepEqual(errors, []);
   console.log('PASS: computed property suggestions, validated clear-to-select values, keyboard and pointer selection, explicit Apply, newest-first declaration display, layer changes, Original/Experiment, undo/redo, CSS filters, custom properties, free-form values, reset, and untouched live source.');
